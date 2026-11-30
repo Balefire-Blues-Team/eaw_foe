@@ -67,7 +67,7 @@ FOE_antagonist_missions = {
 		}
 		days_mission_timeout = 30
 		war_with_target_on_timeout = yes
-		fire_only_once = no
+		fire_only_once = yes # Or it starts again by itself; activate_targeted_decision ignores this
 		is_good = no
 		cancel_trigger = {
 			FOE_antagonist_strike_cancelled = yes
@@ -77,8 +77,15 @@ FOE_antagonist_missions = {
 			log = "FOE_ANTAGONIST_CONFRONTATION [ROOT.GetTag] calls off its strike on [FROM.GetTag]"
 		}
 		timeout_effect = {
-			clr_country_flag = FOE_antagonist_strike_pending
-			FOE_antagonist_first_strike = yes
+			# Only a strike started by FOE_start_antagonist_strike declares the war
+			if = {
+				limit = { has_country_flag = FOE_antagonist_strike_pending }
+				clr_country_flag = FOE_antagonist_strike_pending
+				FOE_antagonist_first_strike = yes
+			}
+			hidden_effect = {
+				remove_targeted_decision = { target = FROM decision = FOE_antagonist_strike_mission }
+			}
 		}
 		ai_will_do = {
 			base = 0
@@ -94,7 +101,7 @@ FOE_antagonist_missions = {
 		}
 		days_mission_timeout = 10
 		war_with_target_on_timeout = yes
-		fire_only_once = no
+		fire_only_once = yes # Or it starts again by itself; activate_targeted_decision ignores this
 		is_good = no
 		cancel_trigger = {
 			FOE_antagonist_strike_cancelled = yes
@@ -104,8 +111,15 @@ FOE_antagonist_missions = {
 			log = "FOE_ANTAGONIST_CONFRONTATION [ROOT.GetTag] calls off its strike on [FROM.GetTag]"
 		}
 		timeout_effect = {
-			clr_country_flag = FOE_antagonist_strike_pending
-			FOE_antagonist_first_strike = yes
+			# Only a strike started by FOE_start_antagonist_strike declares the war
+			if = {
+				limit = { has_country_flag = FOE_antagonist_strike_pending }
+				clr_country_flag = FOE_antagonist_strike_pending
+				FOE_antagonist_first_strike = yes
+			}
+			hidden_effect = {
+				remove_targeted_decision = { target = FROM decision = FOE_antagonist_strike_mission_brutal }
+			}
 		}
 		ai_will_do = {
 			base = 0

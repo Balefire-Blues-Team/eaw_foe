@@ -169,6 +169,10 @@ FOE_pick_antagonist = {
 FOE_make_antagonist = {
 	set_country_flag = FOE_antagonist
 	set_variable = { FOE_antagonist_ring = FOE_ring }
+	if = {
+		limit = { original_tag = LIT }
+		country_lock_all_division_template = no
+	}
 	FOE_set_antagonist_formable_states = yes
 	FOE_update_antagonist_assessment = yes
 	if = {
@@ -702,6 +706,99 @@ FOE_give_antagonist_weapons = {
 		limit = { has_global_flag = FOE_antagonist_band_audit }
 		log = "FOE_ANTAGONIST_BAND [ROOT.GetTag] weapons: [?FOE_rifles] rifles, [?FOE_energy] energy weapons"
 	}
+}
+
+# Country scope, an Antagonist. Monthly, log only. Also logs the player, once a month.
+FOE_log_antagonist_reserves = {
+	FOE_log_reserves = yes
+	if = {
+		limit = { NOT = { has_global_flag = FOE_player_reserves_logged } }
+		set_global_flag = {
+			flag = FOE_player_reserves_logged
+			value = 1
+			days = 20
+		}
+		var:global.FOE_antagonist_player = { FOE_log_reserves = yes }
+	}
+}
+
+# Country scope, an Antagonist or the player (ring 0). Log only: manpower, army and industry, then each equipment
+# type as stockpile / held by the army / needed by the army
+FOE_log_reserves = {
+	set_temp_variable = { FOE_log_ring = 0 }
+	if = {
+		limit = { has_country_flag = FOE_antagonist }
+		set_temp_variable = { FOE_log_ring = FOE_antagonist_ring }
+	}
+	set_temp_variable = { FOE_log_brutal = 0 }
+	if = {
+		limit = { has_global_flag = FOE_campaign_antagonists_brutal }
+		set_temp_variable = { FOE_log_brutal = 1 }
+	}
+	# 0 = peace, 1 = at war, 2 = at war with the player (for the player: with an Antagonist)
+	set_temp_variable = { FOE_log_war = 0 }
+	if = {
+		limit = { has_war = yes }
+		set_temp_variable = { FOE_log_war = 1 }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_war_with = var:global.FOE_antagonist_player
+				AND = {
+					tag = var:global.FOE_antagonist_player
+					any_enemy_country = { has_country_flag = FOE_antagonist }
+				}
+			}
+		}
+		set_temp_variable = { FOE_log_war = 2 }
+	}
+
+	set_temp_variable = { FOE_log_free = has_manpower }
+	set_temp_variable = { FOE_log_total = manpower_k }
+	multiply_temp_variable = { FOE_log_total = 1000 }
+	set_temp_variable = { FOE_log_available = max_available_manpower_k }
+	multiply_temp_variable = { FOE_log_available = 1000 }
+	set_temp_variable = { FOE_log_army = deployed_army_manpower_k }
+	multiply_temp_variable = { FOE_log_army = 1000 }
+	set_temp_variable = { FOE_log_training = amount_manpower_in_deployment_queue }
+	set_temp_variable = { FOE_log_garrison = garrison_manpower_need }
+	set_temp_variable = { FOE_log_casualties = casualties_k }
+	multiply_temp_variable = { FOE_log_casualties = 1000 }
+	set_temp_variable = { FOE_log_conscription = modifier@conscription }
+	set_temp_variable = { FOE_log_surrender = surrender_progress }
+	set_temp_variable = { FOE_log_divisions = num_divisions }
+	set_temp_variable = { FOE_log_wanted = ai_wants_divisions }
+	set_temp_variable = { FOE_log_factories = num_of_factories }
+	set_temp_variable = { FOE_log_military = num_of_military_factories }
+	set_temp_variable = { FOE_log_states = num_controlled_states }
+	log = "FOE_RESERVES [THIS.GetTag] ring=[?FOE_log_ring] brutal=[?FOE_log_brutal] war=[?FOE_log_war] free=[?FOE_log_free] total=[?FOE_log_total] available=[?FOE_log_available] army=[?FOE_log_army] training=[?FOE_log_training] garrison=[?FOE_log_garrison] casualties=[?FOE_log_casualties] conscription=[?FOE_log_conscription] surrender=[?FOE_log_surrender] divisions=[?FOE_log_divisions] wanted=[?FOE_log_wanted] factories=[?FOE_log_factories] military=[?FOE_log_military] states=[?FOE_log_states]"
+
+	set_temp_variable = { FOE_log_rifles_stock = num_equipment@infantry_equipment }
+	set_temp_variable = { FOE_log_rifles_army = num_equipment_in_armies@infantry_equipment }
+	set_temp_variable = { FOE_log_rifles_need = num_target_equipment_in_armies@infantry_equipment }
+	set_temp_variable = { FOE_log_mew_stock = num_equipment@mew_equipment }
+	set_temp_variable = { FOE_log_mew_army = num_equipment_in_armies@mew_equipment }
+	set_temp_variable = { FOE_log_mew_need = num_target_equipment_in_armies@mew_equipment }
+	set_temp_variable = { FOE_log_demolitions_stock = num_equipment@demolitions_equipment }
+	set_temp_variable = { FOE_log_demolitions_army = num_equipment_in_armies@demolitions_equipment }
+	set_temp_variable = { FOE_log_demolitions_need = num_target_equipment_in_armies@demolitions_equipment }
+	set_temp_variable = { FOE_log_fireteam_stock = num_equipment@fireteam_equipment }
+	set_temp_variable = { FOE_log_fireteam_army = num_equipment_in_armies@fireteam_equipment }
+	set_temp_variable = { FOE_log_fireteam_need = num_target_equipment_in_armies@fireteam_equipment }
+	set_temp_variable = { FOE_log_support_stock = num_equipment@support_equipment }
+	set_temp_variable = { FOE_log_support_army = num_equipment_in_armies@support_equipment }
+	set_temp_variable = { FOE_log_support_need = num_target_equipment_in_armies@support_equipment }
+	set_temp_variable = { FOE_log_dogs_stock = num_equipment@dogs_equipment }
+	set_temp_variable = { FOE_log_dogs_army = num_equipment_in_armies@dogs_equipment }
+	set_temp_variable = { FOE_log_dogs_need = num_target_equipment_in_armies@dogs_equipment }
+	set_temp_variable = { FOE_log_power_armor_stock = num_equipment@power_armor_equipment }
+	set_temp_variable = { FOE_log_power_armor_army = num_equipment_in_armies@power_armor_equipment }
+	set_temp_variable = { FOE_log_power_armor_need = num_target_equipment_in_armies@power_armor_equipment }
+	set_temp_variable = { FOE_log_anti_tank_stock = num_equipment@anti_tank_equipment }
+	set_temp_variable = { FOE_log_anti_tank_army = num_equipment_in_armies@anti_tank_equipment }
+	set_temp_variable = { FOE_log_anti_tank_need = num_target_equipment_in_armies@anti_tank_equipment }
+	log = "FOE_EQUIPMENT [THIS.GetTag] rifles=[?FOE_log_rifles_stock]/[?FOE_log_rifles_army]/[?FOE_log_rifles_need] mew=[?FOE_log_mew_stock]/[?FOE_log_mew_army]/[?FOE_log_mew_need] demolitions=[?FOE_log_demolitions_stock]/[?FOE_log_demolitions_army]/[?FOE_log_demolitions_need] fireteam=[?FOE_log_fireteam_stock]/[?FOE_log_fireteam_army]/[?FOE_log_fireteam_need] support=[?FOE_log_support_stock]/[?FOE_log_support_army]/[?FOE_log_support_need] dogs=[?FOE_log_dogs_stock]/[?FOE_log_dogs_army]/[?FOE_log_dogs_need] power_armor=[?FOE_log_power_armor_stock]/[?FOE_log_power_armor_army]/[?FOE_log_power_armor_need] anti_tank=[?FOE_log_anti_tank_stock]/[?FOE_log_anti_tank_army]/[?FOE_log_anti_tank_need]"
 }
 
 # Swaps the hidden industry idea to FOE_antagonist_industry_step
@@ -1447,12 +1544,30 @@ FOE_antagonist_assessment_band = {
 }
 
 ###########################################################################
-# Fall: an Antagonist is annexed or puppeted. The player's kill leaves the slot empty ("Defeated by us"); any other
+# Fall: an Antagonist is annexed or becomes a subject. The player's kill leaves the slot empty ("Defeated by us"); any other
 # kill refills the slot after 6 months (Hard) / 3 (Brutal). A civil-war winner takes the slot over instead.
 # Per-ring state: global flags/vars ending in _1 Rival / _2 Archenemy / _3 Distant Threat.
 ###########################################################################
 
-# Country scope, the fallen Antagonist, with FOE_antagonist_killer set. From on_annex, on_puppet, on_civil_war_end.
+# Country scope, an Antagonist. Monthly. on_puppet only fires in peace conferences, so this catches Antagonists that
+# became a subject some other way, e.g. through puppet = X in a decision. The overlord counts as the killer.
+FOE_check_antagonist_subject = {
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			is_subject = yes
+		}
+		OVERLORD = {
+			set_temp_variable = { FOE_overlord = THIS }
+		}
+		set_variable = { FOE_antagonist_killer = FOE_overlord }
+		log = "FOE_ANTAGONIST_FALL [THIS.GetTag] is a subject of [?FOE_overlord.GetTag]"
+		FOE_antagonist_falls = yes
+	}
+}
+
+# Country scope, the fallen Antagonist, with FOE_antagonist_killer set. From on_annex, on_puppet, on_civil_war_end and
+# the monthly checks.
 # The outcome is settled a day later (foe_antagonists.8), so a civil war can claim the slot first.
 FOE_antagonist_falls = {
 	set_variable = { FOE_antagonist_fallen_ring = FOE_antagonist_ring }
