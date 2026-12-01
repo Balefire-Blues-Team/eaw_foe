@@ -7,6 +7,7 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1235.08.01
 		}
 		fire_only_once = yes
@@ -14,7 +15,15 @@ PAR_debug_decisions = {
 		days_remove = 20
 
 		war_with_on_remove = ACV
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_ACV"
 			ACV = {
 				ROOT = {
@@ -32,6 +41,7 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1236.03.01
 			owns_state = 839
 			has_war = no
@@ -41,7 +51,15 @@ PAR_debug_decisions = {
 		days_remove = 20
 
 		war_with_on_remove = PEN
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_PEN"
 			Core_original_ACV = yes
 			PEN = {
@@ -60,6 +78,7 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1236.11.01
 			owns_state = 835
 			has_war = no
@@ -69,7 +88,15 @@ PAR_debug_decisions = {
 		days_remove = 20
 
 		war_with_on_remove = BOR
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_BOR"
 			Core_original_PEN = yes
 			BOR = {
@@ -108,6 +135,7 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1237.05.01
 			owns_state = 31
 			has_war = no
@@ -117,7 +145,15 @@ PAR_debug_decisions = {
 		days_remove = 20
 
 		war_with_on_remove = JAD
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_JAD"
 			Core_original_BOR = yes
 			JAD = {
@@ -136,27 +172,47 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1237.12.01
 			owns_state = 842
-			has_war = no
+			FOE_PAR_can_start_war = yes
 		}
-		fire_only_once = yes
+		visible = {
+			NOT = { has_country_flag = PAR_PCM_war_started }
+		}
 
 		days_remove = 20
 
 		war_with_on_remove = PCM
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_PCM"
 			Core_original_JAD = yes
-			declare_war_on = { 
-				type = annex_everything 
-				target = PCM 
-			}
-			LOS = {
+			# If it isn't ready any more, it can take this decision again later
+			if = {
+				limit = { FOE_PAR_can_start_war = yes }
+				set_country_flag = PAR_PCM_war_started
+				log = "FOE_PAR_WAR [ROOT.GetTag] PCM starts"
 				declare_war_on = { 
 					type = annex_everything 
 					target = PCM 
 				}
+				LOS = {
+					declare_war_on = { 
+						type = annex_everything 
+						target = PCM 
+					}
+				}
+			}
+			else = {
+				log = "FOE_PAR_WAR [ROOT.GetTag] PCM delayed"
 			}
 		}
 	}
@@ -169,20 +225,40 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1238.04.01
-			has_war = no
+			FOE_PAR_can_start_war = yes
 		}
-		fire_only_once = yes
+		visible = {
+			NOT = { has_country_flag = PAR_LOS_war_started }
+		}
 
 		days_remove = 20
 
 		war_with_on_remove = LOS
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_LOS"
 			Core_original_PCM = yes
-			declare_war_on = { 
-				type = annex_everything 
-				target = LOS 
+			# If it isn't ready any more, it can take this decision again later
+			if = {
+				limit = { FOE_PAR_can_start_war = yes }
+				set_country_flag = PAR_LOS_war_started
+				log = "FOE_PAR_WAR [ROOT.GetTag] LOS starts"
+				declare_war_on = { 
+					type = annex_everything 
+					target = LOS 
+				}
+			}
+			else = {
+				log = "FOE_PAR_WAR [ROOT.GetTag] LOS delayed"
 			}
 			LOS = {
 				Core_original_PCM = yes
@@ -198,11 +274,14 @@ PAR_debug_decisions = {
 		}
 
 		available = {
+			NOT = { has_country_flag = PAR_war_decision }
 			date > 1239.01.01
-			has_war = no
+			FOE_PAR_can_start_finale = yes
 			owns_state = 840
 		}
-		fire_only_once = yes
+		visible = {
+			NOT = { has_country_flag = PAR_finale_war_started }
+		}
 
 		days_remove = 20
 
@@ -211,29 +290,46 @@ PAR_debug_decisions = {
 		war_with_on_remove = WTC
 		war_with_on_remove = NMZ
 		war_with_on_remove = BLN
+		complete_effect = {
+			set_country_flag = {
+				flag = PAR_war_decision
+				value = 1
+				days = 25
+			}
+		}
 		remove_effect = {
+			clr_country_flag = PAR_war_decision
 			log = "[GetDateText]: [Root.GetName]: Decision PAR_debug_finale"
 			Core_original_LOS = yes
 			Core_original_ZEX = yes
-			declare_war_on = { 
-				type = annex_everything 
-				target = JUD 
+			# If it isn't ready any more, it can take this decision again later
+			if = {
+				limit = { FOE_PAR_can_start_finale = yes }
+				set_country_flag = PAR_finale_war_started
+				log = "FOE_PAR_WAR [ROOT.GetTag] finale starts"
+				declare_war_on = { 
+					type = annex_everything 
+					target = JUD 
+				}
+				declare_war_on = { 
+					type = annex_everything 
+					target = UND 
+				}
+				declare_war_on = { 
+					type = annex_everything 
+					target = WTC 
+				}
+				declare_war_on = { 
+					type = annex_everything 
+					target = NMZ 
+				}
+				declare_war_on = { 
+					type = annex_everything 
+					target = BLN 
+				}
 			}
-			declare_war_on = { 
-				type = annex_everything 
-				target = UND 
-			}
-			declare_war_on = { 
-				type = annex_everything 
-				target = WTC 
-			}
-			declare_war_on = { 
-				type = annex_everything 
-				target = NMZ 
-			}
-			declare_war_on = { 
-				type = annex_everything 
-				target = BLN 
+			else = {
+				log = "FOE_PAR_WAR [ROOT.GetTag] finale delayed"
 			}
 			
 		}

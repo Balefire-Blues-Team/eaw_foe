@@ -976,3 +976,43 @@ ai_increased_motorized_production = {
 }
 
 
+default_build_couriers = {
+	enable = {
+		has_tech = courier_kit_tech
+		num_of_military_factories > 1
+		get_supply_vehicles_temp = {
+			var = FOE_couriers
+			type = truck
+		}
+		get_supply_vehicles_temp = {
+			var = FOE_couriers_needed
+			type = truck
+			need = yes
+		}
+		check_variable = { FOE_couriers < FOE_couriers_needed }
+	}
+	abort = {
+		OR = {
+			num_of_military_factories < 2
+			AND = {
+				get_supply_vehicles_temp = {
+					var = FOE_couriers
+					type = truck
+				}
+				get_supply_vehicles_temp = {
+					var = FOE_couriers_needed
+					type = truck
+					need = yes
+				}
+				multiply_temp_variable = { FOE_couriers_needed = 1.25 }
+				NOT = { check_variable = { FOE_couriers < FOE_couriers_needed } }
+			}
+		}
+	}
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = courier_equipment
+		value = 1
+	}
+}

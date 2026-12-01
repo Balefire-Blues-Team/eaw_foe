@@ -236,8 +236,10 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_antagonist_worn_down
 	clr_country_flag = FOE_antagonist_rebuilding
 	clr_country_flag = FOE_antagonist_low_reserves
+	clr_country_flag = FOE_antagonist_finale_reserves
 	clear_variable = FOE_antagonist_rest_months
 	clear_variable = FOE_antagonist_low_months
+	clear_variable = FOE_antagonist_finale_months
 	clear_variable = FOE_antagonist_min_divisions
 	clear_variable = FOE_antagonist_factories_demolitions
 	clear_variable = FOE_antagonist_factories_anti_tank
@@ -389,21 +391,31 @@ FOE_update_antagonist_expansion = {
 			set_temp_variable = { FOE_stall_wait = 3 }
 			set_temp_variable = { FOE_factory_target = 1.2 }
 		}
-		# The system only pushes an Antagonist that lags behind the player
+		# The system only pushes an Antagonist that lags behind the player. On Brutal, also one that lags behind a yearly pace.
 		set_temp_variable = { FOE_own_factories = num_of_factories }
 		var:global.FOE_antagonist_player = {
-			set_temp_variable = { FOE_player_factories = num_of_factories }
+			set_temp_variable = { FOE_factory_limit = num_of_factories }
 		}
-		multiply_temp_variable = { FOE_player_factories = FOE_factory_target }
+		multiply_temp_variable = { FOE_factory_limit = FOE_factory_target }
+		if = {
+			limit = { has_global_flag = FOE_campaign_antagonists_brutal }
+			FOE_set_antagonist_pace = yes
+			if = {
+				limit = { check_variable = { FOE_factory_limit < FOE_factory_pace } }
+				set_temp_variable = { FOE_factory_limit = FOE_factory_pace }
+			}
+		}
 		set_temp_variable = { FOE_lagging = 0 }
 		if = {
-			limit = { check_variable = { FOE_own_factories < FOE_player_factories } }
+			limit = { check_variable = { FOE_own_factories < FOE_factory_limit } }
 			set_temp_variable = { FOE_lagging = 1 }
 		}
 		# Resting or low on reserves: no new war goals or wars. The timers below keep counting. After 12 full months of
 		# peace below the expansion targets, it may start one war against a target with at most 40% of its army value.
 		set_temp_variable = { FOE_held_back = 0 }
 		set_temp_variable = { FOE_fallback = 0 }
+		# Its army value must be at least twice the target's
+		set_temp_variable = { FOE_target_share = 0.5 }
 		if = {
 			limit = { FOE_antagonist_holds_back_wars = yes }
 			set_temp_variable = { FOE_held_back = 1 }
@@ -415,11 +427,12 @@ FOE_update_antagonist_expansion = {
 				}
 				set_temp_variable = { FOE_fallback = 1 }
 				set_temp_variable = { FOE_fallback_months = FOE_antagonist_low_months }
-				FOE_calculate_army_value = yes
-				set_temp_variable = { FOE_fallback_limit = FOE_army_value }
-				multiply_temp_variable = { FOE_fallback_limit = 0.4 }
+				set_temp_variable = { FOE_target_share = 0.4 }
 			}
 		}
+		FOE_calculate_army_value = yes
+		set_temp_variable = { FOE_target_limit = FOE_army_value }
+		multiply_temp_variable = { FOE_target_limit = FOE_target_share }
 		FOE_scan_antagonist_targets = yes
 
 		if = {
@@ -434,7 +447,7 @@ FOE_update_antagonist_expansion = {
 			}
 			else_if = {
 				limit = { check_variable = { FOE_antagonist_low_months = 13 } }
-				log = "FOE_FALLBACK_WAR [ROOT.GetTag] no target weak enough (limit=[?FOE_fallback_limit]), retrying monthly"
+				log = "FOE_FALLBACK_WAR [ROOT.GetTag] no target weak enough (limit=[?FOE_target_limit]), retrying monthly"
 			}
 		}
 		else_if = {
@@ -471,7 +484,7 @@ FOE_update_antagonist_expansion = {
 								target = PREV
 							}
 						}
-						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] stalled: war goal on [THIS.GetTag] (formable=[?FOE_best_new_formable] divisions=[?FOE_best_new_divisions]) own_value=[?FOE_own_value] target_value=[?FOE_target_value] own_divisions=[?FOE_own_divisions] target_divisions=[?FOE_target_divisions]"
+						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] stalled: war goal on [THIS.GetTag] (formable=[?FOE_best_new_formable]) own_value=[?FOE_own_value] target_value=[?FOE_target_value] own_divisions=[?FOE_own_divisions] target_divisions=[?FOE_target_divisions]"
 					}
 				}
 				else_if = {
@@ -489,7 +502,7 @@ FOE_update_antagonist_expansion = {
 					check_variable = { FOE_antagonist_nudge_months = FOE_nudge_wait }
 				}
 			}
-			log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] is ahead of the player ([?FOE_own_factories] factories, help stops at [?FOE_player_factories]): system help paused"
+			log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] is far enough ahead ([?FOE_own_factories] factories, help stops at [?FOE_factory_limit]): system help paused"
 		}
 	}
 	else = {
@@ -526,18 +539,63 @@ FOE_declare_expansion_war = {
 
 # Country scope, the target of ROOT's fallback war. The 12 months start again, even if the war doesn't start.
 FOE_start_fallback_war = {
-	log = "FOE_FALLBACK_WAR [ROOT.GetTag] target=[THIS.GetTag] low_months=[?FOE_fallback_months] limit=[?FOE_fallback_limit]"
+	log = "FOE_FALLBACK_WAR [ROOT.GetTag] target=[THIS.GetTag] low_months=[?FOE_fallback_months] limit=[?FOE_target_limit]"
 	FOE_declare_expansion_war = yes
-	ROOT = { set_variable = { FOE_antagonist_low_months = 0 } }
+	ROOT = {
+		set_variable = { FOE_antagonist_low_months = 0 }
+		set_variable = { FOE_antagonist_finale_months = 0 }
+	}
+}
+
+# Temp FOE_factory_pace: how many factories a Brutal Antagonist should have by now (12 in 1235)
+FOE_set_antagonist_pace = {
+	set_temp_variable = { FOE_factory_pace = 12 }
+	if = {
+		limit = { date > 1243.12.31 }
+		set_temp_variable = { FOE_factory_pace = 165 }
+	}
+	else_if = {
+		limit = { date > 1242.12.31 }
+		set_temp_variable = { FOE_factory_pace = 140 }
+	}
+	else_if = {
+		limit = { date > 1241.12.31 }
+		set_temp_variable = { FOE_factory_pace = 115 }
+	}
+	else_if = {
+		limit = { date > 1240.12.31 }
+		set_temp_variable = { FOE_factory_pace = 90 }
+	}
+	else_if = {
+		limit = { date > 1239.12.31 }
+		set_temp_variable = { FOE_factory_pace = 65 }
+	}
+	else_if = {
+		limit = { date > 1238.12.31 }
+		set_temp_variable = { FOE_factory_pace = 45 }
+	}
+	else_if = {
+		limit = { date > 1237.12.31 }
+		set_temp_variable = { FOE_factory_pace = 30 }
+	}
+	else_if = {
+		limit = { date > 1236.12.31 }
+		set_temp_variable = { FOE_factory_pace = 20 }
+	}
+	else_if = {
+		limit = { date > 1235.12.31 }
+		set_temp_variable = { FOE_factory_pace = 15 }
+	}
 }
 
 # Check elligible expansion routes
 FOE_scan_antagonist_targets = {
 	clear_variable = FOE_antagonist_wargoal_target
 	clear_variable = FOE_antagonist_new_target
-	set_temp_variable = { FOE_best_wargoal_divisions = -1 }
-	set_temp_variable = { FOE_best_new_divisions = -1 }
+	set_temp_variable = { FOE_best_wargoal_value = -1 }
+	set_temp_variable = { FOE_best_new_value = -1 }
 	set_temp_variable = { FOE_best_new_formable = 0 }
+	set_temp_variable = { FOE_own_ships = num_ships }
 	every_neighbor_country = {
 		limit = {
 			is_ai = yes
@@ -546,10 +604,6 @@ FOE_scan_antagonist_targets = {
 			NOT = { has_country_flag = FOE_antagonist }
 			NOT = { has_truce_with = ROOT }
 			NOT = { any_country = { has_guaranteed = PREV } }
-			strength_ratio = {
-				tag = ROOT
-				ratio < 0.67
-			}
 		}
 		# Don't step on other antagonist's toes
 		set_temp_variable = { FOE_distance_to_us = closest_distance_to@ROOT }
@@ -569,36 +623,45 @@ FOE_scan_antagonist_targets = {
 			set_temp_variable = { FOE_in_region = 0 }
 		}
 
-		# A fallback war needs a weak target
-		set_temp_variable = { FOE_weak_enough = 1 }
+		# Its army must be weak enough. An Antagonist without an army has a limit of 0, and never attacks.
+		set_temp_variable = { FOE_valid_target = 0 }
 		if = {
 			limit = {
-				check_variable = { FOE_fallback = 1 }
 				check_variable = { FOE_in_region = 1 }
+				check_variable = { FOE_target_limit > 0 }
 			}
 			FOE_calculate_army_value = yes
 			if = {
-				limit = { check_variable = { FOE_army_value > FOE_fallback_limit } }
-				set_temp_variable = { FOE_weak_enough = 0 }
+				limit = { NOT = { check_variable = { FOE_army_value > FOE_target_limit } } }
+				set_temp_variable = { FOE_valid_target = 1 }
 			}
+		}
+		# Sea crossings count as borders, but without ships to get around them, a war there can get stuck
+		if = {
+			limit = {
+				check_variable = { FOE_valid_target = 1 }
+				check_variable = { FOE_own_ships < 1 }
+				NOT = { FOE_has_land_border_with_root = yes }
+			}
+			set_temp_variable = { FOE_valid_target = 0 }
+			log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] skips [THIS.GetTag]: only a sea crossing, and no ships"
 		}
 
 		if = {
 			limit = {
 				check_variable = { FOE_in_region = 1 }
-				check_variable = { FOE_weak_enough = 1 }
+				check_variable = { FOE_valid_target = 1 }
 			}
-			set_temp_variable = { FOE_divisions = num_divisions }
 			if = {
 				limit = {
 					ROOT = { has_wargoal_against = PREV }
 					OR = {
-						check_variable = { FOE_best_wargoal_divisions < 0 }
-						check_variable = { FOE_divisions < FOE_best_wargoal_divisions }
+						check_variable = { FOE_best_wargoal_value < 0 }
+						check_variable = { FOE_army_value < FOE_best_wargoal_value }
 					}
 				}
 				ROOT = { set_variable = { FOE_antagonist_wargoal_target = PREV } }
-				set_temp_variable = { FOE_best_wargoal_divisions = FOE_divisions }
+				set_temp_variable = { FOE_best_wargoal_value = FOE_army_value }
 			}
 			set_temp_variable = { FOE_formable = 0 }
 			if = {
@@ -613,16 +676,16 @@ FOE_scan_antagonist_targets = {
 			if = {
 				limit = {
 					OR = {
-						check_variable = { FOE_best_new_divisions < 0 }
+						check_variable = { FOE_best_new_value < 0 }
 						check_variable = { FOE_formable > FOE_best_new_formable }
 						AND = {
 							check_variable = { FOE_formable = FOE_best_new_formable }
-							check_variable = { FOE_divisions < FOE_best_new_divisions }
+							check_variable = { FOE_army_value < FOE_best_new_value }
 						}
 					}
 				}
 				ROOT = { set_variable = { FOE_antagonist_new_target = PREV } }
-				set_temp_variable = { FOE_best_new_divisions = FOE_divisions }
+				set_temp_variable = { FOE_best_new_value = FOE_army_value }
 				set_temp_variable = { FOE_best_new_formable = FOE_formable }
 			}
 		}
@@ -1834,6 +1897,7 @@ FOE_set_antagonist_strike_targets = {
 FOE_restart_antagonist_rest = {
 	set_variable = { FOE_antagonist_rest_months = 4 }
 	set_variable = { FOE_antagonist_low_months = 0 }
+	set_variable = { FOE_antagonist_finale_months = 0 }
 }
 
 # Country scope, an Antagonist. Monthly, after FOE_update_antagonist_reserves (it uses its shares). Counts down the rest,
@@ -1853,6 +1917,24 @@ FOE_update_antagonist_consolidation = {
 	else = {
 		clr_country_flag = FOE_antagonist_low_reserves
 		set_variable = { FOE_antagonist_low_months = 0 }
+	}
+	# PAR's finale needs the full strike targets, so it has its own 12 months (FOE_PAR_can_start_finale)
+	if = {
+		limit = { original_tag = PAR }
+		FOE_set_antagonist_strike_targets = yes
+		if = {
+			limit = {
+				NOT = { check_variable = { FOE_manpower_share < FOE_strike_manpower } }
+				NOT = { check_variable = { FOE_equipment_share < FOE_strike_equipment } }
+				NOT = { check_variable = { FOE_stockpile_share < FOE_strike_stockpile } }
+			}
+			set_country_flag = FOE_antagonist_finale_reserves
+			set_variable = { FOE_antagonist_finale_months = 0 }
+		}
+		else = {
+			clr_country_flag = FOE_antagonist_finale_reserves
+			add_to_variable = { FOE_antagonist_finale_months = 1 }
+		}
 	}
 	if = {
 		limit = { has_war = yes }
@@ -1874,6 +1956,15 @@ FOE_update_antagonist_consolidation = {
 		set_temp_variable = { FOE_log_held_back = 1 }
 	}
 	log = "FOE_CONSOLIDATION [THIS.GetTag] rest=[?FOE_antagonist_rest_months] low=[?FOE_log_low] low_months=[?FOE_antagonist_low_months] held_back=[?FOE_log_held_back]"
+	if = {
+		limit = { original_tag = PAR }
+		set_temp_variable = { FOE_log_finale = 0 }
+		if = {
+			limit = { has_country_flag = FOE_antagonist_finale_reserves }
+			set_temp_variable = { FOE_log_finale = 1 }
+		}
+		log = "FOE_PAR_FINALE [THIS.GetTag] reserves=[?FOE_log_finale] low_months=[?FOE_antagonist_finale_months]"
+	}
 }
 
 # Country scope, an Antagonist. Monthly. FOE_antagonist_worn_down (at war) and FOE_antagonist_rebuilding (at peace)
@@ -2234,7 +2325,17 @@ FOE_log_reserves = {
 		limit = { is_core_of = PREV }
 		add_to_temp_variable = { FOE_log_cores = 1 }
 	}
-	log = "FOE_RESERVES [THIS.GetTag] value=[?FOE_army_value] layout=[?FOE_layout_value] strength=[?FOE_log_strength] xp=[?FOE_log_xp] political=[?FOE_log_political] civilian=[?FOE_log_civilian] cores=[?FOE_log_cores]"
+	# Courier equipment is the supply truck. num_equipment only counts the spare ones.
+	get_supply_vehicles_temp = {
+		var = FOE_log_couriers
+		type = truck
+	}
+	get_supply_vehicles_temp = {
+		var = FOE_log_couriers_needed
+		type = truck
+		need = yes
+	}
+	log = "FOE_RESERVES [THIS.GetTag] value=[?FOE_army_value] layout=[?FOE_layout_value] strength=[?FOE_log_strength] xp=[?FOE_log_xp] political=[?FOE_log_political] civilian=[?FOE_log_civilian] cores=[?FOE_log_cores] ships=[?num_ships] couriers=[?FOE_log_couriers] couriers_needed=[?FOE_log_couriers_needed] couriers_spare=[?num_equipment@courier_equipment]"
 
 	set_temp_variable = { FOE_log_water = resource@water }
 	set_temp_variable = { FOE_log_energy = resource@energy }

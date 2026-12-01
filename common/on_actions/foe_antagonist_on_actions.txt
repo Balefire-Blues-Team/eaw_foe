@@ -96,6 +96,35 @@ on_actions = {
 		}
 	}
 
+	# Every day while ROOT justifies a war goal on FROM. Log only: once a week for each target, and every day while ROOT's
+	# own wars are held back (it shouldn't start any then, but may finish older ones).
+	on_justifying_wargoal_pulse = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = FOE_antagonist
+					OR = {
+						FOE_antagonist_holds_back_wars = yes
+						FROM = { NOT = { has_country_flag = FOE_justify_logged } }
+					}
+				}
+				FROM = {
+					set_country_flag = {
+						flag = FOE_justify_logged
+						value = 1
+						days = 7
+					}
+				}
+				set_temp_variable = { FOE_log_held_back = 0 }
+				if = {
+					limit = { FOE_antagonist_holds_back_wars = yes }
+					set_temp_variable = { FOE_log_held_back = 1 }
+				}
+				log = "FOE_JUSTIFYING [ROOT.GetTag] target=[FROM.GetTag] held_back=[?FOE_log_held_back]"
+			}
+		}
+	}
+
 	on_peaceconference_ended = {
 		effect = {
 			if = {

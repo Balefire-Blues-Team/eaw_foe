@@ -196,6 +196,171 @@ FOE_antagonist_holds_back_wars = {
 	}
 }
 
+# Country scope, with the target as FROM. Used by DIPLOMACY_WAR_ENABLE_TRIGGER and DIPLOMACY_GENERATE_WARGOAL_ENABLE_TRIGGER
+# (diplomacy_scripted_triggers.txt): while its own wars are held back, an Antagonist can't declare war or justify war goals.
+# The exceptions are wars that the story pushes with declare_war strategies (common/ai_strategy/EYE.txt and ERA.txt).
+FOE_antagonist_cannot_start_war = {
+	FOE_antagonist_holds_back_wars = yes
+	NOT = {
+		OR = {
+			AND = {
+				original_tag = EYE
+				has_country_flag = EYE_AI_attack_FTP
+				FROM = { tag = FTP }
+			}
+			AND = {
+				original_tag = EYE
+				has_country_flag = EYE_AI_attack_FTR
+				FROM = { tag = FTR }
+			}
+			AND = {
+				original_tag = ERA
+				has_country_flag = bloody_attack
+				FROM = { tag = MWY }
+			}
+		}
+	}
+}
+
+# Country scope, a neighbour of ROOT. True if at least one of their shared borders isn't just a sea crossing.
+FOE_has_land_border_with_root = {
+	any_controlled_state = {
+		any_neighbor_state = {
+			is_controlled_by = ROOT
+			NOT = { FOE_only_crossing_from_prev = yes }
+		}
+	}
+}
+
+# State scope, with its neighbour state as PREV. Pairs that only a sea crossing in map/adjacencies.csv connects, both ways.
+FOE_only_crossing_from_prev = {
+	OR = {
+		AND = { state = 3 PREV = { state = 95 } }
+		AND = { state = 95 PREV = { state = 3 } }
+		AND = { state = 12 PREV = { state = 136 } }
+		AND = { state = 136 PREV = { state = 12 } }
+		AND = { state = 12 PREV = { state = 141 } }
+		AND = { state = 141 PREV = { state = 12 } }
+		AND = { state = 12 PREV = { state = 142 } }
+		AND = { state = 142 PREV = { state = 12 } }
+		AND = { state = 12 PREV = { state = 435 } }
+		AND = { state = 435 PREV = { state = 12 } }
+		AND = { state = 17 PREV = { state = 364 } }
+		AND = { state = 364 PREV = { state = 17 } }
+		AND = { state = 17 PREV = { state = 883 } }
+		AND = { state = 883 PREV = { state = 17 } }
+		AND = { state = 18 PREV = { state = 19 } }
+		AND = { state = 19 PREV = { state = 18 } }
+		AND = { state = 29 PREV = { state = 320 } }
+		AND = { state = 320 PREV = { state = 29 } }
+		AND = { state = 29 PREV = { state = 884 } }
+		AND = { state = 884 PREV = { state = 29 } }
+		AND = { state = 31 PREV = { state = 835 } }
+		AND = { state = 835 PREV = { state = 31 } }
+		AND = { state = 48 PREV = { state = 536 } }
+		AND = { state = 536 PREV = { state = 48 } }
+		AND = { state = 51 PREV = { state = 58 } }
+		AND = { state = 58 PREV = { state = 51 } }
+		AND = { state = 84 PREV = { state = 425 } }
+		AND = { state = 425 PREV = { state = 84 } }
+		AND = { state = 139 PREV = { state = 257 } }
+		AND = { state = 257 PREV = { state = 139 } }
+		AND = { state = 139 PREV = { state = 698 } }
+		AND = { state = 698 PREV = { state = 139 } }
+		AND = { state = 145 PREV = { state = 837 } }
+		AND = { state = 837 PREV = { state = 145 } }
+		AND = { state = 149 PREV = { state = 350 } }
+		AND = { state = 350 PREV = { state = 149 } }
+		AND = { state = 151 PREV = { state = 163 } }
+		AND = { state = 163 PREV = { state = 151 } }
+		AND = { state = 168 PREV = { state = 658 } }
+		AND = { state = 658 PREV = { state = 168 } }
+		AND = { state = 188 PREV = { state = 256 } }
+		AND = { state = 256 PREV = { state = 188 } }
+		AND = { state = 204 PREV = { state = 228 } }
+		AND = { state = 228 PREV = { state = 204 } }
+		AND = { state = 232 PREV = { state = 262 } }
+		AND = { state = 262 PREV = { state = 232 } }
+		AND = { state = 249 PREV = { state = 407 } }
+		AND = { state = 407 PREV = { state = 249 } }
+		AND = { state = 256 PREV = { state = 416 } }
+		AND = { state = 416 PREV = { state = 256 } }
+		AND = { state = 307 PREV = { state = 370 } }
+		AND = { state = 370 PREV = { state = 307 } }
+		AND = { state = 340 PREV = { state = 875 } }
+		AND = { state = 875 PREV = { state = 340 } }
+		AND = { state = 347 PREV = { state = 460 } }
+		AND = { state = 460 PREV = { state = 347 } }
+		AND = { state = 362 PREV = { state = 453 } }
+		AND = { state = 453 PREV = { state = 362 } }
+		AND = { state = 371 PREV = { state = 830 } }
+		AND = { state = 830 PREV = { state = 371 } }
+		AND = { state = 377 PREV = { state = 401 } }
+		AND = { state = 401 PREV = { state = 377 } }
+		AND = { state = 389 PREV = { state = 838 } }
+		AND = { state = 838 PREV = { state = 389 } }
+		AND = { state = 402 PREV = { state = 831 } }
+		AND = { state = 831 PREV = { state = 402 } }
+		AND = { state = 416 PREV = { state = 425 } }
+		AND = { state = 425 PREV = { state = 416 } }
+		AND = { state = 440 PREV = { state = 815 } }
+		AND = { state = 815 PREV = { state = 440 } }
+		AND = { state = 469 PREV = { state = 646 } }
+		AND = { state = 646 PREV = { state = 469 } }
+		AND = { state = 478 PREV = { state = 642 } }
+		AND = { state = 642 PREV = { state = 478 } }
+		AND = { state = 519 PREV = { state = 802 } }
+		AND = { state = 802 PREV = { state = 519 } }
+		AND = { state = 522 PREV = { state = 552 } }
+		AND = { state = 552 PREV = { state = 522 } }
+		AND = { state = 522 PREV = { state = 897 } }
+		AND = { state = 897 PREV = { state = 522 } }
+		AND = { state = 562 PREV = { state = 807 } }
+		AND = { state = 807 PREV = { state = 562 } }
+		AND = { state = 571 PREV = { state = 747 } }
+		AND = { state = 747 PREV = { state = 571 } }
+		AND = { state = 658 PREV = { state = 720 } }
+		AND = { state = 720 PREV = { state = 658 } }
+		AND = { state = 676 PREV = { state = 718 } }
+		AND = { state = 718 PREV = { state = 676 } }
+		AND = { state = 692 PREV = { state = 698 } }
+		AND = { state = 698 PREV = { state = 692 } }
+		AND = { state = 819 PREV = { state = 848 } }
+		AND = { state = 848 PREV = { state = 819 } }
+		AND = { state = 835 PREV = { state = 839 } }
+		AND = { state = 839 PREV = { state = 835 } }
+	}
+}
+
+# PAR scope. Its PCM and LOS decisions (common/decisions/AI_Conquest_decisions.txt) check this when taken, and again when
+# the war is due. As an Antagonist, it needs the rest and the expansion targets, or 12 full peaceful months below the
+# targets (the fallback war's timer: either war starts it again).
+FOE_PAR_can_start_war = {
+	has_war = no
+	OR = {
+		NOT = { FOE_antagonist_holds_back_wars = yes }
+		AND = {
+			check_variable = { FOE_antagonist_low_months > 12 }
+			NOT = { check_variable = { FOE_antagonist_rest_months > 0 } }
+		}
+	}
+}
+
+# The same for its finale against five countries, with the full strike targets (never halved)
+FOE_PAR_can_start_finale = {
+	has_war = no
+	OR = {
+		NOT = { has_country_flag = FOE_antagonist }
+		AND = {
+			NOT = { check_variable = { FOE_antagonist_rest_months > 0 } }
+			OR = {
+				has_country_flag = FOE_antagonist_finale_reserves
+				check_variable = { FOE_antagonist_finale_months > 12 }
+			}
+		}
+	}
+}
+
 # Country scope. Antagonists that upgrade their old divisions to the Antagonist designs in the field: all except nations
 # with their own template files (common/ai_templates/templates_*.txt)
 FOE_antagonist_uses_field_upgrades = {
