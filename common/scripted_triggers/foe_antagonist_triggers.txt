@@ -167,3 +167,84 @@ FOE_antagonist_strike_cancelled = {
 		FROM = { NOT = { tag = var:global.FOE_antagonist_player } }
 	}
 }
+
+# Country scope. The reserve brake: worn down at war (and after it until the next monthly check), or rebuilding at peace.
+# Never below the minimum army size, or from 20% surrender progress.
+FOE_antagonist_reserve_brake_on = {
+	has_country_flag = FOE_antagonist
+	OR = {
+		has_country_flag = FOE_antagonist_worn_down
+		AND = {
+			has_country_flag = FOE_antagonist_rebuilding
+			has_war = no
+		}
+	}
+	surrender_progress < 0.2
+	NOT = { check_variable = { num_divisions < FOE_antagonist_min_divisions } }
+}
+
+# Country scope. Antagonists that upgrade their old divisions to the Antagonist designs in the field: all except nations
+# with their own template files (common/ai_templates/templates_*.txt)
+FOE_antagonist_uses_field_upgrades = {
+	has_country_flag = FOE_antagonist
+	NOT = {
+		OR = {
+			original_tag = BFS
+			original_tag = CAL
+			original_tag = COC
+			original_tag = COL
+			original_tag = COM
+			original_tag = COR
+			original_tag = EIL
+			original_tag = ERA
+			original_tag = EXC
+			original_tag = EYE
+			original_tag = FSR
+			original_tag = LAU
+			original_tag = LEE
+			original_tag = MWY
+			original_tag = NEC
+			original_tag = NEN
+			original_tag = NEV
+			original_tag = PHE
+			original_tag = SEZ
+			original_tag = SHA
+			original_tag = UNI
+			original_tag = VOI
+		}
+	}
+}
+
+# Country scope. Enough spare demolitions to upgrade a tenth of the army, or at least one division (150 each). What the
+# army is still missing doesn't count as spare, so upgrades wait until the last ones are equipped. Below this,
+# FOE_antagonist_demolitions_factory reserves a factory for them.
+FOE_antagonist_has_upgrade_demolitions = {
+	set_temp_variable = { FOE_upgrade_demolitions = num_divisions }
+	multiply_temp_variable = { FOE_upgrade_demolitions = 15 }
+	clamp_temp_variable = { var = FOE_upgrade_demolitions min = 150 }
+	set_temp_variable = { FOE_upgrade_spare = num_equipment@demolitions_equipment }
+	add_to_temp_variable = { FOE_upgrade_spare = num_equipment_in_armies@demolitions_equipment }
+	subtract_from_temp_variable = { FOE_upgrade_spare = num_target_equipment_in_armies@demolitions_equipment }
+	NOT = { check_variable = { FOE_upgrade_spare < FOE_upgrade_demolitions } }
+}
+
+# Country scope. Shared limits for field upgrades; each early target also checks its own weapons. Only needs the tech
+# every design is built on: others can take years (dogs), or never come (unicorns).
+FOE_antagonist_can_upgrade_divisions = {
+	FOE_antagonist_uses_field_upgrades = yes
+	has_tech = demolitions_weaponry_tech
+	NOT = { has_country_flag = FOE_antagonist_worn_down }
+	# Enough manpower for a tenth of the army (UPGRADE_PERCENTAGE_OF_FORCES), but at least one division
+	set_temp_variable = { FOE_upgrade_count = num_divisions }
+	multiply_temp_variable = { FOE_upgrade_count = 0.1 }
+	clamp_temp_variable = { var = FOE_upgrade_count min = 1 }
+	# About 325 more manpower a division, and free manpower must stay at 10% of the larger army
+	set_temp_variable = { FOE_upgrade_manpower = FOE_upgrade_count }
+	multiply_temp_variable = { FOE_upgrade_manpower = 358 }
+	set_temp_variable = { FOE_upgrade_army = deployed_army_manpower_k }
+	multiply_temp_variable = { FOE_upgrade_army = 100 }
+	add_to_temp_variable = { FOE_upgrade_manpower = FOE_upgrade_army }
+	set_temp_variable = { FOE_upgrade_free = has_manpower }
+	NOT = { check_variable = { FOE_upgrade_free < FOE_upgrade_manpower } }
+	FOE_antagonist_has_upgrade_demolitions = yes
+}

@@ -233,6 +233,9 @@ FOE_clear_antagonists = {
 FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_antagonist
 	clr_country_flag = FOE_antagonist_strike_pending
+	clr_country_flag = FOE_antagonist_worn_down
+	clr_country_flag = FOE_antagonist_rebuilding
+	clear_variable = FOE_antagonist_min_divisions
 	clear_variable = FOE_antagonist_ring
 	clear_array = FOE_antagonist_formable_states
 	clear_variable = FOE_antagonist_stall_months
@@ -409,6 +412,7 @@ FOE_update_antagonist_expansion = {
 							active = no
 						}
 					}
+					FOE_compare_expansion_armies = yes
 					ROOT = {
 						declare_war_on = {
 							target = PREV
@@ -417,10 +421,10 @@ FOE_update_antagonist_expansion = {
 					}
 					if = {
 						limit = { has_war_with = ROOT }
-						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] declares war on [THIS.GetTag]"
+						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] declares war on [THIS.GetTag] own_value=[?FOE_own_value] target_value=[?FOE_target_value] own_divisions=[?FOE_own_divisions] target_divisions=[?FOE_target_divisions]"
 					}
 					else = {
-						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] declared on [THIS.GetTag] but is not at war with it yet"
+						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] declared on [THIS.GetTag] but is not at war with it yet own_value=[?FOE_own_value] target_value=[?FOE_target_value] own_divisions=[?FOE_own_divisions] target_divisions=[?FOE_target_divisions]"
 					}
 				}
 			}
@@ -437,13 +441,14 @@ FOE_update_antagonist_expansion = {
 					limit = { has_variable = FOE_antagonist_new_target }
 					set_variable = { FOE_antagonist_stall_months = 0 }
 					var:FOE_antagonist_new_target = {
+						FOE_compare_expansion_armies = yes
 						ROOT = {
 							create_wargoal = {
 								type = annex_everything
 								target = PREV
 							}
 						}
-						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] stalled: war goal on [THIS.GetTag] (formable=[?FOE_best_new_formable] divisions=[?FOE_best_new_divisions])"
+						log = "FOE_ANTAGONIST_EXPANSION [ROOT.GetTag] stalled: war goal on [THIS.GetTag] (formable=[?FOE_best_new_formable] divisions=[?FOE_best_new_divisions]) own_value=[?FOE_own_value] target_value=[?FOE_target_value] own_divisions=[?FOE_own_divisions] target_divisions=[?FOE_target_divisions]"
 					}
 				}
 				else_if = {
@@ -708,6 +713,509 @@ FOE_give_antagonist_weapons = {
 	}
 }
 
+# Country scope. Temp FOE_army_value: the equipment its army holds, in hundreds of IC. Use this to compare two armies,
+# never manpower, divisions or battalions. Each type is multiplied by 1/100 of its cheapest model's IC cost, so better
+# models don't change it and big robot armies can't overflow it. Add new land equipment here, to
+# FOE_calculate_army_equipment and to FOE_log_reserves.
+FOE_calculate_army_value = {
+	set_temp_variable = { FOE_army_value = 0 }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@infantry_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.02 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@motorized_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.02 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@spec_ops_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.035 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@heavy_infantry_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.04 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@demolitions_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.03 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@dogs_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.03 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@support_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.05 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@light_robot_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.05 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@flamer_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.053 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@mew_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.056 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@fireteam_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.035 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@mew_fireteam_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.058 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@apc_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.08 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@def_support_robot_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.08 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@off_support_robot_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.08 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@anti_tank_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.06 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@behemoth_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.1 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@power_armor_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.079 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@alicorn_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.06 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@transport_helicopter_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.14 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@medium_robot_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.15 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@heavy_robot_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.35 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@tank_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.3 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+	set_temp_variable = { FOE_type_value = num_equipment_in_armies@dragon_equipment }
+	multiply_temp_variable = { FOE_type_value = 0.06 }
+	add_to_temp_variable = { FOE_army_value = FOE_type_value }
+}
+
+# Country scope. What its army needs, holds and has in the stockpile, with the same costs as above. Temp variables:
+# FOE_layout_value = the equipment it needs, as average IC per division (0 without divisions)
+# FOE_equipment_share = the share of that it holds (1 = all of it, or it needs nothing)
+# FOE_stockpile_share = the stockpile as a share of that (0 if it needs nothing)
+FOE_calculate_army_equipment = {
+	set_temp_variable = { FOE_need_value = 0 }
+	set_temp_variable = { FOE_held_value = 0 }
+	set_temp_variable = { FOE_stock_value = 0 }
+
+	set_temp_variable = { FOE_type_cost = 0.02 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@infantry_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@infantry_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@infantry_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.02 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@motorized_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@motorized_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@motorized_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.035 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@spec_ops_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@spec_ops_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@spec_ops_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.04 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@heavy_infantry_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@heavy_infantry_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@heavy_infantry_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.03 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@demolitions_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@demolitions_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@demolitions_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.03 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@dogs_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@dogs_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@dogs_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.05 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@support_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@support_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@support_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.05 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@light_robot_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@light_robot_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@light_robot_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.053 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@flamer_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@flamer_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@flamer_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.056 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@mew_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@mew_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@mew_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.035 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@fireteam_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@fireteam_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@fireteam_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.058 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@mew_fireteam_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@mew_fireteam_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@mew_fireteam_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.08 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@apc_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@apc_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@apc_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.08 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@def_support_robot_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@def_support_robot_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@def_support_robot_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.08 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@off_support_robot_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@off_support_robot_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@off_support_robot_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.06 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@anti_tank_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@anti_tank_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@anti_tank_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.1 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@behemoth_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@behemoth_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@behemoth_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.079 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@power_armor_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@power_armor_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@power_armor_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.06 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@alicorn_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@alicorn_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@alicorn_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.14 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@transport_helicopter_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@transport_helicopter_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@transport_helicopter_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.15 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@medium_robot_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@medium_robot_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@medium_robot_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.35 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@heavy_robot_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@heavy_robot_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@heavy_robot_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.3 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@tank_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@tank_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@tank_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_type_cost = 0.06 }
+	set_temp_variable = { FOE_type_need = num_target_equipment_in_armies@dragon_equipment }
+	set_temp_variable = { FOE_type_held = num_equipment_in_armies@dragon_equipment }
+	set_temp_variable = { FOE_type_stock = num_equipment@dragon_equipment }
+	FOE_add_equipment_type = yes
+
+	set_temp_variable = { FOE_equipment_share = 1 }
+	set_temp_variable = { FOE_stockpile_share = 0 }
+	if = {
+		limit = { check_variable = { FOE_need_value > 0 } }
+		set_temp_variable = { FOE_equipment_share = FOE_held_value }
+		divide_temp_variable = { FOE_equipment_share = FOE_need_value }
+		set_temp_variable = { FOE_stockpile_share = FOE_stock_value }
+		divide_temp_variable = { FOE_stockpile_share = FOE_need_value }
+	}
+	set_temp_variable = { FOE_layout_value = 0 }
+	if = {
+		limit = { check_variable = { num_divisions > 0 } }
+		set_temp_variable = { FOE_layout_value = FOE_need_value }
+		divide_temp_variable = { FOE_layout_value = num_divisions }
+		multiply_temp_variable = { FOE_layout_value = 100 }
+	}
+}
+
+# One type for FOE_calculate_army_equipment. Items above the need don't count, so too many of one type can't hide a
+# shortage of another.
+FOE_add_equipment_type = {
+	clamp_temp_variable = { var = FOE_type_held min = 0 max = FOE_type_need }
+	clamp_temp_variable = { var = FOE_type_stock min = 0 max = FOE_type_need }
+	multiply_temp_variable = { FOE_type_need = FOE_type_cost }
+	multiply_temp_variable = { FOE_type_held = FOE_type_cost }
+	multiply_temp_variable = { FOE_type_stock = FOE_type_cost }
+	add_to_temp_variable = { FOE_need_value = FOE_type_need }
+	add_to_temp_variable = { FOE_held_value = FOE_type_held }
+	add_to_temp_variable = { FOE_stock_value = FOE_type_stock }
+}
+
+# Country scope. Temp FOE_manpower_share: free manpower as a share of its own army (1 without an army)
+FOE_calculate_manpower_share = {
+	set_temp_variable = { FOE_manpower_share = 1 }
+	set_temp_variable = { FOE_army_manpower = deployed_army_manpower_k }
+	multiply_temp_variable = { FOE_army_manpower = 1000 }
+	if = {
+		limit = { check_variable = { FOE_army_manpower > 0 } }
+		set_temp_variable = { FOE_manpower_share = has_manpower }
+		divide_temp_variable = { FOE_manpower_share = FOE_army_manpower }
+	}
+}
+
+# Country scope, an Antagonist. Monthly. Gives each base design once, when its main techs are there. Each team needs its
+# own column of at least 2 battalions, but the AI only fills one or two columns. The AI adds the support companies
+# itself. The flags stay after a fall, so a nation never gets a design twice.
+FOE_give_antagonist_designs = {
+	if = {
+		limit = {
+			FOE_antagonist_uses_field_upgrades = yes
+			has_tech = demolitions_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_infantry_design }
+		}
+		set_country_flag = FOE_antagonist_infantry_design
+		division_template = {
+			name = "Assault Division"
+			role = infantry
+			priority = 1
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 2 y = 0 }
+				demolitions_infantry = { x = 2 y = 1 }
+				infantry = { x = 3 y = 0 }
+				demolitions_infantry = { x = 3 y = 1 }
+				infantry = { x = 4 y = 0 }
+				demolitions_infantry = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the infantry design"
+	}
+	if = {
+		limit = {
+			FOE_antagonist_uses_field_upgrades = yes
+			has_tech = energy_weaponry_tech_1
+			has_tech = demolitions_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_great_war_design }
+		}
+		set_country_flag = FOE_antagonist_great_war_design
+		division_template = {
+			name = "Great War Assault Division"
+			role = great_war_infantry
+			priority = 1
+			regiments = {
+				great_war_infantry = { x = 0 y = 0 }
+				great_war_infantry = { x = 0 y = 1 }
+				great_war_infantry = { x = 1 y = 0 }
+				great_war_infantry = { x = 1 y = 1 }
+				great_war_infantry = { x = 2 y = 0 }
+				demolitions_infantry = { x = 2 y = 1 }
+				great_war_infantry = { x = 3 y = 0 }
+				demolitions_infantry = { x = 3 y = 1 }
+				great_war_infantry = { x = 4 y = 0 }
+				demolitions_infantry = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the Great War design"
+	}
+	if = {
+		limit = {
+			FOE_antagonist_uses_field_upgrades = yes
+			has_tech = pa_demolitions_unit_tech
+			NOT = { has_country_flag = FOE_antagonist_power_armour_design }
+		}
+		set_country_flag = FOE_antagonist_power_armour_design
+		division_template = {
+			name = "Power Armour Assault Division"
+			role = power_armour
+			priority = 2
+			regiments = {
+				power_armour = { x = 0 y = 0 }
+				power_armour = { x = 0 y = 1 }
+				power_armour = { x = 1 y = 0 }
+				power_armour = { x = 1 y = 1 }
+				power_armour = { x = 2 y = 0 }
+				power_armour_demolitions_infantry = { x = 2 y = 1 }
+				power_armour = { x = 3 y = 0 }
+				power_armour_demolitions_infantry = { x = 3 y = 1 }
+				power_armour = { x = 4 y = 0 }
+				power_armour_demolitions_infantry = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the power armour design"
+	}
+}
+
+# Reserves wanted before striking the player, as temp variables
+FOE_set_antagonist_strike_targets = {
+	set_temp_variable = { FOE_strike_manpower = 0.15 }
+	set_temp_variable = { FOE_strike_equipment = 0.9 }
+	set_temp_variable = { FOE_strike_stockpile = 0.05 }
+	if = {
+		limit = { has_global_flag = FOE_campaign_antagonists_brutal }
+		set_temp_variable = { FOE_strike_manpower = 0.25 }
+		set_temp_variable = { FOE_strike_equipment = 0.95 }
+		set_temp_variable = { FOE_strike_stockpile = 0.15 }
+	}
+}
+
+# Country scope, an Antagonist. Monthly. FOE_antagonist_worn_down (at war) and FOE_antagonist_rebuilding (at peace)
+# turn on the AI strategies in common/ai_strategy/foe_antagonist_strategies.txt. Hidden from the player.
+FOE_update_antagonist_reserves = {
+	FOE_calculate_army_equipment = yes
+	FOE_calculate_manpower_share = yes
+
+	# The reserve brake is off below this many divisions: 60% of the player's, but at least 30
+	var:global.FOE_antagonist_player = {
+		set_temp_variable = { FOE_player_divisions = num_divisions }
+	}
+	set_variable = { FOE_antagonist_min_divisions = FOE_player_divisions }
+	multiply_variable = { FOE_antagonist_min_divisions = 0.6 }
+	if = {
+		limit = { check_variable = { FOE_antagonist_min_divisions < 30 } }
+		set_variable = { FOE_antagonist_min_divisions = 30 }
+	}
+
+	if = {
+		limit = { has_war = yes }
+		clr_country_flag = FOE_antagonist_rebuilding
+		if = {
+			limit = {
+				OR = {
+					check_variable = { FOE_manpower_share < 0.1 }
+					check_variable = { FOE_equipment_share < 0.8 }
+				}
+			}
+			set_country_flag = FOE_antagonist_worn_down
+		}
+		else_if = {
+			limit = {
+				NOT = { check_variable = { FOE_manpower_share < 0.15 } }
+				NOT = { check_variable = { FOE_equipment_share < 0.9 } }
+			}
+			clr_country_flag = FOE_antagonist_worn_down
+		}
+	}
+	else = {
+		# A war that wore it down is over: it stays on the brake until it has rebuilt
+		if = {
+			limit = { has_country_flag = FOE_antagonist_worn_down }
+			clr_country_flag = FOE_antagonist_worn_down
+			set_country_flag = FOE_antagonist_rebuilding
+		}
+		FOE_set_antagonist_strike_targets = yes
+		if = {
+			limit = {
+				OR = {
+					check_variable = { FOE_manpower_share < FOE_strike_manpower }
+					check_variable = { FOE_equipment_share < FOE_strike_equipment }
+					check_variable = { FOE_stockpile_share < FOE_strike_stockpile }
+				}
+			}
+			set_country_flag = FOE_antagonist_rebuilding
+		}
+		else = {
+			# Rebuilt 5 points above all three targets. 99.5% equipment counts as full: a few items are nearly always missing
+			add_to_temp_variable = { FOE_strike_manpower = 0.05 }
+			add_to_temp_variable = { FOE_strike_equipment = 0.05 }
+			add_to_temp_variable = { FOE_strike_stockpile = 0.05 }
+			clamp_temp_variable = { var = FOE_strike_equipment min = 0 max = 0.995 }
+			if = {
+				limit = {
+					NOT = { check_variable = { FOE_manpower_share < FOE_strike_manpower } }
+					NOT = { check_variable = { FOE_equipment_share < FOE_strike_equipment } }
+					NOT = { check_variable = { FOE_stockpile_share < FOE_strike_stockpile } }
+				}
+				clr_country_flag = FOE_antagonist_rebuilding
+			}
+		}
+	}
+
+	set_temp_variable = { FOE_log_worn_down = 0 }
+	if = {
+		limit = { has_country_flag = FOE_antagonist_worn_down }
+		set_temp_variable = { FOE_log_worn_down = 1 }
+	}
+	set_temp_variable = { FOE_log_rebuilding = 0 }
+	if = {
+		limit = { has_country_flag = FOE_antagonist_rebuilding }
+		set_temp_variable = { FOE_log_rebuilding = 1 }
+	}
+	set_temp_variable = { FOE_log_brake = 0 }
+	if = {
+		limit = { FOE_antagonist_reserve_brake_on = yes }
+		set_temp_variable = { FOE_log_brake = 1 }
+	}
+	set_temp_variable = { FOE_log_upgrade = 0 }
+	if = {
+		limit = { FOE_antagonist_can_upgrade_divisions = yes }
+		set_temp_variable = { FOE_log_upgrade = 1 }
+	}
+	log = "FOE_RESERVES [THIS.GetTag] manpower_share=[?FOE_manpower_share] equipment_share=[?FOE_equipment_share] stockpile_share=[?FOE_stockpile_share] worn_down=[?FOE_log_worn_down] rebuilding=[?FOE_log_rebuilding] brake=[?FOE_log_brake] min_divisions=[?FOE_antagonist_min_divisions] upgrade=[?FOE_log_upgrade]"
+}
+
+# Country scope, an expansion target. ROOT is the Antagonist. Log only: temp army value (hundreds of IC) and divisions
+# of both sides
+FOE_compare_expansion_armies = {
+	ROOT = {
+		FOE_calculate_army_value = yes
+		set_temp_variable = { FOE_own_value = FOE_army_value }
+		set_temp_variable = { FOE_own_divisions = num_divisions }
+	}
+	FOE_calculate_army_value = yes
+	set_temp_variable = { FOE_target_value = FOE_army_value }
+	set_temp_variable = { FOE_target_divisions = num_divisions }
+}
+
 # Country scope, an Antagonist. Monthly, log only. Also logs the player, once a month.
 FOE_log_antagonist_reserves = {
 	FOE_log_reserves = yes
@@ -722,7 +1230,7 @@ FOE_log_antagonist_reserves = {
 	}
 }
 
-# Country scope, an Antagonist or the player (ring 0). Log only: manpower, army and industry, then each equipment
+# Country scope, an Antagonist or the player (ring 0). Log only: manpower, army, industry and resources, then each equipment
 # type as stockpile / held by the army / needed by the army
 FOE_log_reserves = {
 	set_temp_variable = { FOE_log_ring = 0 }
@@ -774,6 +1282,57 @@ FOE_log_reserves = {
 	set_temp_variable = { FOE_log_states = num_controlled_states }
 	log = "FOE_RESERVES [THIS.GetTag] ring=[?FOE_log_ring] brutal=[?FOE_log_brutal] war=[?FOE_log_war] free=[?FOE_log_free] total=[?FOE_log_total] available=[?FOE_log_available] army=[?FOE_log_army] training=[?FOE_log_training] garrison=[?FOE_log_garrison] casualties=[?FOE_log_casualties] conscription=[?FOE_log_conscription] surrender=[?FOE_log_surrender] divisions=[?FOE_log_divisions] wanted=[?FOE_log_wanted] factories=[?FOE_log_factories] military=[?FOE_log_military] states=[?FOE_log_states]"
 
+	FOE_calculate_army_value = yes
+	FOE_calculate_army_equipment = yes
+	# The engine's strength_ratio against the player: below 0.3 = 5, 0.45 = 4, 0.6 = 3, 0.75 = 2, 0.9 = 1, otherwise 0.
+	# Unlike the army help step, it has no Hard or Brutal share in it. -1 = the player's own line
+	set_temp_variable = { FOE_log_strength = -1 }
+	if = {
+		limit = { has_country_flag = FOE_antagonist }
+		set_temp_variable = { FOE_log_strength = 0 }
+		var:global.FOE_antagonist_player = {
+			if = {
+				limit = { ROOT = { strength_ratio = { tag = PREV ratio < 0.3 } } }
+				set_temp_variable = { FOE_log_strength = 5 }
+			}
+			else_if = {
+				limit = { ROOT = { strength_ratio = { tag = PREV ratio < 0.45 } } }
+				set_temp_variable = { FOE_log_strength = 4 }
+			}
+			else_if = {
+				limit = { ROOT = { strength_ratio = { tag = PREV ratio < 0.6 } } }
+				set_temp_variable = { FOE_log_strength = 3 }
+			}
+			else_if = {
+				limit = { ROOT = { strength_ratio = { tag = PREV ratio < 0.75 } } }
+				set_temp_variable = { FOE_log_strength = 2 }
+			}
+			else_if = {
+				limit = { ROOT = { strength_ratio = { tag = PREV ratio < 0.9 } } }
+				set_temp_variable = { FOE_log_strength = 1 }
+			}
+		}
+	}
+	set_temp_variable = { FOE_log_xp = army_experience }
+	set_temp_variable = { FOE_log_political = political_power }
+	set_temp_variable = { FOE_log_civilian = num_of_civilian_factories }
+	set_temp_variable = { FOE_log_cores = 0 }
+	every_owned_state = {
+		limit = { is_core_of = PREV }
+		add_to_temp_variable = { FOE_log_cores = 1 }
+	}
+	log = "FOE_RESERVES [THIS.GetTag] value=[?FOE_army_value] layout=[?FOE_layout_value] strength=[?FOE_log_strength] xp=[?FOE_log_xp] political=[?FOE_log_political] civilian=[?FOE_log_civilian] cores=[?FOE_log_cores]"
+
+	set_temp_variable = { FOE_log_water = resource@water }
+	set_temp_variable = { FOE_log_energy = resource@energy }
+	set_temp_variable = { FOE_log_metal = resource@metal }
+	set_temp_variable = { FOE_log_composites = resource@composites }
+	set_temp_variable = { FOE_log_circuitry = resource@circuitry }
+	set_temp_variable = { FOE_log_advanced = resource@advanced }
+	set_temp_variable = { FOE_log_crystals = resource@crystals }
+	set_temp_variable = { FOE_log_energy_ratio = energy_ratio }
+	log = "FOE_RESOURCES [THIS.GetTag] water=[?FOE_log_water] energy=[?FOE_log_energy] metal=[?FOE_log_metal] composites=[?FOE_log_composites] circuitry=[?FOE_log_circuitry] advanced=[?FOE_log_advanced] crystals=[?FOE_log_crystals] energy_ratio=[?FOE_log_energy_ratio]"
+
 	set_temp_variable = { FOE_log_rifles_stock = num_equipment@infantry_equipment }
 	set_temp_variable = { FOE_log_rifles_army = num_equipment_in_armies@infantry_equipment }
 	set_temp_variable = { FOE_log_rifles_need = num_target_equipment_in_armies@infantry_equipment }
@@ -799,6 +1358,58 @@ FOE_log_reserves = {
 	set_temp_variable = { FOE_log_anti_tank_army = num_equipment_in_armies@anti_tank_equipment }
 	set_temp_variable = { FOE_log_anti_tank_need = num_target_equipment_in_armies@anti_tank_equipment }
 	log = "FOE_EQUIPMENT [THIS.GetTag] rifles=[?FOE_log_rifles_stock]/[?FOE_log_rifles_army]/[?FOE_log_rifles_need] mew=[?FOE_log_mew_stock]/[?FOE_log_mew_army]/[?FOE_log_mew_need] demolitions=[?FOE_log_demolitions_stock]/[?FOE_log_demolitions_army]/[?FOE_log_demolitions_need] fireteam=[?FOE_log_fireteam_stock]/[?FOE_log_fireteam_army]/[?FOE_log_fireteam_need] support=[?FOE_log_support_stock]/[?FOE_log_support_army]/[?FOE_log_support_need] dogs=[?FOE_log_dogs_stock]/[?FOE_log_dogs_army]/[?FOE_log_dogs_need] power_armor=[?FOE_log_power_armor_stock]/[?FOE_log_power_armor_army]/[?FOE_log_power_armor_need] anti_tank=[?FOE_log_anti_tank_stock]/[?FOE_log_anti_tank_army]/[?FOE_log_anti_tank_need]"
+
+	set_temp_variable = { FOE_log_motorized_stock = num_equipment@motorized_equipment }
+	set_temp_variable = { FOE_log_motorized_army = num_equipment_in_armies@motorized_equipment }
+	set_temp_variable = { FOE_log_motorized_need = num_target_equipment_in_armies@motorized_equipment }
+	set_temp_variable = { FOE_log_spec_ops_stock = num_equipment@spec_ops_equipment }
+	set_temp_variable = { FOE_log_spec_ops_army = num_equipment_in_armies@spec_ops_equipment }
+	set_temp_variable = { FOE_log_spec_ops_need = num_target_equipment_in_armies@spec_ops_equipment }
+	set_temp_variable = { FOE_log_heavy_infantry_stock = num_equipment@heavy_infantry_equipment }
+	set_temp_variable = { FOE_log_heavy_infantry_army = num_equipment_in_armies@heavy_infantry_equipment }
+	set_temp_variable = { FOE_log_heavy_infantry_need = num_target_equipment_in_armies@heavy_infantry_equipment }
+	set_temp_variable = { FOE_log_flamer_stock = num_equipment@flamer_equipment }
+	set_temp_variable = { FOE_log_flamer_army = num_equipment_in_armies@flamer_equipment }
+	set_temp_variable = { FOE_log_flamer_need = num_target_equipment_in_armies@flamer_equipment }
+	set_temp_variable = { FOE_log_mew_fireteam_stock = num_equipment@mew_fireteam_equipment }
+	set_temp_variable = { FOE_log_mew_fireteam_army = num_equipment_in_armies@mew_fireteam_equipment }
+	set_temp_variable = { FOE_log_mew_fireteam_need = num_target_equipment_in_armies@mew_fireteam_equipment }
+	set_temp_variable = { FOE_log_light_robot_stock = num_equipment@light_robot_equipment }
+	set_temp_variable = { FOE_log_light_robot_army = num_equipment_in_armies@light_robot_equipment }
+	set_temp_variable = { FOE_log_light_robot_need = num_target_equipment_in_armies@light_robot_equipment }
+	set_temp_variable = { FOE_log_medium_robot_stock = num_equipment@medium_robot_equipment }
+	set_temp_variable = { FOE_log_medium_robot_army = num_equipment_in_armies@medium_robot_equipment }
+	set_temp_variable = { FOE_log_medium_robot_need = num_target_equipment_in_armies@medium_robot_equipment }
+	set_temp_variable = { FOE_log_heavy_robot_stock = num_equipment@heavy_robot_equipment }
+	set_temp_variable = { FOE_log_heavy_robot_army = num_equipment_in_armies@heavy_robot_equipment }
+	set_temp_variable = { FOE_log_heavy_robot_need = num_target_equipment_in_armies@heavy_robot_equipment }
+	log = "FOE_EQUIPMENT [THIS.GetTag] motorized=[?FOE_log_motorized_stock]/[?FOE_log_motorized_army]/[?FOE_log_motorized_need] spec_ops=[?FOE_log_spec_ops_stock]/[?FOE_log_spec_ops_army]/[?FOE_log_spec_ops_need] heavy_infantry=[?FOE_log_heavy_infantry_stock]/[?FOE_log_heavy_infantry_army]/[?FOE_log_heavy_infantry_need] flamer=[?FOE_log_flamer_stock]/[?FOE_log_flamer_army]/[?FOE_log_flamer_need] mew_fireteam=[?FOE_log_mew_fireteam_stock]/[?FOE_log_mew_fireteam_army]/[?FOE_log_mew_fireteam_need] light_robot=[?FOE_log_light_robot_stock]/[?FOE_log_light_robot_army]/[?FOE_log_light_robot_need] medium_robot=[?FOE_log_medium_robot_stock]/[?FOE_log_medium_robot_army]/[?FOE_log_medium_robot_need] heavy_robot=[?FOE_log_heavy_robot_stock]/[?FOE_log_heavy_robot_army]/[?FOE_log_heavy_robot_need]"
+
+	set_temp_variable = { FOE_log_def_support_robot_stock = num_equipment@def_support_robot_equipment }
+	set_temp_variable = { FOE_log_def_support_robot_army = num_equipment_in_armies@def_support_robot_equipment }
+	set_temp_variable = { FOE_log_def_support_robot_need = num_target_equipment_in_armies@def_support_robot_equipment }
+	set_temp_variable = { FOE_log_off_support_robot_stock = num_equipment@off_support_robot_equipment }
+	set_temp_variable = { FOE_log_off_support_robot_army = num_equipment_in_armies@off_support_robot_equipment }
+	set_temp_variable = { FOE_log_off_support_robot_need = num_target_equipment_in_armies@off_support_robot_equipment }
+	set_temp_variable = { FOE_log_apc_stock = num_equipment@apc_equipment }
+	set_temp_variable = { FOE_log_apc_army = num_equipment_in_armies@apc_equipment }
+	set_temp_variable = { FOE_log_apc_need = num_target_equipment_in_armies@apc_equipment }
+	set_temp_variable = { FOE_log_tank_stock = num_equipment@tank_equipment }
+	set_temp_variable = { FOE_log_tank_army = num_equipment_in_armies@tank_equipment }
+	set_temp_variable = { FOE_log_tank_need = num_target_equipment_in_armies@tank_equipment }
+	set_temp_variable = { FOE_log_behemoth_stock = num_equipment@behemoth_equipment }
+	set_temp_variable = { FOE_log_behemoth_army = num_equipment_in_armies@behemoth_equipment }
+	set_temp_variable = { FOE_log_behemoth_need = num_target_equipment_in_armies@behemoth_equipment }
+	set_temp_variable = { FOE_log_alicorn_stock = num_equipment@alicorn_equipment }
+	set_temp_variable = { FOE_log_alicorn_army = num_equipment_in_armies@alicorn_equipment }
+	set_temp_variable = { FOE_log_alicorn_need = num_target_equipment_in_armies@alicorn_equipment }
+	set_temp_variable = { FOE_log_transport_helicopter_stock = num_equipment@transport_helicopter_equipment }
+	set_temp_variable = { FOE_log_transport_helicopter_army = num_equipment_in_armies@transport_helicopter_equipment }
+	set_temp_variable = { FOE_log_transport_helicopter_need = num_target_equipment_in_armies@transport_helicopter_equipment }
+	set_temp_variable = { FOE_log_dragon_stock = num_equipment@dragon_equipment }
+	set_temp_variable = { FOE_log_dragon_army = num_equipment_in_armies@dragon_equipment }
+	set_temp_variable = { FOE_log_dragon_need = num_target_equipment_in_armies@dragon_equipment }
+	log = "FOE_EQUIPMENT [THIS.GetTag] def_support_robot=[?FOE_log_def_support_robot_stock]/[?FOE_log_def_support_robot_army]/[?FOE_log_def_support_robot_need] off_support_robot=[?FOE_log_off_support_robot_stock]/[?FOE_log_off_support_robot_army]/[?FOE_log_off_support_robot_need] apc=[?FOE_log_apc_stock]/[?FOE_log_apc_army]/[?FOE_log_apc_need] tank=[?FOE_log_tank_stock]/[?FOE_log_tank_army]/[?FOE_log_tank_need] behemoth=[?FOE_log_behemoth_stock]/[?FOE_log_behemoth_army]/[?FOE_log_behemoth_need] alicorn=[?FOE_log_alicorn_stock]/[?FOE_log_alicorn_army]/[?FOE_log_alicorn_need] transport_helicopter=[?FOE_log_transport_helicopter_stock]/[?FOE_log_transport_helicopter_army]/[?FOE_log_transport_helicopter_need] dragon=[?FOE_log_dragon_stock]/[?FOE_log_dragon_army]/[?FOE_log_dragon_need]"
 }
 
 # Swaps the hidden industry idea to FOE_antagonist_industry_step
@@ -2443,4 +3054,59 @@ FOE_set_antagonist_formable_states = {
 		add_to_array = { FOE_antagonist_formable_states = 109 }
 		add_to_array = { FOE_antagonist_formable_states = 257 }
 	}
+}
+
+# Debug, console only: "effect TAG FOE_debug_prepare_field_upgrades" gives TAG the tech, army XP, manpower and weapons for
+# infantry field upgrades. An Antagonist also gets the base design. The AI adds the support companies itself.
+FOE_debug_prepare_field_upgrades = {
+	set_technology = {
+		demolitions_weaponry_tech = 1
+		popup = no
+	}
+	FOE_give_antagonist_designs = yes
+	army_experience = 500
+	add_manpower = 20000
+	add_equipment_to_stockpile = {
+		type = demolitions_equipment_1
+		amount = 5000
+		producer = OWE
+	}
+	add_equipment_to_stockpile = {
+		type = infantry_equipment_1
+		amount = 5000
+		producer = OWE
+	}
+	log = "FOE_DEBUG [THIS.GetTag] is ready for field upgrades"
+}
+
+# Debug, console only: the same for the Great War and power armour designs
+# ("effect TAG FOE_debug_prepare_special_upgrades"). The AI only trains these if it has a use for the role.
+FOE_debug_prepare_special_upgrades = {
+	set_technology = {
+		demolitions_weaponry_tech = 1
+		energy_weaponry_tech_1 = 1
+		stripped_pa_tech = 1
+		popup = no
+	}
+	# The power armour design needs its demolitions battalions unlocked first
+	FOE_unlock_power_armour_specialists = yes
+	FOE_give_antagonist_designs = yes
+	army_experience = 500
+	add_manpower = 20000
+	add_equipment_to_stockpile = {
+		type = demolitions_equipment_1
+		amount = 5000
+		producer = OWE
+	}
+	add_equipment_to_stockpile = {
+		type = energy_equipment_1
+		amount = 5000
+		producer = OWE
+	}
+	add_equipment_to_stockpile = {
+		type = power_armor_equipment_1
+		amount = 5000
+		producer = OWE
+	}
+	log = "FOE_DEBUG [THIS.GetTag] is ready for Great War and power armour upgrades"
 }
