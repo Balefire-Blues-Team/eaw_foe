@@ -183,6 +183,19 @@ FOE_antagonist_reserve_brake_on = {
 	NOT = { check_variable = { num_divisions < FOE_antagonist_min_divisions } }
 }
 
+# Country scope. Holds back the system's expansion wars (except the fallback war) and the AI's own wars: below the expansion
+# targets at the last monthly check, or resting after a war. Wars from focuses, events and decisions can still start.
+FOE_antagonist_holds_back_wars = {
+	has_country_flag = FOE_antagonist
+	OR = {
+		has_country_flag = FOE_antagonist_low_reserves
+		AND = {
+			has_war = no
+			check_variable = { FOE_antagonist_rest_months > 0 }
+		}
+	}
+}
+
 # Country scope. Antagonists that upgrade their old divisions to the Antagonist designs in the field: all except nations
 # with their own template files (common/ai_templates/templates_*.txt)
 FOE_antagonist_uses_field_upgrades = {
@@ -217,7 +230,7 @@ FOE_antagonist_uses_field_upgrades = {
 
 # Country scope. Enough spare demolitions to upgrade a tenth of the army, or at least one division (150 each). What the
 # army is still missing doesn't count as spare, so upgrades wait until the last ones are equipped. Below this,
-# FOE_antagonist_demolitions_factory reserves a factory for them.
+# FOE_update_antagonist_factories reserves a factory for them, and free weapons can add to them.
 FOE_antagonist_has_upgrade_demolitions = {
 	set_temp_variable = { FOE_upgrade_demolitions = num_divisions }
 	multiply_temp_variable = { FOE_upgrade_demolitions = 15 }

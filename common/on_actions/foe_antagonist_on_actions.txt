@@ -1,5 +1,6 @@
 on_actions = {
-	# Antagonist designs, reserve check and log, rubber band, expansion, Contact and first strike
+	# Antagonist designs, reserve and consolidation checks, log, reserved factories, rubber band, peacetime help, Contact and
+	# first strike, expansion
 	on_monthly = {
 		effect = {
 			# First, in case the player moved to another country (it may be this Antagonist, which then falls)
@@ -19,12 +20,28 @@ on_actions = {
 				FOE_keep_antagonist_out_of_player_faction = yes
 				FOE_give_antagonist_designs = yes
 				FOE_update_antagonist_reserves = yes
+				FOE_update_antagonist_consolidation = yes
 				FOE_log_antagonist_reserves = yes
+				FOE_update_antagonist_factories = yes
 				FOE_update_antagonist_rubber_band = yes
+				FOE_give_antagonist_peace_help = yes
 				# Before expansion, so an expansion war declared this month can't block the first strike
 				FOE_update_antagonist_confrontation = yes
 				FOE_update_antagonist_expansion = yes
 				FOE_update_antagonist_assessment = yes
+			}
+		}
+	}
+
+	# ROOT goes from peace to war. The monthly update can miss a short war.
+	on_war = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_antagonists_enabled
+					has_country_flag = FOE_antagonist
+				}
+				FOE_restart_antagonist_rest = yes
 			}
 		}
 	}
