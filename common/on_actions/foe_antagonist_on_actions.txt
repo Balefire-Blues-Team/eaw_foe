@@ -1,5 +1,6 @@
 on_actions = {
-	# Antagonist rubber band, expansion, Contact and first strike
+	# Antagonist designs, reserve and consolidation checks, log, reserved factories, rubber band, peacetime help, Contact and
+	# first strike, expansion
 	on_monthly = {
 		effect = {
 			# First, in case the player moved to another country (it may be this Antagonist, which then falls)
@@ -9,6 +10,7 @@ on_actions = {
 					has_country_flag = FOE_antagonist
 				}
 				FOE_update_antagonist_player = yes
+				FOE_check_antagonist_subject = yes
 			}
 			if = {
 				limit = {
@@ -16,11 +18,30 @@ on_actions = {
 					has_country_flag = FOE_antagonist
 				}
 				FOE_keep_antagonist_out_of_player_faction = yes
+				FOE_give_antagonist_designs = yes
+				FOE_update_antagonist_reserves = yes
+				FOE_update_antagonist_consolidation = yes
+				FOE_log_antagonist_reserves = yes
+				FOE_update_antagonist_factories = yes
 				FOE_update_antagonist_rubber_band = yes
+				FOE_give_antagonist_peace_help = yes
 				# Before expansion, so an expansion war declared this month can't block the first strike
 				FOE_update_antagonist_confrontation = yes
 				FOE_update_antagonist_expansion = yes
 				FOE_update_antagonist_assessment = yes
+			}
+		}
+	}
+
+	# ROOT goes from peace to war. The monthly update can miss a short war.
+	on_war = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_antagonists_enabled
+					has_country_flag = FOE_antagonist
+				}
+				FOE_restart_antagonist_rest = yes
 			}
 		}
 	}
@@ -41,7 +62,8 @@ on_actions = {
 		}
 	}
 
-	# ROOT is the nation being puppeted, FROM the overlord
+	# ROOT is the nation being puppeted, FROM the overlord. Only fires in peace conferences; the monthly
+	# FOE_check_antagonist_subject catches the rest.
 	on_puppet = {
 		effect = {
 			if = {
@@ -70,6 +92,35 @@ on_actions = {
 					}
 				}
 				FOE_antagonist_civil_war_successor = yes
+			}
+		}
+	}
+
+	# Every day while ROOT justifies a war goal on FROM. Log only: once a week for each target, and every day while ROOT's
+	# own wars are held back (it shouldn't start any then, but may finish older ones).
+	on_justifying_wargoal_pulse = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = FOE_antagonist
+					OR = {
+						FOE_antagonist_holds_back_wars = yes
+						FROM = { NOT = { has_country_flag = FOE_justify_logged } }
+					}
+				}
+				FROM = {
+					set_country_flag = {
+						flag = FOE_justify_logged
+						value = 1
+						days = 7
+					}
+				}
+				set_temp_variable = { FOE_log_held_back = 0 }
+				if = {
+					limit = { FOE_antagonist_holds_back_wars = yes }
+					set_temp_variable = { FOE_log_held_back = 1 }
+				}
+				log = "FOE_JUSTIFYING [ROOT.GetTag] target=[FROM.GetTag] held_back=[?FOE_log_held_back]"
 			}
 		}
 	}

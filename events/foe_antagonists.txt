@@ -48,18 +48,22 @@ country_event = {
 		name = foe_antagonists.2.c
 		FOE_log_antagonists = yes
 	}
-	# Switch the system off
-	option = {
-		name = foe_antagonists.2.e
-		FOE_clear_antagonists = yes
-		clr_global_flag = FOE_campaign_antagonists_enabled
-		clr_global_flag = FOE_campaign_antagonists_brutal
-	}
 	# Run the monthly update now (rubber band + expansion), in each Antagonist's own scope.
 	option = {
 		name = foe_antagonists.2.g
 		every_country = {
 			limit = { has_country_flag = FOE_antagonist }
+			country_event = { id = foe_antagonists.3 }
+		}
+	}
+	# Take every Antagonist's free manpower, then run the monthly update (tests the worn-down state and reserve brake)
+	option = {
+		name = foe_antagonists.2.n
+		every_country = {
+			limit = { has_country_flag = FOE_antagonist }
+			set_temp_variable = { FOE_free_manpower = has_manpower }
+			multiply_temp_variable = { FOE_free_manpower = -1 }
+			add_manpower = FOE_free_manpower
 			country_event = { id = foe_antagonists.3 }
 		}
 	}
@@ -147,6 +151,13 @@ country_event = {
 			country_event = { id = foe_antagonists.14 }
 		}
 	}
+	# Switch the system off
+	option = {
+		name = foe_antagonists.2.e
+		FOE_clear_antagonists = yes
+		clr_global_flag = FOE_campaign_antagonists_enabled
+		clr_global_flag = FOE_campaign_antagonists_brutal
+	}
 	option = {
 		name = foe_antagonists.2.f
 	}
@@ -160,11 +171,21 @@ country_event = {
 
 	immediate = {
 		FOE_update_antagonist_player = yes
-		FOE_keep_antagonist_out_of_player_faction = yes
-		FOE_update_antagonist_rubber_band = yes
-		FOE_update_antagonist_confrontation = yes
-		FOE_update_antagonist_expansion = yes
-		FOE_update_antagonist_assessment = yes
+		FOE_check_antagonist_subject = yes
+		if = {
+			limit = { has_country_flag = FOE_antagonist }
+			FOE_keep_antagonist_out_of_player_faction = yes
+			FOE_give_antagonist_designs = yes
+			FOE_update_antagonist_reserves = yes
+			FOE_update_antagonist_consolidation = yes
+			FOE_log_antagonist_reserves = yes
+			FOE_update_antagonist_factories = yes
+			FOE_update_antagonist_rubber_band = yes
+			FOE_give_antagonist_peace_help = yes
+			FOE_update_antagonist_confrontation = yes
+			FOE_update_antagonist_expansion = yes
+			FOE_update_antagonist_assessment = yes
+		}
 	}
 }
 
