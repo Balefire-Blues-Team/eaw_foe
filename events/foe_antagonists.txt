@@ -13,6 +13,21 @@ country_event = {
 
 	option = {
 		name = foe_antagonists.1.a
+		if = {
+			limit = { has_global_flag = FOE_campaign_antagonists_brutal }
+			hidden_effect = { clr_global_flag = FOE_campaign_schemes_disabled }
+			custom_effect_tooltip = FOE_schemes_on_tt
+		}
+	}
+	# Brutal only: play without the Antagonists' schemes (step 11)
+	option = {
+		name = foe_antagonists.1.b
+		trigger = { has_global_flag = FOE_campaign_antagonists_brutal }
+		hidden_effect = {
+			set_global_flag = FOE_campaign_schemes_disabled
+			log = "FOE_SCHEMES_SWITCH off (reveal event)"
+		}
+		custom_effect_tooltip = FOE_schemes_off_tt
 	}
 }
 
@@ -43,6 +58,11 @@ country_event = {
 			set_global_flag = FOE_campaign_antagonists_brutal
 		}
 		FOE_log_antagonists = yes
+	}
+	# Schemes (Brutal): switch them on or off, start one for the Rival, end the running ones
+	option = {
+		name = foe_antagonists.2.s
+		country_event = { id = foe_antagonists.15 }
 	}
 	option = {
 		name = foe_antagonists.2.c
@@ -185,6 +205,7 @@ country_event = {
 			FOE_give_antagonist_peace_help = yes
 			FOE_update_antagonist_confrontation = yes
 			FOE_update_antagonist_expansion = yes
+			FOE_update_antagonist_schemes = yes
 			FOE_update_antagonist_assessment = yes
 		}
 	}
@@ -389,5 +410,113 @@ country_event = {
 			clr_country_flag = FOE_antagonist_strike_pending
 			FOE_antagonist_first_strike = yes
 		}
+	}
+}
+
+# DEBUG: schemes (step 11), from the debug menu foe_antagonists.2
+country_event = {
+	id = foe_antagonists.15
+	title = foe_antagonists.15.t
+	desc = foe_antagonists.15.d
+	picture = GFX_event_test
+	is_triggered_only = yes
+
+	# Switch schemes on or off
+	option = {
+		name = foe_antagonists.15.a
+		if = {
+			limit = { has_global_flag = FOE_campaign_schemes_disabled }
+			clr_global_flag = FOE_campaign_schemes_disabled
+			log = "FOE_SCHEMES_SWITCH on (debug)"
+		}
+		else = {
+			set_global_flag = FOE_campaign_schemes_disabled
+			log = "FOE_SCHEMES_SWITCH off (debug)"
+		}
+	}
+	# Start scheme 1 for the Rival now (skips the calendar and the need check)
+	option = {
+		name = foe_antagonists.15.b
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = 1 }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	# Start scheme 2 for the Rival now (skips the calendar and the need check)
+	option = {
+		name = foe_antagonists.15.c
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = 2 }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	# Start scheme 3 for the Rival now (skips the calendar and the need check)
+	option = {
+		name = foe_antagonists.15.p
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = 3 }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	# Start scheme 4 for the Rival now (skips the calendar and the need check)
+	option = {
+		name = foe_antagonists.15.e
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = 4 }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	# Start scheme 5 for the Rival now (skips the calendar and the need check)
+	option = {
+		name = foe_antagonists.15.f
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = 5 }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	# Start scheme 6 for the Rival now (skips the calendar and the need check)
+	option = {
+		name = foe_antagonists.15.g
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = 6 }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	# End every running scheme now: they pay out
+	option = {
+		name = foe_antagonists.15.h
+		every_country = {
+			limit = {
+				has_country_flag = FOE_antagonist
+				check_variable = { FOE_scheme_running > 0 }
+			}
+			set_temp_variable = { FOE_scheme_id = FOE_scheme_running }
+			set_temp_variable = { FOE_scheme_mission_on = 0 }
+			var:global.FOE_antagonist_player = {
+				FOE_set_scheme_mission = yes
+			}
+			FOE_pay_antagonist_scheme = yes
+		}
+	}
+	option = {
+		name = foe_antagonists.15.i
 	}
 }

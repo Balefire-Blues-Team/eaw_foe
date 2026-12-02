@@ -19,7 +19,7 @@ FOE_select_antagonists = {
 	country_event = { id = foe_antagonists.1 }
 }
 
-# Player scope (ROOT). Ranks every candidate by distance and weights it. Used at setup and by refills.
+# Ranks every candidate by distance and weights it. Used at setup and by refills.
 FOE_rank_antagonist_candidates = {
 	set_temp_variable = { FOE_pool_size = 0 }
 	every_country = {
@@ -42,11 +42,15 @@ FOE_rank_antagonist_candidates = {
 		multiply_variable = { FOE_antagonist_rank_pct = 100 }
 		divide_variable = { FOE_antagonist_rank_pct = FOE_pool_size }
 
-		# Weight = owned states squared
+		# Weight = owned states (at most 10) squared; for a refill, factories squared
 		set_variable = { FOE_antagonist_weight = num_owned_states }
 		clamp_variable = {
 			var = FOE_antagonist_weight
 			max = 10
+		}
+		if = {
+			limit = { check_variable = { FOE_refill = 1 } }
+			set_variable = { FOE_antagonist_weight = num_of_factories }
 		}
 		multiply_variable = { FOE_antagonist_weight = FOE_antagonist_weight }
 		if = {
@@ -95,12 +99,15 @@ FOE_pick_antagonist = {
 	# Historical rivals first, in 2 of 3 campaigns
 	if = {
 		limit = {
+			NOT = { check_variable = { FOE_refill = 1 } }
 			any_country = {
 				FOE_is_historical_rival = yes
 				FOE_is_antagonist_eligible = yes
 			}
 		}
+		# seed = random: the setup click otherwise rolls from a fixed date + country seed
 		random_list = {
+			seed = random
 			2 = {
 				random_country = {
 					limit = {
@@ -130,8 +137,10 @@ FOE_pick_antagonist = {
 		}
 		if = {
 			limit = { check_variable = { FOE_total_weight > 0 } }
-			set_temp_variable = { FOE_roll = random }
+			# Not "= random": that reads the fixed setup-click seed, so every OAP campaign got COM and JAD
+			set_temp_variable_to_random = FOE_roll
 			multiply_temp_variable = { FOE_roll = FOE_total_weight }
+			log = "FOE_ANTAGONIST ring=[?FOE_ring] roll=[?FOE_roll] total_weight=[?FOE_total_weight] band=[?FOE_band_low]-[?FOE_band_high]"
 			every_country = {
 				limit = { FOE_is_antagonist_in_band = yes }
 				if = {
@@ -169,6 +178,7 @@ FOE_pick_antagonist = {
 FOE_make_antagonist = {
 	set_country_flag = FOE_antagonist
 	set_variable = { FOE_antagonist_ring = FOE_ring }
+	set_variable = { FOE_antagonist_capital = capital }
 	if = {
 		limit = { original_tag = LIT }
 		country_lock_all_division_template = no
@@ -258,6 +268,7 @@ FOE_clear_antagonist_country = {
 	clear_variable = FOE_antagonist_factories_def_support_robot
 	clear_variable = FOE_antagonist_factories_off_support_robot
 	clear_variable = FOE_antagonist_ring
+	clear_variable = FOE_antagonist_capital
 	clear_array = FOE_antagonist_formable_states
 	clear_variable = FOE_antagonist_stall_months
 	clear_variable = FOE_antagonist_nudge_months
@@ -278,6 +289,9 @@ FOE_clear_antagonist_country = {
 	clear_variable = FOE_assess_army
 	clear_variable = FOE_assess_industry
 	clear_variable = FOE_assess_technology
+	clear_variable = FOE_scheme_running
+	clear_variable = FOE_scheme_last
+	clear_variable = FOE_scheme_started_month
 }
 
 FOE_log_antagonists = {
@@ -745,10 +759,16 @@ FOE_update_antagonist_rubber_band = {
 		multiply_temp_variable = { FOE_army_drip = 50 }
 		add_manpower = FOE_army_drip
 		FOE_give_antagonist_weapons = yes
-		# Army XP, so the AI can afford its target templates: 5 per step
+		# Army XP, so the AI can afford its target templates: 5 per step. Literal end (5 = the highest step) and a
+		# hand-kept count: loops with a variable end didn't run for the schemes (step 11).
+		set_temp_variable = { FOE_xp_given = 0 }
 		for_loop_effect = {
-			end = FOE_antagonist_army_step
-			army_experience = 5
+			end = 5
+			if = {
+				limit = { check_variable = { FOE_xp_given < FOE_antagonist_army_step } }
+				add_to_temp_variable = { FOE_xp_given = 1 }
+				army_experience = 5
+			}
 		}
 	}
 
@@ -3300,6 +3320,7 @@ FOE_assign_antagonist_great_leader = {
 		}
 		else = {
 			random_list = {
+				seed = random
 				70 = {
 					FOE_give_antagonist_conqueror_tier = yes
 					FOE_roll_conqueror_subclass = yes
@@ -3492,14 +3513,20 @@ FOE_antagonist_assessment_band = {
 }
 
 ###########################################################################
-# Fall: an Antagonist is annexed or becomes a subject. The player's kill leaves the slot empty ("Defeated by us"); any other
-# kill refills the slot after 6 months (Hard) / 3 (Brutal). A civil-war winner takes the slot over instead.
+# Fall: an Antagonist is annexed or becomes a subject. The player's kill leaves the slot empty ("Defeated by us"). Any other
+# killer takes the slot the next day (its overlord, if it is a subject), unless it can't (FOE_can_inherit_antagonist_slot):
+# then the slot is refilled after 6 months (Hard) / 3 (Brutal). A civil-war winner takes the slot over instead.
 # Per-ring state: global flags/vars ending in _1 Rival / _2 Archenemy / _3 Distant Threat.
 ###########################################################################
 
 # Country scope, an Antagonist. Monthly. on_puppet only fires in peace conferences, so this catches Antagonists that
 # became a subject some other way, e.g. through puppet = X in a decision. The overlord counts as the killer.
+# Also keeps its capital, for the fall log (who took it).
 FOE_check_antagonist_subject = {
+	if = {
+		limit = { has_country_flag = FOE_antagonist }
+		set_variable = { FOE_antagonist_capital = capital }
+	}
 	if = {
 		limit = {
 			has_country_flag = FOE_antagonist
@@ -3571,7 +3598,15 @@ FOE_antagonist_falls = {
 			set_global_flag = FOE_antagonist_player_kill_3
 		}
 	}
-	log = "FOE_ANTAGONIST_FALL [THIS.GetTag] ring=[?FOE_antagonist_ring] fell to [?FOE_antagonist_killer.GetTag] player_kill=[?FOE_player_kill]"
+	# Who holds its capital now (when several winners split the land, on_annex names only one)
+	set_temp_variable = { FOE_capital_owner = THIS }
+	if = {
+		limit = { has_variable = FOE_antagonist_capital }
+		var:FOE_antagonist_capital = {
+			OWNER = { set_temp_variable = { FOE_capital_owner = THIS } }
+		}
+	}
+	log = "FOE_ANTAGONIST_FALL [THIS.GetTag] ring=[?FOE_antagonist_ring] fell to [?FOE_antagonist_killer.GetTag] player_kill=[?FOE_player_kill] capital_owner=[?FOE_capital_owner.GetTag]"
 	FOE_clear_antagonist_country = yes
 	var:global.FOE_antagonist_player = {
 		country_event = { id = foe_antagonists.8 days = 1 }
@@ -3617,7 +3652,32 @@ FOE_clear_antagonist_fall_record = {
 	clear_variable = FOE_antagonist_killer
 }
 
-# Player scope, a day after a fall (foe_antagonists.8).
+# Temp FOE_heir = the killer, or its overlord if it is a subject; temp FOE_heir_found = 1 if that country can take the slot.
+FOE_find_antagonist_heir = {
+	set_temp_variable = { FOE_heir = THIS }
+	if = {
+		limit = { is_subject = yes }
+		OVERLORD = { set_temp_variable = { FOE_heir = THIS } }
+	}
+	var:FOE_heir = {
+		if = {
+			limit = { FOE_can_inherit_antagonist_slot = yes }
+			set_temp_variable = { FOE_heir_found = 1 }
+		}
+	}
+}
+
+# heir of a fallen Antagonist temp FOE_ring. It takes the slot without an event: 3 months
+# rest after its wars, then the consolidation rules; Contact starts from scratch. A Great Leader is kept and raised to
+# the ring's starting tier, or one is assigned.
+FOE_antagonist_inherits = {
+	FOE_make_antagonist = yes
+	FOE_restart_antagonist_rest = yes
+	FOE_set_refill_antagonist_leader = yes
+	log = "FOE_ANTAGONIST_FALL ring=[?FOE_ring] heir=[THIS.GetTag] takes the slot"
+}
+
+# Player scope, a day after a fall
 FOE_resolve_antagonist_falls = {
 	set_temp_variable = { FOE_refill_wait = 6 }
 	if = {
@@ -3628,6 +3688,10 @@ FOE_resolve_antagonist_falls = {
 		limit = { has_global_flag = FOE_antagonist_fall_pending_1 }
 		clr_global_flag = FOE_antagonist_fall_pending_1
 		var:global.FOE_antagonist_fallen_1 = { FOE_clear_antagonist_fall_record = yes }
+		# The killer, or its overlord, takes the slot if it can
+		set_temp_variable = { FOE_ring = 1 }
+		set_temp_variable = { FOE_heir_found = 0 }
+		var:global.FOE_antagonist_killer_1 = { FOE_find_antagonist_heir = yes }
 		if = {
 			limit = { has_global_flag = FOE_antagonist_succeeded_1 }
 			clr_global_flag = FOE_antagonist_succeeded_1
@@ -3639,6 +3703,10 @@ FOE_resolve_antagonist_falls = {
 			set_global_flag = FOE_antagonist_defeated_1
 			log = "FOE_ANTAGONIST_FALL ring=1 defeated by the player, the slot stays empty"
 		}
+		else_if = {
+			limit = { check_variable = { FOE_heir_found = 1 } }
+			var:FOE_heir = { FOE_antagonist_inherits = yes }
+		}
 		else = {
 			set_global_flag = FOE_antagonist_fallen_slot_1
 			if = {
@@ -3648,13 +3716,17 @@ FOE_resolve_antagonist_falls = {
 			else = {
 				country_event = { id = foe_antagonists.10 days = 180 }
 			}
-			log = "FOE_ANTAGONIST_FALL ring=1 fell to an AI, refill in [?FOE_refill_wait] months"
+			log = "FOE_ANTAGONIST_FALL ring=1 fell to an AI, no heir ([?FOE_heir.GetTag] can't take the slot), refill in [?FOE_refill_wait] months"
 		}
 	}
 	if = {
 		limit = { has_global_flag = FOE_antagonist_fall_pending_2 }
 		clr_global_flag = FOE_antagonist_fall_pending_2
 		var:global.FOE_antagonist_fallen_2 = { FOE_clear_antagonist_fall_record = yes }
+		# The killer, or its overlord, takes the slot if it can
+		set_temp_variable = { FOE_ring = 2 }
+		set_temp_variable = { FOE_heir_found = 0 }
+		var:global.FOE_antagonist_killer_2 = { FOE_find_antagonist_heir = yes }
 		if = {
 			limit = { has_global_flag = FOE_antagonist_succeeded_2 }
 			clr_global_flag = FOE_antagonist_succeeded_2
@@ -3666,6 +3738,10 @@ FOE_resolve_antagonist_falls = {
 			set_global_flag = FOE_antagonist_defeated_2
 			log = "FOE_ANTAGONIST_FALL ring=2 defeated by the player, the slot stays empty"
 		}
+		else_if = {
+			limit = { check_variable = { FOE_heir_found = 1 } }
+			var:FOE_heir = { FOE_antagonist_inherits = yes }
+		}
 		else = {
 			set_global_flag = FOE_antagonist_fallen_slot_2
 			if = {
@@ -3675,13 +3751,17 @@ FOE_resolve_antagonist_falls = {
 			else = {
 				country_event = { id = foe_antagonists.11 days = 180 }
 			}
-			log = "FOE_ANTAGONIST_FALL ring=2 fell to an AI, refill in [?FOE_refill_wait] months"
+			log = "FOE_ANTAGONIST_FALL ring=2 fell to an AI, no heir ([?FOE_heir.GetTag] can't take the slot), refill in [?FOE_refill_wait] months"
 		}
 	}
 	if = {
 		limit = { has_global_flag = FOE_antagonist_fall_pending_3 }
 		clr_global_flag = FOE_antagonist_fall_pending_3
 		var:global.FOE_antagonist_fallen_3 = { FOE_clear_antagonist_fall_record = yes }
+		# The killer, or its overlord, takes the slot if it can
+		set_temp_variable = { FOE_ring = 3 }
+		set_temp_variable = { FOE_heir_found = 0 }
+		var:global.FOE_antagonist_killer_3 = { FOE_find_antagonist_heir = yes }
 		if = {
 			limit = { has_global_flag = FOE_antagonist_succeeded_3 }
 			clr_global_flag = FOE_antagonist_succeeded_3
@@ -3693,6 +3773,10 @@ FOE_resolve_antagonist_falls = {
 			set_global_flag = FOE_antagonist_defeated_3
 			log = "FOE_ANTAGONIST_FALL ring=3 defeated by the player, the slot stays empty"
 		}
+		else_if = {
+			limit = { check_variable = { FOE_heir_found = 1 } }
+			var:FOE_heir = { FOE_antagonist_inherits = yes }
+		}
 		else = {
 			set_global_flag = FOE_antagonist_fallen_slot_3
 			if = {
@@ -3702,13 +3786,12 @@ FOE_resolve_antagonist_falls = {
 			else = {
 				country_event = { id = foe_antagonists.12 days = 180 }
 			}
-			log = "FOE_ANTAGONIST_FALL ring=3 fell to an AI, refill in [?FOE_refill_wait] months"
+			log = "FOE_ANTAGONIST_FALL ring=3 fell to an AI, no heir ([?FOE_heir.GetTag] can't take the slot), refill in [?FOE_refill_wait] months"
 		}
 	}
 }
 
-# Player scope (ROOT), temp FOE_ring; from foe_antagonists.10 / .11 / .12. Picks a new Antagonist for that ring the
-# same way as at setup; the nation that killed the last one can't take the slot. No candidate: try again later.
+# Picks a new Antagonist for that ring the same way as at setup, but weighted by factories squared and without the historical rivals
 FOE_refill_antagonist_slot = {
 	if = {
 		limit = {
@@ -3731,6 +3814,7 @@ FOE_refill_antagonist_slot = {
 		}
 		var:global.FOE_antagonist_killer_3 = { set_country_flag = FOE_antagonist_excluded }
 	}
+	set_temp_variable = { FOE_refill = 1 }
 	FOE_rank_antagonist_candidates = yes
 	FOE_set_antagonist_band = yes
 	FOE_pick_antagonist = yes
@@ -4391,6 +4475,604 @@ FOE_set_antagonist_formable_states = {
 		add_to_array = { FOE_antagonist_formable_states = 109 }
 		add_to_array = { FOE_antagonist_formable_states = 257 }
 	}
+}
+
+###########################################################################
+# Antagonist schemes (Brutal only, BUILD_PLAN.md step 11)
+###########################################################################
+
+# Each Antagonist runs a scheme every 6 months from 1236, for 90 days: the Rival in January and July, the Archenemy in
+# March and September, the Distant Threat in May and November. An heir keeps its slot's months. The player sees each
+# scheme as a mission on their side, aimed at the Antagonist (common/decisions/foe_antagonist_decisions.txt), but can't
+# stop it. It pays out when it runs out, also if the war has ended, but not if the Antagonist has fallen (the mission is
+# cancelled). On by default; the player can switch schemes off in the reveal event (global flag
+# FOE_campaign_schemes_disabled). Logs: FOE_SCHEME lines.
+# Schemes: 1 Call to Arms, 2 Fortify the Front, 3 Pacification, 4 Industrial Drive, 5 Research Push, 6 Military Buildup.
+# To add one: raise end = 6 in the three loops of FOE_pick_antagonist_scheme, then give the new number its need in
+# FOE_get_scheme_need, its mission in FOE_set_scheme_mission and in the decisions file, its payout in
+# FOE_pay_antagonist_scheme, its texts, and a start option in the debug event foe_antagonists.15. The calendar, picker,
+# no-repeat rule and logs are shared.
+
+# Country scope, an Antagonist, also ROOT. Monthly, after FOE_update_antagonist_expansion. global.FOE_scheme_month counts
+# the months since January 1235 (common/on_actions/foe_antagonist_on_actions.txt), so its remainder after 6 is 0 in
+# January and July, 2 in March and September, and 4 in May and November.
+FOE_update_antagonist_schemes = {
+	if = {
+		limit = {
+			has_global_flag = FOE_campaign_antagonists_brutal
+			NOT = { has_global_flag = FOE_campaign_schemes_disabled }
+			check_variable = { global.FOE_scheme_month > 11 }
+			NOT = { check_variable = { FOE_scheme_started_month = global.FOE_scheme_month } }
+		}
+		set_temp_variable = { FOE_scheme_slot_month = global.FOE_scheme_month }
+		modulo_temp_variable = { var = FOE_scheme_slot_month value = 6 }
+		set_temp_variable = { FOE_scheme_first_month = FOE_antagonist_ring }
+		subtract_from_temp_variable = { FOE_scheme_first_month = 1 }
+		multiply_temp_variable = { FOE_scheme_first_month = 2 }
+		if = {
+			limit = { check_variable = { FOE_scheme_slot_month = FOE_scheme_first_month } }
+			set_variable = { FOE_scheme_started_month = global.FOE_scheme_month }
+			# Only a scheme started from the debug menu can still be running
+			if = {
+				limit = { check_variable = { FOE_scheme_running > 0 } }
+				log = "FOE_SCHEME [THIS.GetTag] skipped month=[?global.FOE_scheme_month] running=[?FOE_scheme_running]"
+			}
+			else = {
+				FOE_pick_antagonist_scheme = yes
+			}
+		}
+	}
+}
+
+# Country scope, an Antagonist. Picks a scheme at random, weighted by need (FOE_get_scheme_need), and starts it. The last
+# scheme can't come again unless nothing else fits. Logs each scheme's need (0 = it doesn't fit). The loops keep their
+# own counter (FOE_scheme_id) with a literal end: a named loop counter or a variable end never ran here.
+FOE_pick_antagonist_scheme = {
+	var:global.FOE_antagonist_player = {
+		set_temp_variable = { FOE_scheme_player_factories = num_of_factories }
+		set_temp_variable = { FOE_scheme_player_techs = num_researched_technologies }
+	}
+	# Does anything other than the last scheme fit?
+	set_temp_variable = { FOE_scheme_skip_last = 0 }
+	set_temp_variable = { FOE_scheme_id = 0 }
+	for_loop_effect = {
+		end = 6
+		add_to_temp_variable = { FOE_scheme_id = 1 }
+		FOE_get_scheme_need = yes
+		if = {
+			limit = {
+				check_variable = { FOE_scheme_need > 0 }
+				NOT = { check_variable = { FOE_scheme_id = FOE_scheme_last } }
+			}
+			set_temp_variable = { FOE_scheme_skip_last = 1 }
+		}
+	}
+	set_temp_variable = { FOE_scheme_total = 0 }
+	set_temp_variable = { FOE_scheme_id = 0 }
+	for_loop_effect = {
+		end = 6
+		add_to_temp_variable = { FOE_scheme_id = 1 }
+		FOE_weigh_scheme = yes
+		add_to_temp_variable = { FOE_scheme_total = FOE_scheme_need }
+		log = "FOE_SCHEME [THIS.GetTag] need id=[?FOE_scheme_id] need=[?FOE_scheme_need]"
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_total > 0 } }
+		# A point between 0 and the total; the scheme whose share holds it wins
+		set_temp_variable_to_random = FOE_scheme_roll
+		multiply_temp_variable = { FOE_scheme_roll = FOE_scheme_total }
+		set_temp_variable = { FOE_scheme_pick = 0 }
+		set_temp_variable = { FOE_scheme_id = 0 }
+		for_loop_effect = {
+			end = 6
+			add_to_temp_variable = { FOE_scheme_id = 1 }
+			if = {
+				limit = { check_variable = { FOE_scheme_pick = 0 } }
+				FOE_weigh_scheme = yes
+				subtract_from_temp_variable = { FOE_scheme_roll = FOE_scheme_need }
+				if = {
+					limit = {
+						check_variable = { FOE_scheme_need > 0 }
+						check_variable = { FOE_scheme_roll < 0 }
+					}
+					set_temp_variable = { FOE_scheme_pick = FOE_scheme_id }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { FOE_scheme_pick > 0 } }
+			set_temp_variable = { FOE_scheme_id = FOE_scheme_pick }
+			FOE_launch_antagonist_scheme = yes
+		}
+	}
+	else = {
+		log = "FOE_SCHEME [THIS.GetTag] none month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring]"
+	}
+}
+
+# Country scope, an Antagonist. FOE_get_scheme_need, but 0 for the last scheme while another one fits.
+FOE_weigh_scheme = {
+	FOE_get_scheme_need = yes
+	if = {
+		limit = {
+			check_variable = { FOE_scheme_skip_last = 1 }
+			check_variable = { FOE_scheme_id = FOE_scheme_last }
+		}
+		set_temp_variable = { FOE_scheme_need = 0 }
+	}
+}
+
+# Country scope, an Antagonist. FOE_scheme_need of scheme FOE_scheme_id, 0 to 100; 0 = it doesn't fit. Uses
+# FOE_scheme_player_factories and FOE_scheme_player_techs (FOE_pick_antagonist_scheme).
+FOE_get_scheme_need = {
+	set_temp_variable = { FOE_scheme_need = 0 }
+	# 1 Call to Arms: at war. 100 against the player or worn down, else 60.
+	if = {
+		limit = { check_variable = { FOE_scheme_id = 1 } }
+		if = {
+			limit = { has_war = yes }
+			set_temp_variable = { FOE_scheme_need = 60 }
+			if = {
+				limit = {
+					OR = {
+						has_war_with = var:global.FOE_antagonist_player
+						has_country_flag = FOE_antagonist_worn_down
+					}
+				}
+				set_temp_variable = { FOE_scheme_need = 100 }
+			}
+		}
+	}
+	# 2 Fortify the Front: losing a war (over 10% surrender progress): 40 + the surrender points, at most 100. At peace
+	# on the player's border: 30.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 2 } }
+		if = {
+			limit = {
+				has_war = yes
+				surrender_progress > 0.1
+			}
+			set_temp_variable = { FOE_scheme_need = surrender_progress }
+			multiply_temp_variable = { FOE_scheme_need = 100 }
+			add_to_temp_variable = { FOE_scheme_need = 40 }
+			clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 100 }
+		}
+		else_if = {
+			limit = {
+				has_war = no
+				var:global.FOE_antagonist_player = { is_neighbor_of = PREV }
+			}
+			set_temp_variable = { FOE_scheme_need = 30 }
+		}
+	}
+	# 3 Pacification: a quarter or more of its states aren't its cores: that share x 100
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 3 } }
+		set_temp_variable = { FOE_scheme_states = 0 }
+		every_owned_state = {
+			add_to_temp_variable = { FOE_scheme_states = 1 }
+			if = {
+				limit = { NOT = { is_core_of = PREV } }
+				add_to_temp_variable = { FOE_scheme_need = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { FOE_scheme_states > 0 } }
+			divide_temp_variable = { FOE_scheme_need = FOE_scheme_states }
+		}
+		if = {
+			limit = { check_variable = { FOE_scheme_need < 0.25 } }
+			set_temp_variable = { FOE_scheme_need = 0 }
+		}
+		else = {
+			multiply_temp_variable = { FOE_scheme_need = 100 }
+		}
+	}
+	# 4 Industrial Drive: fewer factories than the player: the gap x 150, at most 100 (half the player's = 75)
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 4 } }
+		if = {
+			limit = { check_variable = { num_of_factories < FOE_scheme_player_factories } }
+			set_temp_variable = { FOE_scheme_need = num_of_factories }
+			divide_temp_variable = { FOE_scheme_need = FOE_scheme_player_factories }
+			multiply_temp_variable = { FOE_scheme_need = -150 }
+			add_to_temp_variable = { FOE_scheme_need = 150 }
+			clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 100 }
+		}
+	}
+	# 5 Research Push: fewer techs than the player: the gap x 300, at most 100 (tech gaps are small)
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 5 } }
+		if = {
+			limit = { check_variable = { num_researched_technologies < FOE_scheme_player_techs } }
+			set_temp_variable = { FOE_scheme_need = num_researched_technologies }
+			divide_temp_variable = { FOE_scheme_need = FOE_scheme_player_techs }
+			multiply_temp_variable = { FOE_scheme_need = -300 }
+			add_to_temp_variable = { FOE_scheme_need = 300 }
+			clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 100 }
+		}
+	}
+	# 6 Military Buildup: at peace: 20
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 6 } }
+		if = {
+			limit = { has_war = no }
+			set_temp_variable = { FOE_scheme_need = 20 }
+		}
+	}
+	# In a war with the player, only Call to Arms and Fortify the Front
+	if = {
+		limit = {
+			check_variable = { FOE_scheme_need > 0 }
+			NOT = { check_variable = { FOE_scheme_id = 1 } }
+			NOT = { check_variable = { FOE_scheme_id = 2 } }
+			has_war_with = var:global.FOE_antagonist_player
+		}
+		set_temp_variable = { FOE_scheme_need = 0 }
+	}
+}
+
+# Country scope, an Antagonist. Starts scheme FOE_scheme_id: a 90-day mission on the player, aimed at it.
+FOE_launch_antagonist_scheme = {
+	set_variable = { FOE_scheme_running = FOE_scheme_id }
+	set_variable = { FOE_scheme_last = FOE_scheme_id }
+	set_temp_variable = { FOE_scheme_mission_on = 1 }
+	var:global.FOE_antagonist_player = {
+		FOE_set_scheme_mission = yes
+	}
+	log = "FOE_SCHEME [THIS.GetTag] starts id=[?FOE_scheme_id] month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring]"
+}
+
+# The player's scope; PREV is the Antagonist. Starts (FOE_scheme_mission_on = 1) or removes (0) the mission of scheme
+# FOE_scheme_id, aimed at PREV.
+FOE_set_scheme_mission = {
+	if = {
+		limit = { check_variable = { FOE_scheme_id = 1 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_call_to_arms }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_call_to_arms }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 2 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_fortify_the_front }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_fortify_the_front }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 3 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_pacification }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_pacification }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 4 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_industrial_drive }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_industrial_drive }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 5 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_research_push }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_research_push }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 6 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_military_buildup }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_military_buildup }
+		}
+	}
+}
+
+# Country scope, an Antagonist (ROOT is the player when a mission runs out). Pays out scheme FOE_scheme_id. State effects
+# only reach states it still owns, and buildings only states it also controls.
+FOE_pay_antagonist_scheme = {
+	set_variable = { FOE_scheme_running = 0 }
+	set_temp_variable = { FOE_scheme_country = THIS }
+	if = {
+		limit = { check_variable = { FOE_scheme_id = 1 } }
+		FOE_pay_call_to_arms = yes
+	}
+	# Fortify the Front: +1 bunker on the border provinces of each state on its front: next to a state an enemy controls
+	# if it's at war, else next to the player's states. No cap: test it first.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 2 } }
+		set_temp_variable = { FOE_scheme_forts = 0 }
+		if = {
+			limit = { has_war = yes }
+			every_country = {
+				limit = { has_war_with = PREV }
+				set_temp_variable = { FOE_scheme_enemy = THIS }
+				PREV = {
+					every_owned_state = {
+						limit = {
+							is_controlled_by = var:FOE_scheme_country
+							NOT = { has_state_flag = FOE_scheme_fortified }
+							any_neighbor_state = { is_controlled_by = var:FOE_scheme_enemy }
+						}
+						set_state_flag = { flag = FOE_scheme_fortified days = 1 }
+						add_building_construction = {
+							type = bunker
+							level = 1
+							instant_build = yes
+							province = {
+								all_provinces = yes
+								limit_to_border = yes
+							}
+						}
+						add_to_temp_variable = { FOE_scheme_forts = 1 }
+					}
+				}
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_controlled_by = var:FOE_scheme_country
+					any_neighbor_state = { is_owned_by = var:global.FOE_antagonist_player }
+				}
+				add_building_construction = {
+					type = bunker
+					level = 1
+					instant_build = yes
+					province = {
+						all_provinces = yes
+						limit_to_border = yes
+					}
+				}
+				add_to_temp_variable = { FOE_scheme_forts = 1 }
+			}
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=2 states=[?FOE_scheme_forts]"
+	}
+	# Pacification: +15 compliance in every state it owns that isn't its core
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 3 } }
+		set_temp_variable = { FOE_scheme_states = 0 }
+		every_owned_state = {
+			limit = { NOT = { is_core_of = PREV } }
+			add_compliance = 15
+			add_to_temp_variable = { FOE_scheme_states = 1 }
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=3 states=[?FOE_scheme_states]"
+	}
+	# Industrial Drive: civilian factories, 10% of its factories (3 to 10)
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 4 } }
+		set_temp_variable = { FOE_scheme_factories = num_of_factories }
+		multiply_temp_variable = { FOE_scheme_factories = 0.1 }
+		round_temp_variable = FOE_scheme_factories
+		clamp_temp_variable = { var = FOE_scheme_factories min = 3 max = 10 }
+		set_temp_variable = { FOE_scheme_military = 0 }
+		FOE_build_scheme_factories = yes
+		log = "FOE_SCHEME [THIS.GetTag] pays id=4 factories=[?FOE_scheme_factories] unbuilt=[?FOE_scheme_left]"
+	}
+	# Research Push: two bonuses of 100%, one use each
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 5 } }
+		add_tech_bonus = {
+			name = FOE_scheme_research_military
+			bonus = 1.0
+			uses = 1
+			category = infantry_tech
+			category = support_tech
+			category = robotics_tech
+		}
+		add_tech_bonus = {
+			name = FOE_scheme_research_industry
+			bonus = 1.0
+			uses = 1
+			category = industry
+			category = electronics
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=5 bonuses=2"
+	}
+	# Military Buildup: 25 army XP and military factories, 5% of its factories (2 to 5)
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 6 } }
+		army_experience = 25
+		set_temp_variable = { FOE_scheme_factories = num_of_factories }
+		multiply_temp_variable = { FOE_scheme_factories = 0.05 }
+		round_temp_variable = FOE_scheme_factories
+		clamp_temp_variable = { var = FOE_scheme_factories min = 2 max = 5 }
+		set_temp_variable = { FOE_scheme_military = 1 }
+		FOE_build_scheme_factories = yes
+		log = "FOE_SCHEME [THIS.GetTag] pays id=6 xp=25 factories=[?FOE_scheme_factories] unbuilt=[?FOE_scheme_left]"
+	}
+}
+
+# Country scope, an Antagonist. Call to Arms: 10% more divisions (2 to 8) with full equipment, from its "Assault Division"
+# if it still has it, else from a fixed template of 10 infantry, raised at its capital. Worn down instead: manpower worth
+# 10% of its army, and equipment worth up to 10% of what its army needs, for the types it's shortest of. Nations without
+# an infantry tech get that second payout too (only UNI: its line unit, alicorns, is never given for free).
+FOE_pay_call_to_arms = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = FOE_antagonist_worn_down
+				NOT = {
+					OR = {
+						has_tech = melee_weaponry_tech_1
+						has_tech = standard_weaponry_tech
+					}
+				}
+			}
+		}
+		FOE_calculate_manpower_share = yes
+		FOE_calculate_army_equipment = yes
+		set_temp_variable = { FOE_scheme_manpower = FOE_army_manpower }
+		multiply_temp_variable = { FOE_scheme_manpower = 0.1 }
+		round_temp_variable = FOE_scheme_manpower
+		if = {
+			limit = { check_variable = { FOE_scheme_manpower > 0 } }
+			add_manpower = FOE_scheme_manpower
+		}
+		set_temp_variable = { FOE_scheme_value = FOE_need_value }
+		multiply_temp_variable = { FOE_scheme_value = 0.1 }
+		set_temp_variable = { FOE_help_left = FOE_scheme_value }
+		set_temp_variable = { FOE_help_reason = 5 }
+		set_temp_variable = { FOE_help_goal = 1 }
+		set_temp_variable = { FOE_upgrade_missing = 0 }
+		FOE_give_shortage_help = yes
+		log = "FOE_SCHEME [THIS.GetTag] pays id=1 manpower=[?FOE_scheme_manpower] value=[?FOE_scheme_value] left=[?FOE_help_left]"
+	}
+	else = {
+		set_temp_variable = { FOE_scheme_divisions = num_divisions }
+		multiply_temp_variable = { FOE_scheme_divisions = 0.1 }
+		round_temp_variable = FOE_scheme_divisions
+		clamp_temp_variable = { var = FOE_scheme_divisions min = 2 max = 8 }
+		if = {
+			limit = { has_template = "Assault Division" }
+			set_temp_variable = { FOE_scheme_template = 1 }
+			set_temp_variable = { FOE_scheme_made = 0 }
+			for_loop_effect = {
+				end = 8
+				if = {
+					limit = { check_variable = { FOE_scheme_made < FOE_scheme_divisions } }
+					add_to_temp_variable = { FOE_scheme_made = 1 }
+					capital_scope = {
+						create_unit = {
+							division = "name = \"Call to Arms\" division_template = \"Assault Division\" start_experience_factor = 0.3 start_equipment_factor = 1"
+							owner = PREV
+						}
+					}
+				}
+			}
+		}
+		else = {
+			set_temp_variable = { FOE_scheme_template = 2 }
+			if = {
+				limit = { NOT = { has_template = "Call to Arms Levy" } }
+				division_template = {
+					name = "Call to Arms Levy"
+					is_locked = yes
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 2 y = 0 }
+						infantry = { x = 2 y = 1 }
+						infantry = { x = 3 y = 0 }
+						infantry = { x = 3 y = 1 }
+						infantry = { x = 4 y = 0 }
+						infantry = { x = 4 y = 1 }
+					}
+				}
+			}
+			set_temp_variable = { FOE_scheme_made = 0 }
+			for_loop_effect = {
+				end = 8
+				if = {
+					limit = { check_variable = { FOE_scheme_made < FOE_scheme_divisions } }
+					add_to_temp_variable = { FOE_scheme_made = 1 }
+					capital_scope = {
+						create_unit = {
+							division = "name = \"Call to Arms\" division_template = \"Call to Arms Levy\" start_experience_factor = 0.3 start_equipment_factor = 1"
+							owner = PREV
+						}
+					}
+				}
+			}
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=1 divisions=[?FOE_scheme_divisions] made=[?FOE_scheme_made] template=[?FOE_scheme_template]"
+	}
+}
+
+# Country scope, an Antagonist. Builds FOE_scheme_factories factories, military if FOE_scheme_military = 1, else civilian:
+# one per core state it owns and controls, capital first, round after round. A state without a free slot gets one more.
+# FOE_scheme_left = how many couldn't be placed (no such state).
+FOE_build_scheme_factories = {
+	set_temp_variable = { FOE_scheme_left = FOE_scheme_factories }
+	for_loop_effect = {
+		end = 10
+		capital_scope = {
+			if = {
+				limit = {
+					check_variable = { FOE_scheme_left > 0 }
+					is_controlled_by = var:FOE_scheme_country
+				}
+				FOE_build_scheme_factory = yes
+			}
+		}
+		every_owned_state = {
+			limit = {
+				NOT = { is_capital = yes }
+				is_core_of = PREV
+				is_controlled_by = PREV
+			}
+			if = {
+				limit = { check_variable = { FOE_scheme_left > 0 } }
+				FOE_build_scheme_factory = yes
+			}
+		}
+	}
+}
+
+# State scope. One factory for FOE_build_scheme_factories.
+FOE_build_scheme_factory = {
+	if = {
+		limit = { check_variable = { FOE_scheme_military = 1 } }
+		if = {
+			limit = {
+				NOT = {
+					free_building_slots = {
+						building = arms_factory
+						size > 0
+					}
+				}
+			}
+			add_extra_state_shared_building_slots = 1
+		}
+		add_building_construction = {
+			type = arms_factory
+			level = 1
+			instant_build = yes
+		}
+	}
+	else = {
+		if = {
+			limit = {
+				NOT = {
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+					}
+				}
+			}
+			add_extra_state_shared_building_slots = 1
+		}
+		add_building_construction = {
+			type = industrial_complex
+			level = 1
+			instant_build = yes
+		}
+	}
+	subtract_from_temp_variable = { FOE_scheme_left = 1 }
 }
 
 # Debug, console only: "effect TAG FOE_debug_prepare_field_upgrades" gives TAG the tech, army XP, manpower and weapons for
