@@ -237,6 +237,16 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_antagonist_rebuilding
 	clr_country_flag = FOE_antagonist_low_reserves
 	clr_country_flag = FOE_antagonist_finale_reserves
+	clr_country_flag = FOE_antagonist_pushing
+	every_country = {
+		limit = {
+			OR = {
+				check_variable = { FOE_war_months_@PREV > 0 }
+				has_country_flag = FOE_war_push_@PREV
+			}
+		}
+		FOE_clear_long_war_counters = yes
+	}
 	clear_variable = FOE_antagonist_rest_months
 	clear_variable = FOE_antagonist_low_months
 	clear_variable = FOE_antagonist_finale_months
@@ -1544,7 +1554,7 @@ FOE_calculate_army_value = {
 }
 
 # Country scope. What its army needs, holds and has in the stockpile, with the same costs as above. Temp variables:
-# FOE_layout_value = the equipment it needs, as average IC per division (0 without divisions)
+# FOE_layout_value = the equipment it needs, as average IC per division (0 without divisions), with skipped types
 # FOE_equipment_share = the share of that it holds (1 = all of it, or it needs nothing)
 # FOE_stockpile_share = the stockpile as a share of that (0 if it needs nothing)
 # FOE_covered_share = the share of that it holds or can still take from the stockpile (1 if it needs nothing)
@@ -1553,7 +1563,11 @@ FOE_calculate_army_value = {
 # FOE_coverage = held and stockpiled / needed (1000 if it needs none)
 # FOE_missing = how many it lacks to have all it needs and 20% more in the stockpile
 # FOE_needs = how many it needs
+# FOE_skipped = the numbers of the types it needs but can't make (FOE_can_make_equipment_type): they count as not
+# needed in everything above but the layout. A shortage of them would hold it back for good.
 FOE_calculate_army_equipment = {
+	clear_temp_array = FOE_skipped
+	set_temp_variable = { FOE_layout_need = 0 }
 	clear_temp_array = FOE_costs
 	clear_temp_array = FOE_coverage
 	clear_temp_array = FOE_missing
@@ -1722,15 +1736,27 @@ FOE_calculate_army_equipment = {
 	set_temp_variable = { FOE_layout_value = 0 }
 	if = {
 		limit = { check_variable = { num_divisions > 0 } }
-		set_temp_variable = { FOE_layout_value = FOE_need_value }
+		set_temp_variable = { FOE_layout_value = FOE_layout_need }
 		divide_temp_variable = { FOE_layout_value = num_divisions }
 		multiply_temp_variable = { FOE_layout_value = 100 }
 	}
 }
 
 # One type for FOE_calculate_army_equipment. Items above the need don't count, so too many of one type can't hide a
-# shortage of another.
+# shortage of another. A type it can't make counts as not needed (FOE_skipped), except in the layout.
 FOE_add_equipment_type = {
+	set_temp_variable = { FOE_type_layout = FOE_type_need }
+	multiply_temp_variable = { FOE_type_layout = FOE_type_cost }
+	add_to_temp_variable = { FOE_layout_need = FOE_type_layout }
+	set_temp_variable = { FOE_type_index = FOE_costs^num }
+	if = {
+		limit = {
+			check_variable = { FOE_type_need > 0 }
+			NOT = { FOE_can_make_equipment_type = yes }
+		}
+		add_to_temp_array = { FOE_skipped = FOE_type_index }
+		set_temp_variable = { FOE_type_need = 0 }
+	}
 	clamp_temp_variable = { var = FOE_type_held min = 0 max = FOE_type_need }
 	set_temp_variable = { FOE_type_coverage = 1000 }
 	set_temp_variable = { FOE_type_missing = 0 }
@@ -1967,6 +1993,279 @@ FOE_update_antagonist_consolidation = {
 	}
 }
 
+# Country scope, an Antagonist, also ROOT (run from foe_antagonists.3). Monthly, after FOE_update_antagonist_consolidation.
+# Long wars with AI enemies. Each enemy side has a head (FOE_is_long_war_head), which keeps the counters, with the
+# Antagonist's tag in their names: months at war, the best ground (the side's states we control minus our states it
+# controls), months without new ground, ROOT's surrender progress when it last gained ground, and push months left.
+# Stalled: 12+ months, 6 without new ground, under 20% surrender and up less than 5 points since the mark. A stalled war
+# gets a 6-month push (FOE_antagonist_long_war_push in common/ai_strategy/foe_antagonist_strategies.txt) if ROOT isn't
+# worn down. New ground ends the push and the war goes on. If the push runs out or ROOT becomes worn down and it is still
+# stalled, a white peace follows; worn down and stalled without a push, straight away. Never with the player's side. Story
+# wars and civil wars get the push but no peace (FOE_long_war_without_peace). Hidden from the player.
+FOE_update_antagonist_long_wars = {
+	clr_country_flag = FOE_antagonist_pushing
+	every_country = {
+		limit = { has_country_flag = FOE_war_push_@ROOT }
+		clr_country_flag = FOE_war_push_@ROOT
+	}
+	# Counters of wars that have ended, or of countries that are no longer a side's head
+	every_country = {
+		limit = {
+			check_variable = { FOE_war_months_@ROOT > 0 }
+			NOT = { FOE_is_long_war_head = yes }
+		}
+		FOE_clear_long_war_counters = yes
+	}
+	set_temp_variable = { FOE_war_surrender = surrender_progress }
+	set_temp_variable = { FOE_war_worn_down = 0 }
+	if = {
+		limit = { has_country_flag = FOE_antagonist_worn_down }
+		set_temp_variable = { FOE_war_worn_down = 1 }
+	}
+
+	every_country = {
+		limit = { FOE_is_long_war_head = yes }
+		add_to_variable = { FOE_war_months_@ROOT = 1 }
+		FOE_mark_long_war_side = yes
+		FOE_count_long_war_ground = yes
+		# Debug (FOE_debug_long_war): a stall now, and a running push ends this month
+		if = {
+			limit = { ROOT = { has_country_flag = FOE_debug_long_war } }
+			if = {
+				limit = { check_variable = { FOE_war_months_@ROOT < 12 } }
+				set_variable = { FOE_war_months_@ROOT = 12 }
+			}
+			set_variable = { FOE_war_best_ground_@ROOT = FOE_war_ground }
+			set_variable = { FOE_war_still_months_@ROOT = 5 }
+			set_variable = { FOE_war_surrender_mark_@ROOT = FOE_war_surrender }
+			if = {
+				limit = { check_variable = { FOE_war_push_months_@ROOT > 0 } }
+				set_variable = { FOE_war_push_months_@ROOT = 1 }
+			}
+		}
+
+		set_temp_variable = { FOE_war_best = FOE_war_best_ground_@ROOT }
+		set_temp_variable = { FOE_war_push = FOE_war_push_months_@ROOT }
+		if = {
+			limit = { check_variable = { FOE_war_months_@ROOT = 1 } }
+			set_variable = { FOE_war_best_ground_@ROOT = FOE_war_ground }
+			set_variable = { FOE_war_still_months_@ROOT = 0 }
+			set_variable = { FOE_war_surrender_mark_@ROOT = FOE_war_surrender }
+		}
+		else_if = {
+			limit = { check_variable = { FOE_war_ground > FOE_war_best } }
+			set_variable = { FOE_war_best_ground_@ROOT = FOE_war_ground }
+			set_variable = { FOE_war_still_months_@ROOT = 0 }
+			set_variable = { FOE_war_surrender_mark_@ROOT = FOE_war_surrender }
+			if = {
+				limit = { check_variable = { FOE_war_push > 0 } }
+				set_variable = { FOE_war_push_months_@ROOT = 0 }
+				log = "FOE_LONG_WAR_EVENT [ROOT.GetTag] vs [THIS.GetTag] push_ended reason=new_ground"
+			}
+		}
+		else = {
+			add_to_variable = { FOE_war_still_months_@ROOT = 1 }
+		}
+
+		# A running push ends when ROOT is worn down or its months run out
+		set_temp_variable = { FOE_war_push_ended = 0 }
+		set_temp_variable = { FOE_war_push = FOE_war_push_months_@ROOT }
+		if = {
+			limit = { check_variable = { FOE_war_push > 0 } }
+			if = {
+				limit = { check_variable = { FOE_war_worn_down = 1 } }
+				set_variable = { FOE_war_push_months_@ROOT = 0 }
+				set_temp_variable = { FOE_war_push_ended = 1 }
+				log = "FOE_LONG_WAR_EVENT [ROOT.GetTag] vs [THIS.GetTag] push_ended reason=worn_down"
+			}
+			else = {
+				subtract_from_variable = { FOE_war_push_months_@ROOT = 1 }
+				if = {
+					limit = { check_variable = { FOE_war_push_months_@ROOT < 1 } }
+					set_temp_variable = { FOE_war_push_ended = 1 }
+					log = "FOE_LONG_WAR_EVENT [ROOT.GetTag] vs [THIS.GetTag] push_ended reason=time"
+				}
+			}
+		}
+
+		set_temp_variable = { FOE_war_rise = FOE_war_surrender }
+		subtract_from_temp_variable = { FOE_war_rise = FOE_war_surrender_mark_@ROOT }
+		set_temp_variable = { FOE_war_stalled = 0 }
+		if = {
+			limit = {
+				check_variable = { FOE_war_months_@ROOT > 11 }
+				check_variable = { FOE_war_still_months_@ROOT > 5 }
+				check_variable = { FOE_war_surrender < 0.2 }
+				check_variable = { FOE_war_rise < 0.05 }
+				NOT = {
+					any_country = {
+						has_country_flag = FOE_long_war_side
+						FOE_is_on_player_side = yes
+					}
+				}
+			}
+			set_temp_variable = { FOE_war_stalled = 1 }
+		}
+		set_temp_variable = { FOE_war_no_peace = 0 }
+		if = {
+			limit = {
+				any_country = {
+					has_country_flag = FOE_long_war_side
+					FOE_long_war_without_peace = yes
+				}
+			}
+			set_temp_variable = { FOE_war_no_peace = 1 }
+		}
+
+		set_temp_variable = { FOE_war_months = FOE_war_months_@ROOT }
+		set_temp_variable = { FOE_war_best = FOE_war_best_ground_@ROOT }
+		set_temp_variable = { FOE_war_still = FOE_war_still_months_@ROOT }
+		set_temp_variable = { FOE_war_mark = FOE_war_surrender_mark_@ROOT }
+		set_temp_variable = { FOE_war_push = FOE_war_push_months_@ROOT }
+		log = "FOE_LONG_WAR [ROOT.GetTag] vs [THIS.GetTag] months=[?FOE_war_months] ground=[?FOE_war_ground] best=[?FOE_war_best] still=[?FOE_war_still] surrender=[?FOE_war_surrender] mark=[?FOE_war_mark] push=[?FOE_war_push] stalled=[?FOE_war_stalled] worn_down=[?FOE_war_worn_down] no_peace=[?FOE_war_no_peace] side=[?FOE_war_side]"
+
+		if = {
+			limit = { check_variable = { FOE_war_stalled = 1 } }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { FOE_war_push_ended = 1 }
+						check_variable = { FOE_war_worn_down = 1 }
+					}
+				}
+				if = {
+					limit = { check_variable = { FOE_war_no_peace = 1 } }
+					# No peace in this war: the stall check starts again
+					set_variable = { FOE_war_still_months_@ROOT = 0 }
+					set_variable = { FOE_war_surrender_mark_@ROOT = FOE_war_surrender }
+					log = "FOE_LONG_WAR_EVENT [ROOT.GetTag] vs [THIS.GetTag] no_peace"
+				}
+				else = {
+					log = "FOE_LONG_WAR_EVENT [ROOT.GetTag] vs [THIS.GetTag] peace months=[?FOE_war_months] side=[?FOE_war_side]"
+					FOE_make_long_war_peace = yes
+					FOE_clear_long_war_counters = yes
+				}
+			}
+			else_if = {
+				limit = { check_variable = { FOE_war_push = 0 } }
+				set_variable = { FOE_war_push_months_@ROOT = 6 }
+				log = "FOE_LONG_WAR_EVENT [ROOT.GetTag] vs [THIS.GetTag] push_started"
+			}
+		}
+
+		# The push strategy reads FOE_war_push_<Antagonist> on the side's countries (never on the player's side)
+		if = {
+			limit = { check_variable = { FOE_war_push_months_@ROOT > 0 } }
+			ROOT = { set_country_flag = FOE_antagonist_pushing }
+			every_country = {
+				limit = {
+					has_country_flag = FOE_long_war_side
+					NOT = { FOE_is_on_player_side = yes }
+				}
+				set_country_flag = FOE_war_push_@ROOT
+			}
+		}
+		every_country = {
+			limit = { has_country_flag = FOE_long_war_side }
+			clr_country_flag = FOE_long_war_side
+		}
+	}
+	clr_country_flag = FOE_debug_long_war
+}
+
+# Country scope, the head of an enemy side; ROOT is the Antagonist. Flags the head and its faction members at war with
+# ROOT, then their subjects at war with ROOT, and counts them in FOE_war_side.
+FOE_mark_long_war_side = {
+	set_country_flag = FOE_long_war_side
+	every_country = {
+		limit = {
+			has_war_with = ROOT
+			is_in_faction_with = PREV
+		}
+		set_country_flag = FOE_long_war_side
+	}
+	every_country = {
+		limit = {
+			has_war_with = ROOT
+			is_subject = yes
+			NOT = { has_country_flag = FOE_long_war_side }
+			OVERLORD = { has_country_flag = FOE_long_war_side }
+		}
+		set_country_flag = FOE_long_war_side
+	}
+	set_temp_variable = { FOE_war_side = 0 }
+	every_country = {
+		limit = { has_country_flag = FOE_long_war_side }
+		add_to_temp_variable = { FOE_war_side = 1 }
+	}
+}
+
+# Country scope, after FOE_mark_long_war_side; ROOT is the Antagonist. FOE_war_ground: the side's states that ROOT
+# controls, minus ROOT's states that the side controls.
+FOE_count_long_war_ground = {
+	set_temp_variable = { FOE_war_ground = 0 }
+	every_state = {
+		limit = {
+			is_controlled_by = ROOT
+			OWNER = { has_country_flag = FOE_long_war_side }
+		}
+		add_to_temp_variable = { FOE_war_ground = 1 }
+	}
+	ROOT = {
+		every_owned_state = {
+			limit = {
+				CONTROLLER = { has_country_flag = FOE_long_war_side }
+			}
+			subtract_from_temp_variable = { FOE_war_ground = 1 }
+		}
+	}
+}
+
+# Country scope, the head of an enemy side after FOE_mark_long_war_side; ROOT is the Antagonist. White peace between the
+# side and ROOT and its subjects, and a 12-month truce with ROOT. Both sides get bypass_on_peaceconference_ended for one
+# day first, like TEN_decisions.txt, so the story effects in common/on_actions/foe_on_actions.txt don't run.
+FOE_make_long_war_peace = {
+	ROOT = {
+		set_country_flag = { flag = bypass_on_peaceconference_ended days = 1 value = 1 }
+		every_country = {
+			limit = { is_subject_of = ROOT }
+			set_country_flag = { flag = bypass_on_peaceconference_ended days = 1 value = 1 }
+		}
+	}
+	every_country = {
+		limit = { has_country_flag = FOE_long_war_side }
+		set_country_flag = { flag = bypass_on_peaceconference_ended days = 1 value = 1 }
+	}
+	every_country = {
+		limit = {
+			has_country_flag = FOE_long_war_side
+			has_war_with = ROOT
+		}
+		ROOT = { white_peace = PREV }
+		set_truce = { target = ROOT days = 365 }
+	}
+	every_country = {
+		limit = { is_subject_of = ROOT }
+		every_country = {
+			limit = {
+				has_country_flag = FOE_long_war_side
+				has_war_with = PREV
+			}
+			white_peace = PREV
+		}
+	}
+}
+
+# Country scope; PREV is the Antagonist. Removes this country's long war counters for that Antagonist.
+FOE_clear_long_war_counters = {
+	clear_variable = FOE_war_months_@PREV
+	clear_variable = FOE_war_best_ground_@PREV
+	clear_variable = FOE_war_still_months_@PREV
+	clear_variable = FOE_war_surrender_mark_@PREV
+	clear_variable = FOE_war_push_months_@PREV
+	clr_country_flag = FOE_war_push_@PREV
+}
+
 # Country scope, an Antagonist. Monthly. FOE_antagonist_worn_down (at war) and FOE_antagonist_rebuilding (at peace)
 # turn on the AI strategies in common/ai_strategy/foe_antagonist_strategies.txt. Hidden from the player.
 FOE_update_antagonist_reserves = {
@@ -2060,6 +2359,10 @@ FOE_update_antagonist_reserves = {
 		set_temp_variable = { FOE_log_upgrade = 1 }
 	}
 	log = "FOE_RESERVES [THIS.GetTag] manpower_share=[?FOE_manpower_share] equipment_share=[?FOE_equipment_share] stockpile_share=[?FOE_stockpile_share] worn_down=[?FOE_log_worn_down] rebuilding=[?FOE_log_rebuilding] brake=[?FOE_log_brake] min_divisions=[?FOE_antagonist_min_divisions] upgrade=[?FOE_log_upgrade]"
+	for_each_loop = {
+		array = FOE_skipped
+		log = "FOE_SKIPPED [THIS.GetTag] type=[?v]"
+	}
 }
 
 # Country scope, an Antagonist. Monthly. Sets how many military factories to reserve for each type (0-2). The strategies
@@ -4171,5 +4474,14 @@ FOE_debug_strike_check = {
 	set_variable = { FOE_antagonist_rest_months = 0 }
 	set_variable = { FOE_antagonist_contact_months = 12 }
 	set_variable = { FOE_antagonist_strike_cooldown = 0 }
+	country_event = { id = foe_antagonists.3 }
+}
+
+# Debug, console only: "effect TAG FOE_debug_long_war" runs the monthly update of TAG, an Antagonist, with every long war
+# stalled (at least 12 months, 6 without new ground, today's ground and surrender as the marks) and a running push ending.
+# So a war without a push gets one, and one with a push gets peace (or no_peace). See the FOE_LONG_WAR and
+# FOE_LONG_WAR_EVENT lines in game.log.
+FOE_debug_long_war = {
+	set_country_flag = FOE_debug_long_war
 	country_event = { id = foe_antagonists.3 }
 }

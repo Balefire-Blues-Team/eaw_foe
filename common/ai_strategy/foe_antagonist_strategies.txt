@@ -1,6 +1,6 @@
 # AI strategies for the Antagonist System. FOE_update_antagonist_reserves sets the flags each month.
 
-# Worn down: careful attacks on every enemy. Not a full stop, which would show the player that its reserves are low.
+# Worn down
 FOE_antagonist_careful_attacks = {
 	allowed = { always = yes }
 	enable = {
@@ -20,8 +20,28 @@ FOE_antagonist_careful_attacks = {
 	}
 }
 
-# Reserve brake: no new divisions, so manpower and equipment go to the reserves.
-# Needs every role from common/ai_templates. No role_ratio: the roles keep their wanted shares.
+# Long war push
+FOE_antagonist_long_war_push = {
+	allowed = { always = yes }
+	enable = {
+		has_country_flag = FOE_antagonist
+		has_country_flag = FOE_antagonist_pushing
+		NOT = { has_country_flag = FOE_antagonist_worn_down }
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_control
+		country_trigger = { has_country_flag = FOE_war_push_@FROM }
+		priority = 20
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+	}
+}
+
+# Reserve brake
 FOE_antagonist_reserve_brake = {
 	allowed = { always = yes }
 	enable = { FOE_antagonist_reserve_brake_on = yes }
@@ -181,8 +201,7 @@ FOE_antagonist_reserve_brake = {
 	}
 }
 
-# Reserved factories. FOE_update_antagonist_factories sets the variables. Each type has one strategy for 1 factory and
-# one for 2, and only one of them is ever on.
+# Reserved factories
 FOE_antagonist_factories_demolitions_1 = {
 	allowed = { always = yes }
 	enable = {

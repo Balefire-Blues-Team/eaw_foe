@@ -21,9 +21,8 @@ FOE_is_antagonist_eligible = {
 		check_variable = { num_owned_states > 2 }
 		FOE_has_finished_lore_tree = yes
 	}
-	# Sunny Pact starts at war with EYE and is meant to lose it
 	NOT = { tag = SSC }
-	# Refills: not the nation that killed the last one, and no leader whose subclass hands land away or signs pacts
+	# Refills
 	NOT = { has_country_flag = FOE_antagonist_excluded }
 	NOT = { FOE_is_lord_of_the_long_march = yes }
 	NOT = { FOE_is_nemesis = yes }
@@ -38,7 +37,7 @@ FOE_is_antagonist_in_band = {
 }
 
 # Historical rivals: ROOT = player, THIS = candidate, temp FOE_ring = ring being picked.
-# In 2 of 3 campaigns that ring is drawn from these instead of the distance band (equal odds).
+# In 2 of 3 campaigns that ring is drawn from these instead of the distance band.
 FOE_is_historical_rival = {
 	OR = {
 		# Rival
@@ -154,8 +153,7 @@ FOE_has_finished_lore_tree = {
 	}
 }
 
-# Strike countdown mission: THIS/ROOT = the Antagonist, FROM = the player it targets. Once started the war is coming;
-# only a war that can no longer happen as planned calls it off.
+# Strike countdown mission
 FOE_antagonist_strike_cancelled = {
 	OR = {
 		NOT = { has_country_flag = FOE_antagonist }
@@ -168,8 +166,7 @@ FOE_antagonist_strike_cancelled = {
 	}
 }
 
-# Country scope. The reserve brake: worn down at war (and after it until the next monthly check), or rebuilding at peace.
-# Never below the minimum army size, or from 20% surrender progress.
+# The reserve brake
 FOE_antagonist_reserve_brake_on = {
 	has_country_flag = FOE_antagonist
 	OR = {
@@ -183,7 +180,7 @@ FOE_antagonist_reserve_brake_on = {
 	NOT = { check_variable = { num_divisions < FOE_antagonist_min_divisions } }
 }
 
-# Country scope. Holds back the system's expansion wars (except the fallback war) and the AI's own wars: below the expansion
+# Holds back the system's expansion wars (except the fallback war) and the AI's own wars: below the expansion
 # targets at the last monthly check, or resting after a war. Wars from focuses, events and decisions can still start.
 FOE_antagonist_holds_back_wars = {
 	has_country_flag = FOE_antagonist
@@ -218,6 +215,72 @@ FOE_antagonist_cannot_start_war = {
 				has_country_flag = bloody_attack
 				FROM = { tag = MWY }
 			}
+		}
+	}
+}
+
+# Country scope. The player, its subjects, its faction, and countries at war on its side.
+FOE_is_on_player_side = {
+	OR = {
+		tag = var:global.FOE_antagonist_player
+		is_subject_of = var:global.FOE_antagonist_player
+		is_in_faction_with = var:global.FOE_antagonist_player
+		has_war_together_with = var:global.FOE_antagonist_player
+	}
+}
+
+# Country scope; ROOT is an Antagonist. The head of an enemy side in a long war (FOE_update_antagonist_long_wars): at war
+# with ROOT, not on the player's side, and neither its overlord nor its faction leader is at war with ROOT.
+FOE_is_long_war_head = {
+	has_war_with = ROOT
+	NOT = { FOE_is_on_player_side = yes }
+	NOT = {
+		AND = {
+			is_subject = yes
+			OVERLORD = { has_war_with = ROOT }
+		}
+	}
+	NOT = {
+		AND = {
+			is_faction_leader = no
+			any_other_country = {
+				is_faction_leader = yes
+				is_in_faction_with = PREV
+				has_war_with = ROOT
+			}
+		}
+	}
+}
+
+# Country scope, a country of an enemy side; ROOT is an Antagonist. Long wars that get the push but no peace: civil wars,
+# and story wars whose peace conferences run story effects (common/on_actions/foe_on_actions.txt).
+FOE_long_war_without_peace = {
+	OR = {
+		has_civil_war = yes
+		ROOT = { has_civil_war = yes }
+		AND = {
+			original_tag = SSC
+			ROOT = { original_tag = EYE }
+		}
+		AND = {
+			original_tag = EYE
+			ROOT = { original_tag = SSC }
+		}
+		AND = {
+			original_tag = MWY
+			ROOT = { original_tag = ERA }
+		}
+		AND = {
+			original_tag = ERA
+			ROOT = { original_tag = MWY }
+		}
+		AND = {
+			original_tag = MWN
+			ROOT = { original_tag = MWY }
+		}
+		AND = {
+			original_tag = MWY
+			ROOT = { original_tag = MWN }
 		}
 	}
 }
@@ -425,4 +488,217 @@ FOE_antagonist_can_upgrade_divisions = {
 	set_temp_variable = { FOE_upgrade_free = has_manpower }
 	NOT = { check_variable = { FOE_upgrade_free < FOE_upgrade_manpower } }
 	FOE_antagonist_has_upgrade_demolitions = yes
+}
+
+# Country scope. Temp FOE_type_index = a type number of FOE_calculate_army_equipment. True if the country has a tech
+# for at least one model of that type, so it can make them (the help gives the best one it has). Rifles and energy
+# weapons always count: the help always has a model for them. Dragons never: no tech makes them.
+FOE_can_make_equipment_type = {
+	OR = {
+		# Rifles
+		check_variable = { FOE_type_index = 0 }
+		# Energy weapons
+		check_variable = { FOE_type_index = 9 }
+		# Bikes and cars
+		AND = {
+			check_variable = { FOE_type_index = 1 }
+			OR = {
+				has_tech = bike_tech_1
+				has_tech = bike_tech_2
+				has_tech = car_tech_1
+				has_tech = car_tech_2
+				has_tech = car_tech_3
+			}
+		}
+		# Special forces
+		AND = {
+			check_variable = { FOE_type_index = 2 }
+			OR = {
+				has_tech = spec_ops_equipment_tech_1
+				has_tech = spec_ops_equipment_tech_2
+				has_tech = spec_ops_equipment_tech_3
+				has_tech = spec_ops_equipment_tech_4
+				has_tech = spec_ops_equipment_tech_5
+			}
+		}
+		# Heavy infantry
+		AND = {
+			check_variable = { FOE_type_index = 3 }
+			OR = {
+				has_tech = heavy_infantry_tech_1
+				has_tech = heavy_infantry_tech_4
+				has_tech = heavy_infantry_tech_6
+			}
+		}
+		# Demolitions
+		AND = {
+			check_variable = { FOE_type_index = 4 }
+			OR = {
+				has_tech = demolitions_weaponry_tech
+				has_tech = explosive_demolitions_weaponry_tech_2
+				has_tech = explosive_demolitions_weaponry_tech_3
+				has_tech = explosive_demolitions_weaponry_tech_4
+			}
+		}
+		# Dogs
+		AND = {
+			check_variable = { FOE_type_index = 5 }
+			OR = {
+				has_tech = dog_equipment_tech_1
+				has_tech = dog_equipment_tech_2
+				has_tech = dog_equipment_tech_3
+			}
+		}
+		# Support equipment
+		AND = {
+			check_variable = { FOE_type_index = 6 }
+			OR = {
+				has_tech = support_weaponry
+			}
+		}
+		# Light robots
+		AND = {
+			check_variable = { FOE_type_index = 7 }
+			OR = {
+				has_tech = robot_clockwork_automatons_tech
+				has_tech = robot_makeshift_automatons_tech
+				has_tech = robot_spritebot_tech
+				has_tech = robot_mr_handy_tech
+				has_tech = robot_mr_gutsy_tech
+			}
+		}
+		# Flamers
+		AND = {
+			check_variable = { FOE_type_index = 8 }
+			OR = {
+				has_tech = flamer_demolitions_weaponry_tech_2
+				has_tech = flamer_demolitions_weaponry_tech_3
+				has_tech = flamer_demolitions_weaponry_tech_4
+			}
+		}
+		# Fireteams
+		AND = {
+			check_variable = { FOE_type_index = 10 }
+			OR = {
+				has_tech = fireteam_weaponry_tech
+				has_tech = ballistic_fireteam_weaponry_tech_2
+				has_tech = ballistic_fireteam_weaponry_tech_3
+				has_tech = ballistic_fireteam_weaponry_tech_4
+			}
+		}
+		# Energy fireteams
+		AND = {
+			check_variable = { FOE_type_index = 11 }
+			OR = {
+				has_tech = energy_fireteam_weaponry_tech_2
+				has_tech = energy_fireteam_weaponry_tech_3
+				has_tech = energy_fireteam_weaponry_tech_4
+			}
+		}
+		# Trucks and APCs
+		AND = {
+			check_variable = { FOE_type_index = 12 }
+			OR = {
+				has_tech = truck_tech_1
+				has_tech = truck_tech_2
+				has_tech = apc_tech_1
+				has_tech = apc_tech_2
+				has_tech = apc_tech_3
+			}
+		}
+		# Defensive support robots
+		AND = {
+			check_variable = { FOE_type_index = 13 }
+			OR = {
+				has_tech = robot_guardian_tech
+				has_tech = robot_custodian_tech
+				has_tech = robot_warden_tech
+			}
+		}
+		# Offensive support robots
+		AND = {
+			check_variable = { FOE_type_index = 14 }
+			OR = {
+				has_tech = robot_liberator_tech_1
+				has_tech = robot_liberator_tech_2
+				has_tech = robot_liberator_tech_3
+			}
+		}
+		# Anti-tank
+		AND = {
+			check_variable = { FOE_type_index = 15 }
+			OR = {
+				has_tech = anti_tank_equipment_tech_1
+				has_tech = anti_tank_equipment_tech_2
+				has_tech = anti_tank_equipment_tech_3
+			}
+		}
+		# Behemoths
+		AND = {
+			check_variable = { FOE_type_index = 16 }
+			OR = {
+				has_tech = super_mutant_behemoth
+			}
+		}
+		# Power armour
+		AND = {
+			check_variable = { FOE_type_index = 17 }
+			OR = {
+				has_tech = stripped_pa_tech
+				has_tech = scav_pa_tech
+				has_tech = knight_pa_tech
+				has_tech = earlywar_pa_tech
+				has_tech = latewar_pa_tech
+				has_tech = talon_pa_tech
+				has_tech = juggernaut_pa_tech
+				has_tech = x01_pa_tech
+				has_tech = x02_pa_tech
+			}
+		}
+		# Alicorns
+		AND = {
+			check_variable = { FOE_type_index = 18 }
+			OR = {
+				has_tech = tech_alicorn_eq
+				has_tech = tech_alicorn_eq2
+				has_tech = alicorn_imp_0
+			}
+		}
+		# Vertibucks
+		AND = {
+			check_variable = { FOE_type_index = 19 }
+			OR = {
+				has_tech = bfb_air_cavalry_tech
+				has_tech = bfb_transport_vertibuck_tech
+			}
+		}
+		# Medium robots
+		AND = {
+			check_variable = { FOE_type_index = 20 }
+			OR = {
+				has_tech = robot_protectapony_tech
+				has_tech = robot_assaultron_tech
+				has_tech = robot_robobrain_tech
+			}
+		}
+		# Heavy robots
+		AND = {
+			check_variable = { FOE_type_index = 21 }
+			OR = {
+				has_tech = robot_industrial_robots_tech
+				has_tech = robot_sentinel_tech
+				has_tech = robot_ultra_sentinel_tech
+				has_tech = robot_jumla_kifo_tech
+			}
+		}
+		# Tanks
+		AND = {
+			check_variable = { FOE_type_index = 22 }
+			OR = {
+				has_tech = tank_tech_1
+				has_tech = tank_tech_2
+				has_tech = tank_tech_3
+			}
+		}
+	}
 }
