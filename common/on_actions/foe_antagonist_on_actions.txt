@@ -18,6 +18,15 @@ on_actions = {
 				FOE_update_antagonist_player = yes
 				FOE_check_antagonist_subject = yes
 			}
+			# The player: an Antagonist that vanished without being annexed
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_antagonists_enabled
+					has_variable = global.FOE_antagonist_player
+					tag = var:global.FOE_antagonist_player
+				}
+				FOE_check_vanished_antagonists = yes
+			}
 			if = {
 				limit = {
 					has_global_flag = FOE_campaign_antagonists_enabled
@@ -142,6 +151,18 @@ on_actions = {
 				}
 				set_variable = { FOE_antagonist_stall_months = 0 }
 				set_variable = { FOE_antagonist_nudge_months = 0 }
+			}
+			# ROOT is a winner, FROM the loser. If an Antagonist lost, check the next day whether it still exists
+			# (fires once per winner; after the first check the flag is gone)
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_antagonists_enabled
+					FROM = { has_country_flag = FOE_antagonist }
+					has_variable = global.FOE_antagonist_player
+				}
+				var:global.FOE_antagonist_player = {
+					country_event = { id = foe_antagonists.17 days = 1 }
+				}
 			}
 		}
 	}

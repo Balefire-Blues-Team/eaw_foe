@@ -68,9 +68,11 @@ country_event = {
 		name = foe_antagonists.2.c
 		FOE_log_antagonists = yes
 	}
-	# Run the monthly update now (rubber band + expansion), in each Antagonist's own scope.
+	# Run the monthly update now (rubber band + expansion), in each Antagonist's own scope, and the player's check for
+	# Antagonists that vanished without being annexed.
 	option = {
 		name = foe_antagonists.2.g
+		FOE_check_vanished_antagonists = yes
 		every_country = {
 			limit = { has_country_flag = FOE_antagonist }
 			country_event = { id = foe_antagonists.3 }
@@ -516,7 +518,93 @@ country_event = {
 			FOE_pay_antagonist_scheme = yes
 		}
 	}
+	# Start any scheme by number (foe_antagonists.16)
+	option = {
+		name = foe_antagonists.15.j
+		country_event = { id = foe_antagonists.16 }
+	}
 	option = {
 		name = foe_antagonists.15.i
+	}
+}
+
+# DEBUG: start any scheme by number for any Antagonist, skipping the calendar and the need check (steps 11 and 12), from
+# foe_antagonists.15. global.FOE_debug_scheme = the number.
+country_event = {
+	id = foe_antagonists.16
+	title = foe_antagonists.16.t
+	desc = foe_antagonists.16.d
+	picture = GFX_event_test
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { check_variable = { global.FOE_debug_scheme > 0 } } }
+			set_variable = { global.FOE_debug_scheme = 7 }
+		}
+	}
+	# Next number
+	option = {
+		name = foe_antagonists.16.a
+		add_to_variable = { global.FOE_debug_scheme = 1 }
+		if = {
+			limit = { check_variable = { global.FOE_debug_scheme > 17 } }
+			set_variable = { global.FOE_debug_scheme = 1 }
+		}
+		country_event = { id = foe_antagonists.16 }
+	}
+	# Previous number
+	option = {
+		name = foe_antagonists.16.b
+		subtract_from_variable = { global.FOE_debug_scheme = 1 }
+		if = {
+			limit = { check_variable = { global.FOE_debug_scheme < 1 } }
+			set_variable = { global.FOE_debug_scheme = 17 }
+		}
+		country_event = { id = foe_antagonists.16 }
+	}
+	option = {
+		name = foe_antagonists.16.c
+		if = {
+			limit = { has_variable = global.FOE_antagonist_rival }
+			var:global.FOE_antagonist_rival = {
+				set_temp_variable = { FOE_scheme_id = global.FOE_debug_scheme }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	option = {
+		name = foe_antagonists.16.e
+		if = {
+			limit = { has_variable = global.FOE_antagonist_archenemy }
+			var:global.FOE_antagonist_archenemy = {
+				set_temp_variable = { FOE_scheme_id = global.FOE_debug_scheme }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	option = {
+		name = foe_antagonists.16.f
+		if = {
+			limit = { has_variable = global.FOE_antagonist_reserve }
+			var:global.FOE_antagonist_reserve = {
+				set_temp_variable = { FOE_scheme_id = global.FOE_debug_scheme }
+				FOE_launch_antagonist_scheme = yes
+			}
+		}
+	}
+	option = {
+		name = foe_antagonists.16.g
+	}
+}
+
+# Hidden. The player, a day after a peace conference an Antagonist lost: did it vanish without being annexed?
+country_event = {
+	id = foe_antagonists.17
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		FOE_check_vanished_antagonists = yes
 	}
 }

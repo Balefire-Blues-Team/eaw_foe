@@ -292,6 +292,9 @@ FOE_clear_antagonist_country = {
 	clear_variable = FOE_assess_technology
 	clear_variable = FOE_scheme_running
 	clear_variable = FOE_scheme_last
+	clear_variable = FOE_scheme_last_alarm
+	clear_variable = FOE_scheme_normal_due
+	clear_variable = FOE_scheme_ally
 	clear_variable = FOE_scheme_started_month
 }
 
@@ -3725,6 +3728,59 @@ FOE_check_antagonist_subject = {
 	}
 }
 
+# Country scope, the player (ROOT). Monthly, and a day after a peace conference with an Antagonist on the losing side.
+# A peace conference that splits an Antagonist between several winners annexes nobody, so on_annex never fires, and a
+# country that no longer exists gets no monthly update of its own. This finds an Antagonist slot whose country is gone but
+# still has the Antagonist flag (its fall was never counted) and lets it fall now.
+FOE_check_vanished_antagonists = {
+	if = {
+		limit = {
+			has_variable = global.FOE_antagonist_rival
+			var:global.FOE_antagonist_rival = {
+				exists = no
+				has_country_flag = FOE_antagonist
+			}
+		}
+		var:global.FOE_antagonist_rival = { FOE_antagonist_vanishes = yes }
+	}
+	if = {
+		limit = {
+			has_variable = global.FOE_antagonist_archenemy
+			var:global.FOE_antagonist_archenemy = {
+				exists = no
+				has_country_flag = FOE_antagonist
+			}
+		}
+		var:global.FOE_antagonist_archenemy = { FOE_antagonist_vanishes = yes }
+	}
+	if = {
+		limit = {
+			has_variable = global.FOE_antagonist_reserve
+			var:global.FOE_antagonist_reserve = {
+				exists = no
+				has_country_flag = FOE_antagonist
+			}
+		}
+		var:global.FOE_antagonist_reserve = { FOE_antagonist_vanishes = yes }
+	}
+}
+
+# Country scope, an Antagonist that no longer exists. The killer is whoever owns its old capital now (kept every month by
+# FOE_check_antagonist_subject). Without a stored capital, the player who runs the check (ROOT) counts as the killer.
+# FOE_antagonist_falls still counts it as the player's kill if it was at war with the player.
+FOE_antagonist_vanishes = {
+	set_temp_variable = { FOE_vanished_killer = ROOT }
+	if = {
+		limit = { has_variable = FOE_antagonist_capital }
+		var:FOE_antagonist_capital = {
+			OWNER = { set_temp_variable = { FOE_vanished_killer = THIS } }
+		}
+	}
+	set_variable = { FOE_antagonist_killer = FOE_vanished_killer }
+	log = "FOE_ANTAGONIST_FALL [THIS.GetTag] no longer exists (split in a peace deal?), capital held by [?FOE_vanished_killer.GetTag]"
+	FOE_antagonist_falls = yes
+}
+
 # Country scope, the fallen Antagonist, with FOE_antagonist_killer set. From on_annex, on_puppet, on_civil_war_end and
 # the monthly checks.
 # The outcome is settled a day later (foe_antagonists.8), so a civil war can claim the slot first.
@@ -3985,6 +4041,9 @@ FOE_raise_alarm = {
 	if = {
 		limit = { has_global_flag = FOE_campaign_antagonists_brutal }
 		add_to_variable = { global.FOE_alarm_defeats = 1 }
+		# Remnants of the Fallen (step 12): its need is 100 in the first year after a kill and 50 in the second
+		set_global_flag = { flag = FOE_alarm_remnants value = 1 days = 730 }
+		set_global_flag = { flag = FOE_alarm_remnants_fresh value = 1 days = 365 }
 		log = "FOE_ALARM_KILL defeats=[?global.FOE_alarm_defeats] ring=[?FOE_ring]"
 		every_country = {
 			limit = { has_country_flag = FOE_antagonist }
@@ -4760,7 +4819,7 @@ FOE_set_antagonist_formable_states = {
 }
 
 ###########################################################################
-# Antagonist schemes (Brutal only, BUILD_PLAN.md step 11)
+# Antagonist schemes (Brutal only, BUILD_PLAN.md steps 11 and 12)
 ###########################################################################
 
 # Each Antagonist runs a scheme every 6 months from 1236, for 90 days: the Rival in January and July, the Archenemy in
@@ -4769,11 +4828,15 @@ FOE_set_antagonist_formable_states = {
 # stop it. It pays out when it runs out, also if the war has ended, but not if the Antagonist has fallen (the mission is
 # cancelled). On by default; the player can switch schemes off in the reveal event (global flag
 # FOE_campaign_schemes_disabled). Logs: FOE_SCHEME lines.
-# Schemes: 1 Call to Arms, 2 Fortify the Front, 3 Pacification, 4 Industrial Drive, 5 Research Push, 6 Military Buildup.
-# To add one: raise end = 6 in the three loops of FOE_pick_antagonist_scheme, then give the new number its need in
-# FOE_get_scheme_need, its mission in FOE_set_scheme_mission and in the decisions file, its payout in
-# FOE_pay_antagonist_scheme, its texts, and a start option in the debug event foe_antagonists.15. The calendar, picker,
-# no-repeat rule and logs are shared.
+# Normal pool: 1 Call to Arms, 2 Fortify the Front, 3 Pacification, 4 Industrial Drive, 5 Research Push, 6 Military
+# Buildup, and the leader schemes 7 Warlord's Muster (Conqueror), 8 Order from Chaos (Administrator), 9 Optimize
+# Production (Industrialist).
+# Alarm pool, after the first kill by the player's side: 10 Brothers in Arms, 11 Remnants of the Fallen, 12 Answer the
+# Armour, 13 Skyshield, 14 Naval Buildup, 15 Defence in Depth, 16 Scorched Earth, 17 Fortress Capital.
+# To add one: raise end = 17 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
+# (FOE_weigh_scheme), then give it its need in FOE_get_scheme_need, its mission in FOE_set_scheme_mission and in the
+# decisions file, its payout in FOE_pay_antagonist_scheme, and its texts. The debug event foe_antagonists.16 starts any
+# scheme by number (raise its top number). The calendar, picker, no-repeat rule and logs are shared.
 
 # Country scope, an Antagonist, also ROOT. Monthly, after FOE_update_antagonist_expansion. global.FOE_scheme_month counts
 # the months since January 1235 (common/on_actions/foe_antagonist_on_actions.txt), so its remainder after 6 is 0 in
@@ -4806,25 +4869,70 @@ FOE_update_antagonist_schemes = {
 	}
 }
 
-# Country scope, an Antagonist. Picks a scheme at random, weighted by need (FOE_get_scheme_need), and starts it. The last
-# scheme can't come again unless nothing else fits. Logs each scheme's need (0 = it doesn't fit). The loops keep their
-# own counter (FOE_scheme_id) with a literal end: a named loop counter or a variable end never ran here.
+# Country scope, an Antagonist. Picks a scheme at random, weighted by need (FOE_get_scheme_need), and starts it. After
+# the first kill by the player's side (Alarm, global.FOE_alarm_defeats), every second scheme is an Alarm scheme: the first
+# one after the kill, then each one after a normal scheme (FOE_scheme_normal_due). If no Alarm scheme fits on its turn,
+# it picks from the normal pool.
 FOE_pick_antagonist_scheme = {
 	var:global.FOE_antagonist_player = {
 		set_temp_variable = { FOE_scheme_player_factories = num_of_factories }
 		set_temp_variable = { FOE_scheme_player_techs = num_researched_technologies }
+		set_temp_variable = { FOE_scheme_player_planes = num_deployed_planes }
+		FOE_calculate_armour_share = yes
+	}
+	# FOE_scheme_turn: 1 = a normal scheme is due, 2 = an Alarm scheme
+	set_temp_variable = { FOE_scheme_turn = 1 }
+	if = {
+		limit = {
+			check_variable = { global.FOE_alarm_defeats > 0 }
+			NOT = { check_variable = { FOE_scheme_normal_due = 1 } }
+		}
+		set_temp_variable = { FOE_scheme_turn = 2 }
+	}
+	set_temp_variable = { FOE_scheme_pool = FOE_scheme_turn }
+	FOE_pick_scheme_from_pool = yes
+	if = {
+		limit = {
+			check_variable = { FOE_scheme_pool = 2 }
+			check_variable = { FOE_scheme_pick = 0 }
+		}
+		log = "FOE_SCHEME [THIS.GetTag] alarm_none month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring]"
+		set_temp_variable = { FOE_scheme_pool = 1 }
+		FOE_pick_scheme_from_pool = yes
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_pick > 0 } }
+		set_temp_variable = { FOE_scheme_id = FOE_scheme_pick }
+		FOE_launch_antagonist_scheme = yes
+	}
+	else = {
+		log = "FOE_SCHEME [THIS.GetTag] none month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring]"
+	}
+}
+
+# Country scope, an Antagonist. FOE_scheme_pick = a scheme from pool FOE_scheme_pool (1 = normal, 2 = Alarm), drawn at
+# random weighted by need, or 0 if none fits. The pool's last scheme can't come again unless nothing else in the pool
+# fits. Logs each need in the pool (0 = it doesn't fit). The loops run over every scheme (FOE_weigh_scheme leaves out the
+# other pool) and keep their own counter (FOE_scheme_id) with a literal end: a named loop counter or a variable end
+# never ran here.
+FOE_pick_scheme_from_pool = {
+	set_temp_variable = { FOE_scheme_pick = 0 }
+	set_temp_variable = { FOE_scheme_avoid = FOE_scheme_last }
+	if = {
+		limit = { check_variable = { FOE_scheme_pool = 2 } }
+		set_temp_variable = { FOE_scheme_avoid = FOE_scheme_last_alarm }
 	}
 	# Does anything other than the last scheme fit?
 	set_temp_variable = { FOE_scheme_skip_last = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 6
+		end = 17
 		add_to_temp_variable = { FOE_scheme_id = 1 }
-		FOE_get_scheme_need = yes
+		FOE_weigh_scheme = yes
 		if = {
 			limit = {
 				check_variable = { FOE_scheme_need > 0 }
-				NOT = { check_variable = { FOE_scheme_id = FOE_scheme_last } }
+				NOT = { check_variable = { FOE_scheme_id = FOE_scheme_avoid } }
 			}
 			set_temp_variable = { FOE_scheme_skip_last = 1 }
 		}
@@ -4832,21 +4940,23 @@ FOE_pick_antagonist_scheme = {
 	set_temp_variable = { FOE_scheme_total = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 6
+		end = 17
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
-		add_to_temp_variable = { FOE_scheme_total = FOE_scheme_need }
-		log = "FOE_SCHEME [THIS.GetTag] need id=[?FOE_scheme_id] need=[?FOE_scheme_need]"
+		if = {
+			limit = { check_variable = { FOE_scheme_in_pool = 1 } }
+			add_to_temp_variable = { FOE_scheme_total = FOE_scheme_need }
+			log = "FOE_SCHEME [THIS.GetTag] need id=[?FOE_scheme_id] need=[?FOE_scheme_need] pool=[?FOE_scheme_pool]"
+		}
 	}
 	if = {
 		limit = { check_variable = { FOE_scheme_total > 0 } }
 		# A point between 0 and the total; the scheme whose share holds it wins
 		set_temp_variable_to_random = FOE_scheme_roll
 		multiply_temp_variable = { FOE_scheme_roll = FOE_scheme_total }
-		set_temp_variable = { FOE_scheme_pick = 0 }
 		set_temp_variable = { FOE_scheme_id = 0 }
 		for_loop_effect = {
-			end = 6
+			end = 17
 			add_to_temp_variable = { FOE_scheme_id = 1 }
 			if = {
 				limit = { check_variable = { FOE_scheme_pick = 0 } }
@@ -4861,31 +4971,42 @@ FOE_pick_antagonist_scheme = {
 				}
 			}
 		}
-		if = {
-			limit = { check_variable = { FOE_scheme_pick > 0 } }
-			set_temp_variable = { FOE_scheme_id = FOE_scheme_pick }
-			FOE_launch_antagonist_scheme = yes
-		}
-	}
-	else = {
-		log = "FOE_SCHEME [THIS.GetTag] none month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring]"
 	}
 }
 
-# Country scope, an Antagonist. FOE_get_scheme_need, but 0 for the last scheme while another one fits.
+# Country scope, an Antagonist. FOE_scheme_need of scheme FOE_scheme_id if it is in pool FOE_scheme_pool (then
+# FOE_scheme_in_pool = 1), else 0. Also 0 for the pool's last scheme while another one fits.
 FOE_weigh_scheme = {
-	FOE_get_scheme_need = yes
+	set_temp_variable = { FOE_scheme_need = 0 }
+	set_temp_variable = { FOE_scheme_in_pool = 0 }
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					check_variable = { FOE_scheme_pool = 1 }
+					check_variable = { FOE_scheme_id < 10 }
+				}
+				AND = {
+					check_variable = { FOE_scheme_pool = 2 }
+					check_variable = { FOE_scheme_id > 9 }
+				}
+			}
+		}
+		set_temp_variable = { FOE_scheme_in_pool = 1 }
+		FOE_get_scheme_need = yes
+	}
 	if = {
 		limit = {
 			check_variable = { FOE_scheme_skip_last = 1 }
-			check_variable = { FOE_scheme_id = FOE_scheme_last }
+			check_variable = { FOE_scheme_id = FOE_scheme_avoid }
 		}
 		set_temp_variable = { FOE_scheme_need = 0 }
 	}
 }
 
 # Country scope, an Antagonist. FOE_scheme_need of scheme FOE_scheme_id, 0 to 100; 0 = it doesn't fit. Uses
-# FOE_scheme_player_factories and FOE_scheme_player_techs (FOE_pick_antagonist_scheme).
+# FOE_scheme_player_factories, FOE_scheme_player_techs, FOE_scheme_player_planes and FOE_scheme_player_armour
+# (FOE_pick_antagonist_scheme).
 FOE_get_scheme_need = {
 	set_temp_variable = { FOE_scheme_need = 0 }
 	# 1 Call to Arms: at war. 100 against the player or worn down, else 60.
@@ -4982,27 +5103,255 @@ FOE_get_scheme_need = {
 			set_temp_variable = { FOE_scheme_need = 20 }
 		}
 	}
-	# In a war with the player, only Call to Arms and Fortify the Front
+	# 7 Warlord's Muster (Conqueror, with a Warband design): 30 at peace, 60 at war, 80 at war with the player
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 7 } }
+		if = {
+			limit = {
+				FOE_has_any_conqueror_tier = yes
+				FOE_can_raise_warband = yes
+			}
+			set_temp_variable = { FOE_scheme_need = 30 }
+			if = {
+				limit = { has_war_with = var:global.FOE_antagonist_player }
+				set_temp_variable = { FOE_scheme_need = 80 }
+			}
+			else_if = {
+				limit = { has_war = yes }
+				set_temp_variable = { FOE_scheme_need = 60 }
+			}
+		}
+	}
+	# 8 Order from Chaos (Administrator): 20 + 10 per state it owns, but hasn't cored, with over 50% compliance, at most 60
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 8 } }
+		if = {
+			limit = { FOE_has_any_administrator_tier = yes }
+			every_owned_state = {
+				limit = {
+					NOT = { is_core_of = PREV }
+					compliance > 50
+				}
+				add_to_temp_variable = { FOE_scheme_need = 10 }
+			}
+			if = {
+				limit = { check_variable = { FOE_scheme_need > 0 } }
+				add_to_temp_variable = { FOE_scheme_need = 20 }
+				clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 60 }
+			}
+		}
+	}
+	# 9 Optimize Production (Industrialist): 30 until its bonus to the efficiency cap reaches 30 points
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 9 } }
+		if = {
+			limit = {
+				FOE_has_any_industrialist_tier = yes
+				check_variable = { FOE_scheme_efficiency_cap < 0.3 }
+			}
+			set_temp_variable = { FOE_scheme_need = 30 }
+		}
+	}
+	# 10 Brothers in Arms: not at war with the player while another Antagonist is: 60 + that ally's surrender points, at
+	# most 100. It needs the manpower for one division.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 10 } }
+		if = {
+			limit = { NOT = { has_war_with = var:global.FOE_antagonist_player } }
+			FOE_find_scheme_ally = yes
+			FOE_calculate_division_manpower = yes
+			if = {
+				limit = {
+					check_variable = { FOE_scheme_ally_need > 0 }
+					check_variable = { FOE_scheme_division_manpower > 0 }
+					check_variable = { has_manpower > FOE_scheme_division_manpower }
+				}
+				set_temp_variable = { FOE_scheme_need = FOE_scheme_ally_need }
+			}
+		}
+	}
+	# 11 Remnants of the Fallen: 100 in the first year after a kill by the player's side, 50 in the second
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 11 } }
+		if = {
+			limit = { has_global_flag = FOE_alarm_remnants_fresh }
+			set_temp_variable = { FOE_scheme_need = 100 }
+		}
+		else_if = {
+			limit = { has_global_flag = FOE_alarm_remnants }
+			set_temp_variable = { FOE_scheme_need = 50 }
+		}
+	}
+	# 12 Answer the Armour (once): tanks, APCs and power armour are at least 25% of the player's army value: that share
+	# x 200, at most 100
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 12 } }
+		if = {
+			limit = {
+				NOT = { has_country_flag = FOE_scheme_armour_answered }
+				NOT = { check_variable = { FOE_scheme_player_armour < 0.25 } }
+			}
+			set_temp_variable = { FOE_scheme_need = FOE_scheme_player_armour }
+			multiply_temp_variable = { FOE_scheme_need = 200 }
+			clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 100 }
+		}
+	}
+	# 13 Skyshield: the player has more planes deployed, and it has a fighter design: 50, 80 at war with the player
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 13 } }
+		set_temp_variable = { FOE_scheme_own_planes = num_deployed_planes }
+		if = {
+			limit = {
+				check_variable = { FOE_scheme_player_planes > FOE_scheme_own_planes }
+				FOE_has_scheme_fighter_design = yes
+			}
+			set_temp_variable = { FOE_scheme_need = 50 }
+			if = {
+				limit = { has_war_with = var:global.FOE_antagonist_player }
+				set_temp_variable = { FOE_scheme_need = 80 }
+			}
+		}
+	}
+	# 14 Naval Buildup: it has a naval base, and the player's navy is stronger: 40. Heavy ships and carriers count 5,
+	# destroyers 1.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 14 } }
+		if = {
+			limit = {
+				any_owned_state = {
+					is_controlled_by = PREV
+					any_province_building_level = {
+						province = { all_provinces = yes }
+						building = naval_base
+						level > 0
+					}
+				}
+				var:global.FOE_antagonist_player = {
+					has_navy_size = { size > 0 }
+					naval_strength_comparison = {
+						other = PREV
+						ratio > 1
+						sub_unit_def_weights = {
+							foe_destroyer = 1
+							foe_missile_destroyer = 1
+							foe_heavy_ship = 5
+							carrier = 5
+						}
+					}
+				}
+			}
+			set_temp_variable = { FOE_scheme_need = 40 }
+		}
+	}
+	# 15 Defence in Depth: at war with the player, or on the player's border, with states behind its front: 70 at war
+	# with the player, else 40
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 15 } }
+		if = {
+			limit = {
+				OR = {
+					has_war_with = var:global.FOE_antagonist_player
+					var:global.FOE_antagonist_player = { is_neighbor_of = PREV }
+				}
+			}
+			FOE_mark_second_line = yes
+			FOE_clear_second_line = yes
+			if = {
+				limit = { check_variable = { FOE_scheme_second_line > 0 } }
+				set_temp_variable = { FOE_scheme_need = 40 }
+				if = {
+					limit = { has_war_with = var:global.FOE_antagonist_player }
+					set_temp_variable = { FOE_scheme_need = 70 }
+				}
+			}
+		}
+	}
+	# 16 Scorched Earth: at war with the player while the player holds some of its states: 10 + 15 per state, at most 100
+	# (a low start, so it isn't spent early in the war)
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 16 } }
+		if = {
+			limit = { has_war_with = var:global.FOE_antagonist_player }
+			every_owned_state = {
+				limit = { is_controlled_by = var:global.FOE_antagonist_player }
+				add_to_temp_variable = { FOE_scheme_need = 15 }
+			}
+			if = {
+				limit = { check_variable = { FOE_scheme_need > 0 } }
+				add_to_temp_variable = { FOE_scheme_need = 10 }
+				clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 100 }
+			}
+		}
+	}
+	# 17 Fortress Capital: at war with the player, still holding its capital: 100 when the player holds a state next to
+	# the capital state or one step beyond, else 60 + its surrender points if they are over 20 (at most 100)
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 17 } }
+		if = {
+			limit = {
+				has_war_with = var:global.FOE_antagonist_player
+				capital_scope = { is_controlled_by = PREV }
+			}
+			if = {
+				limit = { FOE_player_nears_capital = yes }
+				set_temp_variable = { FOE_scheme_need = 100 }
+			}
+			else_if = {
+				limit = { surrender_progress > 0.2 }
+				set_temp_variable = { FOE_scheme_need = surrender_progress }
+				multiply_temp_variable = { FOE_scheme_need = 100 }
+				add_to_temp_variable = { FOE_scheme_need = 60 }
+				clamp_temp_variable = { var = FOE_scheme_need min = 0 max = 100 }
+			}
+		}
+	}
+	# In a war with the player, no Pacification, Industrial Drive, Research Push, Military Buildup, Order from Chaos or
+	# Optimize Production
 	if = {
 		limit = {
 			check_variable = { FOE_scheme_need > 0 }
-			NOT = { check_variable = { FOE_scheme_id = 1 } }
-			NOT = { check_variable = { FOE_scheme_id = 2 } }
 			has_war_with = var:global.FOE_antagonist_player
+			OR = {
+				check_variable = { FOE_scheme_id = 3 }
+				check_variable = { FOE_scheme_id = 4 }
+				check_variable = { FOE_scheme_id = 5 }
+				check_variable = { FOE_scheme_id = 6 }
+				check_variable = { FOE_scheme_id = 8 }
+				check_variable = { FOE_scheme_id = 9 }
+			}
 		}
 		set_temp_variable = { FOE_scheme_need = 0 }
 	}
 }
 
-# Country scope, an Antagonist. Starts scheme FOE_scheme_id: a 90-day mission on the player, aimed at it.
+# Country scope, an Antagonist. Starts scheme FOE_scheme_id: a 90-day mission on the player, aimed at it. Keeps each
+# pool's last scheme for the no-repeat rule (FOE_scheme_last for the normal pool, FOE_scheme_last_alarm), and which pool
+# is next (FOE_scheme_normal_due = 1 after an Alarm scheme). Brothers in Arms keeps its ally (FOE_scheme_ally).
 FOE_launch_antagonist_scheme = {
 	set_variable = { FOE_scheme_running = FOE_scheme_id }
-	set_variable = { FOE_scheme_last = FOE_scheme_id }
+	if = {
+		limit = { check_variable = { FOE_scheme_id > 9 } }
+		set_variable = { FOE_scheme_last_alarm = FOE_scheme_id }
+		set_variable = { FOE_scheme_normal_due = 1 }
+	}
+	else = {
+		set_variable = { FOE_scheme_last = FOE_scheme_id }
+		set_variable = { FOE_scheme_normal_due = 0 }
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_id = 10 } }
+		clear_variable = FOE_scheme_ally
+		FOE_find_scheme_ally = yes
+		if = {
+			limit = { check_variable = { FOE_scheme_ally_need > 0 } }
+			set_variable = { FOE_scheme_ally = FOE_scheme_ally_pick }
+		}
+	}
 	set_temp_variable = { FOE_scheme_mission_on = 1 }
 	var:global.FOE_antagonist_player = {
 		FOE_set_scheme_mission = yes
 	}
-	log = "FOE_SCHEME [THIS.GetTag] starts id=[?FOE_scheme_id] month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring]"
+	log = "FOE_SCHEME [THIS.GetTag] starts id=[?FOE_scheme_id] month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring] turn=[?FOE_scheme_turn] alarm=[?global.FOE_alarm_defeats]"
 }
 
 # The player's scope; PREV is the Antagonist. Starts (FOE_scheme_mission_on = 1) or removes (0) the mission of scheme
@@ -5066,6 +5415,116 @@ FOE_set_scheme_mission = {
 		}
 		else = {
 			remove_targeted_decision = { target = PREV decision = FOE_scheme_military_buildup }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 7 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_warlords_muster }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_warlords_muster }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 8 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_order_from_chaos }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_order_from_chaos }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 9 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_optimize_production }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_optimize_production }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 10 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_brothers_in_arms }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_brothers_in_arms }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 11 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_remnants_of_the_fallen }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_remnants_of_the_fallen }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 12 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_answer_the_armour }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_answer_the_armour }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 13 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_skyshield }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_skyshield }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 14 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_naval_buildup }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_naval_buildup }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 15 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_defence_in_depth }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_defence_in_depth }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 16 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_scorched_earth }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_scorched_earth }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 17 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_fortress_capital }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_fortress_capital }
 		}
 	}
 }
@@ -5185,6 +5644,363 @@ FOE_pay_antagonist_scheme = {
 		FOE_build_scheme_factories = yes
 		log = "FOE_SCHEME [THIS.GetTag] pays id=6 xp=25 factories=[?FOE_scheme_factories] unbuilt=[?FOE_scheme_left]"
 	}
+	# Warlord's Muster: by tier (Great / Legendary / Mythic) 100 / 200 / 300 XP for every general and 1 / 2 / 3 Warband
+	# divisions. Without the class at payout it pays as Great.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 7 } }
+		set_temp_variable = { FOE_scheme_tier = 1 }
+		if = {
+			limit = { FOE_has_mythic_conqueror_tier = yes }
+			set_temp_variable = { FOE_scheme_tier = 3 }
+			every_army_leader = { gain_xp = 300 }
+		}
+		else_if = {
+			limit = { FOE_has_legendary_or_mythic_conqueror_tier = yes }
+			set_temp_variable = { FOE_scheme_tier = 2 }
+			every_army_leader = { gain_xp = 200 }
+		}
+		else = {
+			every_army_leader = { gain_xp = 100 }
+		}
+		set_temp_variable = { FOE_scheme_divisions = FOE_scheme_tier }
+		FOE_raise_warbands = yes
+		log = "FOE_SCHEME [THIS.GetTag] pays id=7 tier=[?FOE_scheme_tier] divisions=[?FOE_scheme_divisions] made=[?FOE_scheme_made] design=[?FOE_scheme_template]"
+	}
+	# Order from Chaos: by tier 100 / 200 / 300 political power, and cores the 1 / 2 / 3 states it owns, but hasn't cored,
+	# with the most compliance, if over 50% now. Without the class at payout it pays as Great.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 8 } }
+		set_temp_variable = { FOE_scheme_tier = 1 }
+		if = {
+			limit = { FOE_has_mythic_administrator_tier = yes }
+			set_temp_variable = { FOE_scheme_tier = 3 }
+			add_political_power = 300
+		}
+		else_if = {
+			limit = { FOE_has_legendary_or_mythic_administrator_tier = yes }
+			set_temp_variable = { FOE_scheme_tier = 2 }
+			add_political_power = 200
+		}
+		else = {
+			add_political_power = 100
+		}
+		set_temp_variable = { FOE_scheme_cored = 0 }
+		for_loop_effect = {
+			end = 3
+			if = {
+				limit = { check_variable = { FOE_scheme_cored < FOE_scheme_tier } }
+				FOE_core_most_compliant_state = yes
+			}
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=8 tier=[?FOE_scheme_tier] cored=[?FOE_scheme_cored]"
+	}
+	# Optimize Production: by tier +3 / 5 / 6 points of production efficiency cap for good, at most 30 in all. Without the
+	# class at payout it pays as Great.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 9 } }
+		set_temp_variable = { FOE_scheme_tier = 1 }
+		set_temp_variable = { FOE_scheme_points = 0.03 }
+		if = {
+			limit = { FOE_has_mythic_industrialist_tier = yes }
+			set_temp_variable = { FOE_scheme_tier = 3 }
+			set_temp_variable = { FOE_scheme_points = 0.06 }
+		}
+		else_if = {
+			limit = { FOE_has_legendary_or_mythic_industrialist_tier = yes }
+			set_temp_variable = { FOE_scheme_tier = 2 }
+			set_temp_variable = { FOE_scheme_points = 0.05 }
+		}
+		add_to_variable = { FOE_scheme_efficiency_cap = FOE_scheme_points }
+		clamp_variable = { var = FOE_scheme_efficiency_cap min = 0 max = 0.3 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = FOE_scheme_optimized_production } }
+			add_dynamic_modifier = { modifier = FOE_scheme_optimized_production }
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=9 tier=[?FOE_scheme_tier] cap=[?FOE_scheme_efficiency_cap]"
+	}
+	# Brothers in Arms: divisions for its ally (FOE_scheme_ally), raised at the ally's capital from the ally's own design:
+	# 15% of its own divisions (3 to 10), but only as many as its manpower pays for. It pays their manpower; their
+	# equipment is free. Nothing if the ally has fallen.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 10 } }
+		set_temp_variable = { FOE_scheme_divisions = 0 }
+		set_temp_variable = { FOE_scheme_made = 0 }
+		set_temp_variable = { FOE_scheme_manpower = 0 }
+		if = {
+			limit = {
+				has_variable = FOE_scheme_ally
+				var:FOE_scheme_ally = {
+					exists = yes
+					has_country_flag = FOE_antagonist
+				}
+			}
+			FOE_calculate_division_manpower = yes
+			if = {
+				limit = { check_variable = { FOE_scheme_division_manpower > 0 } }
+				set_temp_variable = { FOE_scheme_divisions = num_divisions }
+				multiply_temp_variable = { FOE_scheme_divisions = 0.15 }
+				round_temp_variable = FOE_scheme_divisions
+				clamp_temp_variable = { var = FOE_scheme_divisions min = 3 max = 10 }
+				# Rounded down: whole divisions it can pay for
+				set_temp_variable = { FOE_scheme_affordable = has_manpower }
+				divide_temp_variable = { FOE_scheme_affordable = FOE_scheme_division_manpower }
+				subtract_from_temp_variable = { FOE_scheme_affordable = 0.499 }
+				round_temp_variable = FOE_scheme_affordable
+				clamp_temp_variable = { var = FOE_scheme_divisions min = 0 max = FOE_scheme_affordable }
+				set_temp_variable = { FOE_scheme_manpower = FOE_scheme_divisions }
+				multiply_temp_variable = { FOE_scheme_manpower = FOE_scheme_division_manpower }
+				round_temp_variable = FOE_scheme_manpower
+			}
+			if = {
+				limit = { check_variable = { FOE_scheme_divisions > 0 } }
+				set_temp_variable = { FOE_scheme_cost = FOE_scheme_manpower }
+				multiply_temp_variable = { FOE_scheme_cost = -1 }
+				add_manpower = FOE_scheme_cost
+				set_temp_variable = { FOE_scheme_kind = 1 }
+				var:FOE_scheme_ally = {
+					FOE_raise_scheme_divisions = yes
+				}
+			}
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=10 ally=[?FOE_scheme_ally.GetTag] divisions=[?FOE_scheme_divisions] made=[?FOE_scheme_made] manpower=[?FOE_scheme_manpower]"
+	}
+	# Remnants of the Fallen: manpower worth 10% of its army, 10% more divisions (2 to 8) from its own design at 0.5
+	# experience, and 100 army, navy and air experience
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 11 } }
+		FOE_calculate_manpower_share = yes
+		set_temp_variable = { FOE_scheme_manpower = FOE_army_manpower }
+		multiply_temp_variable = { FOE_scheme_manpower = 0.1 }
+		round_temp_variable = FOE_scheme_manpower
+		if = {
+			limit = { check_variable = { FOE_scheme_manpower > 0 } }
+			add_manpower = FOE_scheme_manpower
+		}
+		set_temp_variable = { FOE_scheme_divisions = num_divisions }
+		multiply_temp_variable = { FOE_scheme_divisions = 0.1 }
+		round_temp_variable = FOE_scheme_divisions
+		clamp_temp_variable = { var = FOE_scheme_divisions min = 2 max = 8 }
+		set_temp_variable = { FOE_scheme_kind = 2 }
+		FOE_raise_scheme_divisions = yes
+		army_experience = 100
+		navy_experience = 100
+		air_experience = 100
+		log = "FOE_SCHEME [THIS.GetTag] pays id=11 manpower=[?FOE_scheme_manpower] divisions=[?FOE_scheme_divisions] made=[?FOE_scheme_made] design=[?FOE_scheme_template] xp=100"
+	}
+	# Answer the Armour (once): anti_tank_equipment_3 (14 IC each) worth 10% of its army value, and 2 uses of a 100%
+	# anti-tank research bonus
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 12 } }
+		set_country_flag = FOE_scheme_armour_answered
+		FOE_calculate_army_value = yes
+		# The army value is in hundreds of IC: x 100 x 10% / 14 IC
+		set_temp_variable = { FOE_scheme_amount = FOE_army_value }
+		multiply_temp_variable = { FOE_scheme_amount = 0.714 }
+		round_temp_variable = FOE_scheme_amount
+		if = {
+			limit = { check_variable = { FOE_scheme_amount > 0 } }
+			add_equipment_to_stockpile = {
+				type = anti_tank_equipment_3
+				amount = FOE_scheme_amount
+				producer = OWE
+			}
+		}
+		add_tech_bonus = {
+			name = FOE_scheme_answer_armour
+			bonus = 1.0
+			uses = 2
+			category = anti_tank_tech
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=12 value=[?FOE_army_value] anti_tank=[?FOE_scheme_amount]"
+	}
+	# Skyshield: 200 fighters of its best scripted design, and 1 use of a 100% air research bonus
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 13 } }
+		FOE_give_scheme_fighters = yes
+		add_tech_bonus = {
+			name = FOE_scheme_skyshield_bonus
+			bonus = 1.0
+			uses = 1
+			category = air_tech
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=13 design=[?FOE_scheme_fighter] planes=200"
+	}
+	# Naval Buildup: 4 destroyers and 1 heavy ship from Old World Equestria's designs (light_4 and heavy_2 hulls once it
+	# has their tech, else light_2 and heavy_1), and a dockyard in a random coastal state it holds
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 14 } }
+		set_temp_variable = { FOE_scheme_light = 2 }
+		set_temp_variable = { FOE_scheme_heavy = 1 }
+		if = {
+			limit = {
+				OR = {
+					has_tech = foe_light_navy_hull_tech_4
+					has_tech = foe_bombardment_ship_hull_tech
+				}
+			}
+			set_temp_variable = { FOE_scheme_light = 4 }
+			create_ship = {
+				type = ship_hull_foe_light_4
+				equipment_variant = "Equestrian Frigate"
+				creator = OWE
+				amount = 4
+			}
+		}
+		else = {
+			create_ship = {
+				type = ship_hull_foe_light_2
+				equipment_variant = "Wasteland Destroyer"
+				creator = OWE
+				amount = 4
+			}
+		}
+		if = {
+			limit = { has_tech = foe_heavy_navy_hull_tech_2 }
+			set_temp_variable = { FOE_scheme_heavy = 2 }
+			create_ship = {
+				type = ship_hull_foe_heavy_2
+				equipment_variant = "Refurbished Equestrian Cruiser"
+				creator = OWE
+			}
+		}
+		else = {
+			create_ship = {
+				type = ship_hull_foe_heavy_1
+				equipment_variant = "Dominator"
+				creator = OWE
+			}
+		}
+		set_temp_variable = { FOE_scheme_dockyard = 0 }
+		random_owned_state = {
+			limit = {
+				is_controlled_by = PREV
+				is_coastal = yes
+			}
+			if = {
+				limit = {
+					NOT = {
+						free_building_slots = {
+							building = dockyard
+							size > 0
+						}
+					}
+				}
+				add_extra_state_shared_building_slots = 1
+			}
+			add_building_construction = {
+				type = dockyard
+				level = 1
+				instant_build = yes
+			}
+			set_temp_variable = { FOE_scheme_dockyard = THIS }
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=14 light=[?FOE_scheme_light] heavy=[?FOE_scheme_heavy] dockyard=[?FOE_scheme_dockyard]"
+	}
+	# Defence in Depth: +2 bunkers on every province of each state behind its front
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 15 } }
+		FOE_mark_second_line = yes
+		every_owned_state = {
+			limit = { has_state_flag = FOE_scheme_second_line }
+			add_building_construction = {
+				type = bunker
+				level = 2
+				instant_build = yes
+				province = {
+					all_provinces = yes
+				}
+			}
+		}
+		FOE_clear_second_line = yes
+		log = "FOE_SCHEME [THIS.GetTag] pays id=15 states=[?FOE_scheme_second_line]"
+	}
+	# Scorched Earth: for 365 days its occupied states resist harder and comply slower (country modifier), and each state
+	# someone else holds now gives its holder 50% less supply until it is back in its hands
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 16 } }
+		add_dynamic_modifier = {
+			modifier = FOE_scheme_scorched_earth_modifier
+			days = 365
+		}
+		set_temp_variable = { FOE_scheme_states = 0 }
+		every_owned_state = {
+			limit = { NOT = { is_controlled_by = var:FOE_scheme_country } }
+			set_variable = { FOE_scorched_by = FOE_scheme_country }
+			add_dynamic_modifier = {
+				modifier = FOE_scheme_scorched_state
+				days = 365
+			}
+			add_to_temp_variable = { FOE_scheme_states = 1 }
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=16 states=[?FOE_scheme_states]"
+	}
+	# Fortress Capital: if it still holds its capital, +3 bunker and +2 bunker2 on every province there, anti-air up to
+	# the state's maximum of 5, and 4 garrison divisions from its own design. For 365 days, +15% defence on its cores
+	# in the capital state and the states it owns next to it (visible state modifier).
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 17 } }
+		set_temp_variable = { FOE_scheme_anti_air = 0 }
+		set_temp_variable = { FOE_scheme_made = 0 }
+		set_temp_variable = { FOE_scheme_states = 0 }
+		capital_scope = {
+			if = {
+				limit = { is_controlled_by = var:FOE_scheme_country }
+				add_building_construction = {
+					type = bunker
+					level = 3
+					instant_build = yes
+					province = {
+						all_provinces = yes
+					}
+				}
+				add_building_construction = {
+					type = bunker2
+					level = 2
+					instant_build = yes
+					province = {
+						all_provinces = yes
+					}
+				}
+				set_temp_variable = { FOE_scheme_anti_air = 5 }
+				subtract_from_temp_variable = { FOE_scheme_anti_air = building_level@anti_air_building }
+				set_temp_variable = { FOE_scheme_built = 0 }
+				for_loop_effect = {
+					end = 5
+					if = {
+						limit = { check_variable = { FOE_scheme_built < FOE_scheme_anti_air } }
+						add_to_temp_variable = { FOE_scheme_built = 1 }
+						add_building_construction = {
+							type = anti_air_building
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = { capital_scope = { is_controlled_by = var:FOE_scheme_country } }
+			set_temp_variable = { FOE_scheme_divisions = 4 }
+			set_temp_variable = { FOE_scheme_kind = 3 }
+			FOE_raise_scheme_divisions = yes
+		}
+		capital_scope = {
+			add_dynamic_modifier = {
+				modifier = FOE_scheme_fortress_capital_modifier
+				days = 365
+			}
+			add_to_temp_variable = { FOE_scheme_states = 1 }
+			every_neighbor_state = {
+				limit = { is_owned_by = var:FOE_scheme_country }
+				add_dynamic_modifier = {
+					modifier = FOE_scheme_fortress_capital_modifier
+					days = 365
+				}
+				add_to_temp_variable = { FOE_scheme_states = 1 }
+			}
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=17 anti_air=[?FOE_scheme_anti_air] garrison=[?FOE_scheme_made] states=[?FOE_scheme_states]"
+	}
 }
 
 # Country scope, an Antagonist. Call to Arms: 10% more divisions (2 to 8) with full equipment, from its "Assault Division"
@@ -5247,25 +6063,7 @@ FOE_pay_call_to_arms = {
 		}
 		else = {
 			set_temp_variable = { FOE_scheme_template = 2 }
-			if = {
-				limit = { NOT = { has_template = "Call to Arms Levy" } }
-				division_template = {
-					name = "Call to Arms Levy"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						infantry = { x = 1 y = 0 }
-						infantry = { x = 1 y = 1 }
-						infantry = { x = 2 y = 0 }
-						infantry = { x = 2 y = 1 }
-						infantry = { x = 3 y = 0 }
-						infantry = { x = 3 y = 1 }
-						infantry = { x = 4 y = 0 }
-						infantry = { x = 4 y = 1 }
-					}
-				}
-			}
+			FOE_add_scheme_levy_template = yes
 			set_temp_variable = { FOE_scheme_made = 0 }
 			for_loop_effect = {
 				end = 8
@@ -5355,6 +6153,644 @@ FOE_build_scheme_factory = {
 		}
 	}
 	subtract_from_temp_variable = { FOE_scheme_left = 1 }
+}
+
+# Country scope. Gives it the locked "Call to Arms Levy" design (10 infantry) if it lacks it: the fallback for schemes
+# that raise divisions when it has no "Assault Division".
+FOE_add_scheme_levy_template = {
+	if = {
+		limit = { NOT = { has_template = "Call to Arms Levy" } }
+		division_template = {
+			name = "Call to Arms Levy"
+			is_locked = yes
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 2 y = 0 }
+				infantry = { x = 2 y = 1 }
+				infantry = { x = 3 y = 0 }
+				infantry = { x = 3 y = 1 }
+				infantry = { x = 4 y = 0 }
+				infantry = { x = 4 y = 1 }
+			}
+		}
+	}
+}
+
+# Country scope: the owner. Raises FOE_scheme_divisions divisions (at most 10) at its capital with full equipment, from
+# its "Assault Division" if it has it, else from the "Call to Arms Levy". FOE_scheme_kind names them and sets their
+# experience: 1 Brothers in Arms (0.3), 2 Remnants of the Fallen (0.5), 3 Capital Garrison (0.3).
+# FOE_scheme_made = how many, FOE_scheme_template = 1 (Assault Division) or 2 (levy).
+FOE_raise_scheme_divisions = {
+	set_temp_variable = { FOE_scheme_made = 0 }
+	set_temp_variable = { FOE_scheme_template = 1 }
+	if = {
+		limit = { NOT = { has_template = "Assault Division" } }
+		set_temp_variable = { FOE_scheme_template = 2 }
+		FOE_add_scheme_levy_template = yes
+	}
+	for_loop_effect = {
+		end = 10
+		if = {
+			limit = { check_variable = { FOE_scheme_made < FOE_scheme_divisions } }
+			add_to_temp_variable = { FOE_scheme_made = 1 }
+			capital_scope = {
+				FOE_create_scheme_division = yes
+			}
+		}
+	}
+}
+
+# State scope, a capital; PREV is its owner. One division for FOE_raise_scheme_divisions.
+FOE_create_scheme_division = {
+	if = {
+		limit = { check_variable = { FOE_scheme_template = 1 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_kind = 1 } }
+			create_unit = {
+				division = "name = \"Brothers in Arms\" division_template = \"Assault Division\" start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = PREV
+			}
+		}
+		else_if = {
+			limit = { check_variable = { FOE_scheme_kind = 2 } }
+			create_unit = {
+				division = "name = \"Remnants of the Fallen\" division_template = \"Assault Division\" start_experience_factor = 0.5 start_equipment_factor = 1"
+				owner = PREV
+			}
+		}
+		else_if = {
+			limit = { check_variable = { FOE_scheme_kind = 3 } }
+			create_unit = {
+				division = "name = \"Capital Garrison\" division_template = \"Assault Division\" start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = PREV
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 2 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_kind = 1 } }
+			create_unit = {
+				division = "name = \"Brothers in Arms\" division_template = \"Call to Arms Levy\" start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = PREV
+			}
+		}
+		else_if = {
+			limit = { check_variable = { FOE_scheme_kind = 2 } }
+			create_unit = {
+				division = "name = \"Remnants of the Fallen\" division_template = \"Call to Arms Levy\" start_experience_factor = 0.5 start_equipment_factor = 1"
+				owner = PREV
+			}
+		}
+		else_if = {
+			limit = { check_variable = { FOE_scheme_kind = 3 } }
+			create_unit = {
+				division = "name = \"Capital Garrison\" division_template = \"Call to Arms Levy\" start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = PREV
+			}
+		}
+	}
+}
+
+# Country scope, an Antagonist. Warlord's Muster: FOE_scheme_divisions Warband divisions (at most 3) at its capital with
+# full equipment and 0.6 experience. The design, first that fits: its racial special forces design (talons or
+# legionnaires; for pegasi, ironpaws, yak smashers and sanguinors a locked Warband design with the talon design's layout:
+# 6 of them, 2 demolitions and 2 fireteam infantry), then power armour, then special forces (spec_ops). Never alicorns.
+# FOE_scheme_template: 1 talons, 2 legion, 3 pegasi, 4 ironpaws, 5 yaks, 6 sanguinor, 7 power armour, 8 special forces,
+# 0 none (FOE_can_raise_warband was false). FOE_scheme_made = how many.
+FOE_raise_warbands = {
+	set_temp_variable = { FOE_scheme_template = 0 }
+	set_temp_variable = { FOE_scheme_made = 0 }
+	if = {
+		limit = { has_template = "Talon Assault Division" }
+		set_temp_variable = { FOE_scheme_template = 1 }
+	}
+	else_if = {
+		limit = { has_template = "Legion Assault Division" }
+		set_temp_variable = { FOE_scheme_template = 2 }
+	}
+	else_if = {
+		limit = { has_tech = tech_pegasi }
+		set_temp_variable = { FOE_scheme_template = 3 }
+		if = {
+			limit = { NOT = { has_template = "Pegasus Warband" } }
+			division_template = {
+				name = "Pegasus Warband"
+				is_locked = yes
+				regiments = {
+					pegasi = { x = 0 y = 0 }
+					pegasi = { x = 0 y = 1 }
+					pegasi = { x = 1 y = 0 }
+					pegasi = { x = 1 y = 1 }
+					pegasi = { x = 2 y = 0 }
+					pegasi = { x = 2 y = 1 }
+					demolitions_infantry = { x = 3 y = 0 }
+					demolitions_infantry = { x = 3 y = 1 }
+					fireteam_infantry = { x = 4 y = 0 }
+					fireteam_infantry = { x = 4 y = 1 }
+				}
+				regimental_support = {
+					demolitions_support = { x = 0 y = 0 }
+					demolitions_support = { x = 1 y = 0 }
+					demolitions_support = { x = 2 y = 0 }
+					demolitions_support = { x = 3 y = 0 }
+					demolitions_support = { x = 4 y = 0 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_tech = tech_ironpaws }
+		set_temp_variable = { FOE_scheme_template = 4 }
+		if = {
+			limit = { NOT = { has_template = "Ironpaw Warband" } }
+			division_template = {
+				name = "Ironpaw Warband"
+				is_locked = yes
+				regiments = {
+					ironpaws = { x = 0 y = 0 }
+					ironpaws = { x = 0 y = 1 }
+					ironpaws = { x = 1 y = 0 }
+					ironpaws = { x = 1 y = 1 }
+					ironpaws = { x = 2 y = 0 }
+					ironpaws = { x = 2 y = 1 }
+					demolitions_infantry = { x = 3 y = 0 }
+					demolitions_infantry = { x = 3 y = 1 }
+					fireteam_infantry = { x = 4 y = 0 }
+					fireteam_infantry = { x = 4 y = 1 }
+				}
+				regimental_support = {
+					demolitions_support = { x = 0 y = 0 }
+					demolitions_support = { x = 1 y = 0 }
+					demolitions_support = { x = 2 y = 0 }
+					demolitions_support = { x = 3 y = 0 }
+					demolitions_support = { x = 4 y = 0 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_tech = tech_yaks }
+		set_temp_variable = { FOE_scheme_template = 5 }
+		if = {
+			limit = { NOT = { has_template = "Yak Warband" } }
+			division_template = {
+				name = "Yak Warband"
+				is_locked = yes
+				regiments = {
+					yak_smasher = { x = 0 y = 0 }
+					yak_smasher = { x = 0 y = 1 }
+					yak_smasher = { x = 1 y = 0 }
+					yak_smasher = { x = 1 y = 1 }
+					yak_smasher = { x = 2 y = 0 }
+					yak_smasher = { x = 2 y = 1 }
+					demolitions_infantry = { x = 3 y = 0 }
+					demolitions_infantry = { x = 3 y = 1 }
+					fireteam_infantry = { x = 4 y = 0 }
+					fireteam_infantry = { x = 4 y = 1 }
+				}
+				regimental_support = {
+					demolitions_support = { x = 0 y = 0 }
+					demolitions_support = { x = 1 y = 0 }
+					demolitions_support = { x = 2 y = 0 }
+					demolitions_support = { x = 3 y = 0 }
+					demolitions_support = { x = 4 y = 0 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_tech = COL_universal_combat_drugs_tech }
+		set_temp_variable = { FOE_scheme_template = 6 }
+		if = {
+			limit = { NOT = { has_template = "Sanguinor Warband" } }
+			division_template = {
+				name = "Sanguinor Warband"
+				is_locked = yes
+				regiments = {
+					sanguinor = { x = 0 y = 0 }
+					sanguinor = { x = 0 y = 1 }
+					sanguinor = { x = 1 y = 0 }
+					sanguinor = { x = 1 y = 1 }
+					sanguinor = { x = 2 y = 0 }
+					sanguinor = { x = 2 y = 1 }
+					demolitions_infantry = { x = 3 y = 0 }
+					demolitions_infantry = { x = 3 y = 1 }
+					fireteam_infantry = { x = 4 y = 0 }
+					fireteam_infantry = { x = 4 y = 1 }
+				}
+				regimental_support = {
+					demolitions_support = { x = 0 y = 0 }
+					demolitions_support = { x = 1 y = 0 }
+					demolitions_support = { x = 2 y = 0 }
+					demolitions_support = { x = 3 y = 0 }
+					demolitions_support = { x = 4 y = 0 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_template = "Power Armour Assault Division" }
+		set_temp_variable = { FOE_scheme_template = 7 }
+	}
+	else_if = {
+		limit = { has_template = "Special Forces Assault Division" }
+		set_temp_variable = { FOE_scheme_template = 8 }
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_template > 0 } }
+		for_loop_effect = {
+			end = 3
+			if = {
+				limit = { check_variable = { FOE_scheme_made < FOE_scheme_divisions } }
+				add_to_temp_variable = { FOE_scheme_made = 1 }
+				capital_scope = {
+					FOE_create_warband = yes
+				}
+			}
+		}
+	}
+}
+
+# State scope, a capital; PREV is its owner. One Warband division for FOE_raise_warbands.
+FOE_create_warband = {
+	if = {
+		limit = { check_variable = { FOE_scheme_template = 1 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Talon Assault Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 2 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Legion Assault Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 3 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Pegasus Warband\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 4 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Ironpaw Warband\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 5 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Yak Warband\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 6 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Sanguinor Warband\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 7 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Power Armour Assault Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_template = 8 } }
+		create_unit = {
+			division = "name = \"Warband\" division_template = \"Special Forces Assault Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
+			owner = PREV
+		}
+	}
+}
+
+# Country scope (the player). Temp FOE_scheme_player_armour: tanks, APCs and power armour as a share of its army value
+# (FOE_calculate_army_value's weights), 0 without an army. For Answer the Armour.
+FOE_calculate_armour_share = {
+	FOE_calculate_army_value = yes
+	set_temp_variable = { FOE_scheme_player_armour = 0 }
+	if = {
+		limit = { check_variable = { FOE_army_value > 0 } }
+		set_temp_variable = { FOE_type_value = num_equipment_in_armies@tank_equipment }
+		multiply_temp_variable = { FOE_type_value = 0.3 }
+		add_to_temp_variable = { FOE_scheme_player_armour = FOE_type_value }
+		set_temp_variable = { FOE_type_value = num_equipment_in_armies@apc_equipment }
+		multiply_temp_variable = { FOE_type_value = 0.08 }
+		add_to_temp_variable = { FOE_scheme_player_armour = FOE_type_value }
+		set_temp_variable = { FOE_type_value = num_equipment_in_armies@power_armor_equipment }
+		multiply_temp_variable = { FOE_type_value = 0.079 }
+		add_to_temp_variable = { FOE_scheme_player_armour = FOE_type_value }
+		divide_temp_variable = { FOE_scheme_player_armour = FOE_army_value }
+	}
+}
+
+# Country scope, an Antagonist. Brothers in Arms: temp FOE_scheme_ally_pick = the other Antagonist at war with the player
+# with the most surrender progress, and FOE_scheme_ally_need = 60 + its surrender points, at most 100 (0 if none is).
+FOE_find_scheme_ally = {
+	set_temp_variable = { FOE_scheme_ally_need = 0 }
+	every_country = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			NOT = { tag = PREV }
+			has_war_with = var:global.FOE_antagonist_player
+		}
+		set_temp_variable = { FOE_scheme_ally_points = surrender_progress }
+		multiply_temp_variable = { FOE_scheme_ally_points = 100 }
+		add_to_temp_variable = { FOE_scheme_ally_points = 60 }
+		if = {
+			limit = { check_variable = { FOE_scheme_ally_points > FOE_scheme_ally_need } }
+			set_temp_variable = { FOE_scheme_ally_need = FOE_scheme_ally_points }
+			set_temp_variable = { FOE_scheme_ally_pick = THIS }
+		}
+	}
+	clamp_temp_variable = { var = FOE_scheme_ally_need min = 0 max = 100 }
+}
+
+# Country scope. Temp FOE_scheme_division_manpower: the manpower of its average division (0 without divisions).
+FOE_calculate_division_manpower = {
+	set_temp_variable = { FOE_scheme_division_manpower = 0 }
+	if = {
+		limit = { check_variable = { num_divisions > 0 } }
+		set_temp_variable = { FOE_scheme_division_manpower = deployed_army_manpower_k }
+		multiply_temp_variable = { FOE_scheme_division_manpower = 1000 }
+		divide_temp_variable = { FOE_scheme_division_manpower = num_divisions }
+	}
+}
+
+# Country scope, an Antagonist. Order from Chaos: cores the state it owns, but hasn't cored, with the most compliance, if
+# that is over 50%. Adds 1 to FOE_scheme_cored when it does.
+FOE_core_most_compliant_state = {
+	set_temp_variable = { FOE_scheme_best = 50 }
+	every_owned_state = {
+		limit = {
+			NOT = { is_core_of = PREV }
+			compliance > 50
+		}
+		set_temp_variable = { FOE_scheme_compliance = compliance }
+		if = {
+			limit = { check_variable = { FOE_scheme_compliance > FOE_scheme_best } }
+			set_temp_variable = { FOE_scheme_best = FOE_scheme_compliance }
+			set_temp_variable = { FOE_scheme_best_state = THIS }
+		}
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_best > 50 } }
+		var:FOE_scheme_best_state = {
+			add_core_of = PREV
+		}
+		add_to_temp_variable = { FOE_scheme_cored = 1 }
+	}
+}
+
+# Country scope, an Antagonist. Defence in Depth. Marks its front (state flag FOE_scheme_front) the way Fortify the Front
+# finds it: owned and controlled states next to a state an enemy controls, or, at peace, next to the player's states.
+# Then its second line (FOE_scheme_second_line): owned and controlled states behind the front that border a front state.
+# Temp FOE_scheme_second_line = how many. Always call FOE_clear_second_line right after: another Antagonist's second line
+# must not see these flags.
+FOE_mark_second_line = {
+	set_temp_variable = { FOE_scheme_country = THIS }
+	if = {
+		limit = { has_war = yes }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = var:FOE_scheme_country
+				any_neighbor_state = {
+					controller = { has_war_with = var:FOE_scheme_country }
+				}
+			}
+			set_state_flag = FOE_scheme_front
+		}
+	}
+	else = {
+		every_owned_state = {
+			limit = {
+				is_controlled_by = var:FOE_scheme_country
+				any_neighbor_state = { is_owned_by = var:global.FOE_antagonist_player }
+			}
+			set_state_flag = FOE_scheme_front
+		}
+	}
+	set_temp_variable = { FOE_scheme_second_line = 0 }
+	every_owned_state = {
+		limit = {
+			is_controlled_by = var:FOE_scheme_country
+			NOT = { has_state_flag = FOE_scheme_front }
+			any_neighbor_state = { has_state_flag = FOE_scheme_front }
+		}
+		set_state_flag = FOE_scheme_second_line
+		add_to_temp_variable = { FOE_scheme_second_line = 1 }
+	}
+}
+
+# Country scope, an Antagonist. Removes FOE_mark_second_line's flags.
+FOE_clear_second_line = {
+	every_owned_state = {
+		limit = {
+			OR = {
+				has_state_flag = FOE_scheme_front
+				has_state_flag = FOE_scheme_second_line
+			}
+		}
+		clr_state_flag = FOE_scheme_front
+		clr_state_flag = FOE_scheme_second_line
+	}
+}
+
+# Country scope, an Antagonist. Skyshield: 200 fighters of the best design foe_ai_air_designs has given it (its flags,
+# best first). FOE_scheme_fighter = which (1 = the best of all, 0 = none).
+FOE_give_scheme_fighters = {
+	set_temp_variable = { FOE_scheme_fighter = 0 }
+	if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_5_bba_fighter_1248 }
+		set_temp_variable = { FOE_scheme_fighter = 1 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_5
+			variant_name = "Supernova"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_4_bba_fighter_1248 }
+		set_temp_variable = { FOE_scheme_fighter = 2 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_4
+			variant_name = "Quasar II"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_4_bba_fighter_1246 }
+		set_temp_variable = { FOE_scheme_fighter = 3 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_4
+			variant_name = "Quasar"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_3_bba_fighter_1248 }
+		set_temp_variable = { FOE_scheme_fighter = 4 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_3
+			variant_name = "Pulsar II"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_3_bba_fighter_1244 }
+		set_temp_variable = { FOE_scheme_fighter = 5 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_3
+			variant_name = "Pulsar"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1248 }
+		set_temp_variable = { FOE_scheme_fighter = 6 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_2
+			variant_name = "Nova IV"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1246 }
+		set_temp_variable = { FOE_scheme_fighter = 7 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_2
+			variant_name = "Nova III"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1244 }
+		set_temp_variable = { FOE_scheme_fighter = 8 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_2
+			variant_name = "Nova II"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1241 }
+		set_temp_variable = { FOE_scheme_fighter = 9 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_2
+			variant_name = "Nova"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1248 }
+		set_temp_variable = { FOE_scheme_fighter = 10 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_1
+			variant_name = "Corona V"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1246 }
+		set_temp_variable = { FOE_scheme_fighter = 11 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_1
+			variant_name = "Corona IV"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1244 }
+		set_temp_variable = { FOE_scheme_fighter = 12 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_1
+			variant_name = "Corona III"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1241 }
+		set_temp_variable = { FOE_scheme_fighter = 13 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_1
+			variant_name = "Corona II"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1239 }
+		set_temp_variable = { FOE_scheme_fighter = 14 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_1
+			variant_name = "Corona"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1248 }
+		set_temp_variable = { FOE_scheme_fighter = 15 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_0
+			variant_name = "Flare VI"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1246 }
+		set_temp_variable = { FOE_scheme_fighter = 16 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_0
+			variant_name = "Flare V"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1244 }
+		set_temp_variable = { FOE_scheme_fighter = 17 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_0
+			variant_name = "Flare IV"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1241 }
+		set_temp_variable = { FOE_scheme_fighter = 18 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_0
+			variant_name = "Flare III"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1239 }
+		set_temp_variable = { FOE_scheme_fighter = 19 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_0
+			variant_name = "Flare II"
+			amount = 200
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1236 }
+		set_temp_variable = { FOE_scheme_fighter = 20 }
+		add_equipment_to_stockpile = {
+			type = light_plane_airframe_0
+			variant_name = "Flare"
+			amount = 200
+		}
+	}
 }
 
 # Debug, console only: "effect TAG FOE_debug_prepare_field_upgrades" gives TAG the tech, army XP, manpower and weapons for
