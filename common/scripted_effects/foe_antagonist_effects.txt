@@ -237,6 +237,7 @@ FOE_clear_antagonists = {
 	clear_variable = global.FOE_antagonist_killer_3
 	clear_variable = global.FOE_antagonist_last_fallen
 	clear_variable = global.FOE_antagonist_last_ring
+	clear_variable = global.FOE_alarm_defeats
 }
 
 # Country scope. Removes everything that makes this country an Antagonist (also used when one falls).
@@ -1925,7 +1926,9 @@ FOE_give_antagonist_designs = {
 	}
 }
 
-# Reserves wanted before striking the player, as temp variables
+# Reserves wanted before striking the player, as temp variables. On Brutal, each kill by the player's side (Alarm,
+# global.FOE_alarm_defeats) raises the manpower and stockpile targets by 5 points, at most twice: 25 / 30 / 35% and
+# 15 / 20 / 25%. The rebuilding flag and the peacetime help use the same targets.
 FOE_set_antagonist_strike_targets = {
 	set_temp_variable = { FOE_strike_manpower = 0.15 }
 	set_temp_variable = { FOE_strike_equipment = 0.9 }
@@ -1935,6 +1938,14 @@ FOE_set_antagonist_strike_targets = {
 		set_temp_variable = { FOE_strike_manpower = 0.25 }
 		set_temp_variable = { FOE_strike_equipment = 0.95 }
 		set_temp_variable = { FOE_strike_stockpile = 0.15 }
+		if = {
+			limit = { has_variable = global.FOE_alarm_defeats }
+			set_temp_variable = { FOE_alarm_raise = global.FOE_alarm_defeats }
+			clamp_temp_variable = { var = FOE_alarm_raise min = 0 max = 2 }
+			multiply_temp_variable = { FOE_alarm_raise = 0.05 }
+			add_to_temp_variable = { FOE_strike_manpower = FOE_alarm_raise }
+			add_to_temp_variable = { FOE_strike_stockpile = FOE_alarm_raise }
+		}
 	}
 }
 
@@ -2378,7 +2389,7 @@ FOE_update_antagonist_reserves = {
 		limit = { FOE_antagonist_can_upgrade_divisions = yes }
 		set_temp_variable = { FOE_log_upgrade = 1 }
 	}
-	log = "FOE_RESERVES [THIS.GetTag] manpower_share=[?FOE_manpower_share] equipment_share=[?FOE_equipment_share] stockpile_share=[?FOE_stockpile_share] worn_down=[?FOE_log_worn_down] rebuilding=[?FOE_log_rebuilding] brake=[?FOE_log_brake] min_divisions=[?FOE_antagonist_min_divisions] upgrade=[?FOE_log_upgrade]"
+	log = "FOE_RESERVES [THIS.GetTag] manpower_share=[?FOE_manpower_share] equipment_share=[?FOE_equipment_share] stockpile_share=[?FOE_stockpile_share] worn_down=[?FOE_log_worn_down] rebuilding=[?FOE_log_rebuilding] brake=[?FOE_log_brake] min_divisions=[?FOE_antagonist_min_divisions] upgrade=[?FOE_log_upgrade] alarm=[?global.FOE_alarm_defeats]"
 	for_each_loop = {
 		array = FOE_skipped
 		log = "FOE_SKIPPED [THIS.GetTag] type=[?v]"
@@ -3702,6 +3713,7 @@ FOE_resolve_antagonist_falls = {
 			clr_global_flag = FOE_antagonist_player_kill_1
 			set_global_flag = FOE_antagonist_defeated_1
 			log = "FOE_ANTAGONIST_FALL ring=1 defeated by the player, the slot stays empty"
+			FOE_raise_alarm = yes
 		}
 		else_if = {
 			limit = { check_variable = { FOE_heir_found = 1 } }
@@ -3737,6 +3749,7 @@ FOE_resolve_antagonist_falls = {
 			clr_global_flag = FOE_antagonist_player_kill_2
 			set_global_flag = FOE_antagonist_defeated_2
 			log = "FOE_ANTAGONIST_FALL ring=2 defeated by the player, the slot stays empty"
+			FOE_raise_alarm = yes
 		}
 		else_if = {
 			limit = { check_variable = { FOE_heir_found = 1 } }
@@ -3772,6 +3785,7 @@ FOE_resolve_antagonist_falls = {
 			clr_global_flag = FOE_antagonist_player_kill_3
 			set_global_flag = FOE_antagonist_defeated_3
 			log = "FOE_ANTAGONIST_FALL ring=3 defeated by the player, the slot stays empty"
+			FOE_raise_alarm = yes
 		}
 		else_if = {
 			limit = { check_variable = { FOE_heir_found = 1 } }
@@ -3789,6 +3803,101 @@ FOE_resolve_antagonist_falls = {
 			log = "FOE_ANTAGONIST_FALL ring=3 fell to an AI, no heir ([?FOE_heir.GetTag] can't take the slot), refill in [?FOE_refill_wait] months"
 		}
 	}
+}
+
+# Alarm (step 10), Brutal only, hidden: no event. A kill by the player's side (the slot stays empty) alarms the surviving
+# Antagonists. temp FOE_ring = the fallen one's ring (0 from the debug effect). Called from FOE_resolve_antagonist_falls,
+# so the fallen one is no longer an Antagonist. Antagonists chosen later use the raised strike targets, but get nothing else.
+FOE_raise_alarm = {
+	if = {
+		limit = { has_global_flag = FOE_campaign_antagonists_brutal }
+		add_to_variable = { global.FOE_alarm_defeats = 1 }
+		log = "FOE_ALARM_KILL defeats=[?global.FOE_alarm_defeats] ring=[?FOE_ring]"
+		every_country = {
+			limit = { has_country_flag = FOE_antagonist }
+			FOE_antagonist_alarm = yes
+		}
+	}
+	else = {
+		log = "FOE_ALARM_KILL not counted: not Brutal"
+	}
+}
+
+# Country scope, a surviving Antagonist. At peace: manpower worth 5% of its army, and equipment worth 5% of what its army
+# needs, for the types it's shortest of, up to 120% of the need (so the raised stockpile target counts too). At war it
+# only gets the higher strike targets. Always: tech bonuses of 100%, without ahead_reduction. No race or naval techs.
+FOE_antagonist_alarm = {
+	set_temp_variable = { FOE_alarm_war = 0 }
+	set_temp_variable = { FOE_alarm_manpower = 0 }
+	set_temp_variable = { FOE_alarm_value = 0 }
+	set_temp_variable = { FOE_help_left = 0 }
+	if = {
+		limit = { has_war = no }
+		FOE_calculate_manpower_share = yes
+		FOE_calculate_army_equipment = yes
+		set_temp_variable = { FOE_alarm_manpower = FOE_army_manpower }
+		multiply_temp_variable = { FOE_alarm_manpower = 0.05 }
+		round_temp_variable = FOE_alarm_manpower
+		if = {
+			limit = { check_variable = { FOE_alarm_manpower > 0 } }
+			add_manpower = FOE_alarm_manpower
+		}
+		set_temp_variable = { FOE_alarm_value = FOE_need_value }
+		multiply_temp_variable = { FOE_alarm_value = 0.05 }
+		set_temp_variable = { FOE_help_left = FOE_alarm_value }
+		set_temp_variable = { FOE_help_reason = 6 }
+		set_temp_variable = { FOE_help_goal = 1.2 }
+		set_temp_variable = { FOE_upgrade_missing = 0 }
+		FOE_give_shortage_help = yes
+	}
+	else = {
+		set_temp_variable = { FOE_alarm_war = 1 }
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_infantry
+		bonus = 1.0
+		uses = 2
+		category = infantry_tech
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_support
+		bonus = 1.0
+		uses = 2
+		category = support_tech
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_industry
+		bonus = 1.0
+		uses = 2
+		category = industry
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_electronics
+		bonus = 1.0
+		uses = 1
+		category = electronics
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_special
+		bonus = 1.0
+		uses = 1
+		category = power_armor_tech
+		category = special_force_tech
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_vehicles
+		bonus = 1.0
+		uses = 1
+		category = vehicle_tech
+		category = robotics_tech
+	}
+	add_tech_bonus = {
+		name = FOE_alarm_air
+		bonus = 1.0
+		uses = 1
+		category = air_tech
+	}
+	log = "FOE_ALARM [THIS.GetTag] defeats=[?global.FOE_alarm_defeats] war=[?FOE_alarm_war] manpower=[?FOE_alarm_manpower] value=[?FOE_alarm_value] left=[?FOE_help_left] bonuses=7"
 }
 
 # Picks a new Antagonist for that ring the same way as at setup, but weighted by factories squared and without the historical rivals
@@ -5166,4 +5275,12 @@ FOE_debug_strike_check = {
 FOE_debug_long_war = {
 	set_country_flag = FOE_debug_long_war
 	country_event = { id = foe_antagonists.3 }
+}
+
+# Debug, console only: "effect TAG FOE_debug_alarm" (any TAG) counts a kill by the player's side, as if the player had
+# just defeated an Antagonist (Brutal only; nobody falls). It raises the real count. See the FOE_ALARM_KILL, FOE_ALARM
+# and FOE_ARMY_GIFT reason=6 lines in game.log.
+FOE_debug_alarm = {
+	set_temp_variable = { FOE_ring = 0 }
+	FOE_raise_alarm = yes
 }
