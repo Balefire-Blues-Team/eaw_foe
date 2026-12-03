@@ -1,13 +1,4 @@
-# FSR power armour, modelled on the Sheep Mod's Poland templates (2026-09-28).
-# Width 20 (10 power armour) won the calculator's width round robin; PA fireteam / demolition regiments lost at
-# every width, so only their support companies are used. Strategies: ai_strategy/FSR_army.txt.
-# Fifth support company: unicorn_company, th branch. Against EYE it ties with dogs once researched
-# (scenarios/fsr_width/run_vs_eye_tech.py) but needs no extra production line and its techs are dated 1235.
-#
-# Stages: the upgrade_prio tech gates decide which target new templates aim for. Fielded divisions only move to a
-# new template through replace_with + can_upgrade_in_field on the template they match (vanilla ai_templates
-# _documentation.md; the AI copies templates, never edits them). The starting "PA Company" best matches
-# FSR_power_armour_early (imgui show ai_templates, 2026-09-28), so it upgrades in the field through that entry too.
+
 power_armour_FSR = {
 
 	available_for = {
@@ -22,6 +13,9 @@ power_armour_FSR = {
 
 	# What FSR can field at the start
 	FSR_power_armour_early = {
+		enable = {
+			NOT = { has_country_flag = FOE_antagonist }
+		}
 
 		upgrade_prio = {
 			factor = 3000
@@ -64,6 +58,9 @@ power_armour_FSR = {
 
 	# The same division with fireteam, demolition, anti-tank and unicorn support
 	FSR_power_armour_full = {
+		enable = {
+			NOT = { has_country_flag = FOE_antagonist }
+		}
 
 		upgrade_prio = {
 			factor = 1000
@@ -96,6 +93,64 @@ power_armour_FSR = {
 			}
 		}
 	}
+
+	# Antagonists only
+	power_armour_antagonist_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 2
+		custom_icon = 39
+
+		upgrade_prio = {
+			factor = 100
+		}
+
+		target_template = {
+
+			support = {
+				dog_company = 1
+				logistics_company = 1
+				unicorn_company = 1
+			}
+			regimental_support = {
+				demolitions_support = 5
+			}
+
+			regiments = {
+				power_armour = 7
+				power_armour_demolitions_infantry = 3
+			}
+		}
+	}
+
+	# Antagonists only
+	power_armour_antagonist_early_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		upgrade_prio = {
+			factor = 0
+		}
+
+		can_upgrade_in_field = {
+			FOE_antagonist_can_upgrade_divisions = yes
+			has_equipment = { power_armor_equipment > 249 }
+		}
+
+		target_template = {
+
+			regiments = {
+				power_armour = 5
+			}
+		}
+
+		replace_at_match = 0.95
+		replace_with = power_armour_antagonist_FSR
+		target_min_match = 0.6
+	}
 }
 
 # FSR reserve infantry: holds quiet fronts next to the robots. Width 20 like the power armour; its supports share the
@@ -113,6 +168,9 @@ infantry_FSR = {
 	}
 
 	FSR_infantry_early = {
+		enable = {
+			NOT = { has_country_flag = FOE_antagonist }
+		}
 
 		upgrade_prio = {
 			factor = 3000
@@ -147,6 +205,9 @@ infantry_FSR = {
 	}
 
 	FSR_infantry_full = {
+		enable = {
+			NOT = { has_country_flag = FOE_antagonist }
+		}
 
 		upgrade_prio = {
 			factor = 1000
@@ -176,6 +237,93 @@ infantry_FSR = {
 			}
 		}
 	}
+
+	# Antagonists only
+	infantry_antagonist_template_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 1
+		custom_icon = 3
+
+		upgrade_prio = {
+			factor = 100
+		}
+
+		target_template = {
+
+			support = {
+				dog_company = 1
+				logistics_company = 1
+				maintenance_company = 1
+				power_armour_support = 1
+				unicorn_company = 1
+			}
+			regimental_support = {
+				demolitions_support = 5
+			}
+
+			regiments = {
+				infantry = 7
+				demolitions_infantry = 3
+			}
+		}
+	}
+
+	# Antagonists only
+	infantry_antagonist_early_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		upgrade_prio = {
+			factor = 0
+		}
+
+		can_upgrade_in_field = {
+			FOE_antagonist_can_upgrade_divisions = yes
+			has_equipment = { infantry_equipment > 349 }
+		}
+
+		target_template = {
+
+			regiments = {
+				infantry = 5
+			}
+		}
+
+		replace_at_match = 0.95
+		replace_with = infantry_antagonist_template_FSR
+		target_min_match = 0.6
+	}
+
+	# The same for militia divisions
+	infantry_antagonist_militia_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		upgrade_prio = {
+			factor = 0
+		}
+
+		can_upgrade_in_field = {
+			FOE_antagonist_can_upgrade_divisions = yes
+			has_equipment = { infantry_equipment > 349 }
+		}
+
+		target_template = {
+
+			regiments = {
+				militia = 4
+			}
+		}
+
+		replace_at_match = 0.95
+		replace_with = infantry_antagonist_template_FSR
+		target_min_match = 0.6
+	}
 }
 
 # FSR robots: the regular line holders (a third of infantry's manpower, same IC exchange against EYE;
@@ -197,6 +345,9 @@ combat_robot_FSR = {
 	}
 
 	FSR_robot_light = {
+		enable = {
+			NOT = { has_country_flag = FOE_antagonist }
+		}
 
 		upgrade_prio = {
 			factor = 3000
@@ -237,6 +388,9 @@ combat_robot_FSR = {
 	}
 
 	FSR_robot_medium = {
+		enable = {
+			NOT = { has_country_flag = FOE_antagonist }
+		}
 
 		upgrade_prio = {
 			factor = 1000
@@ -252,6 +406,82 @@ combat_robot_FSR = {
 			support = {
 				dog_company = 1
 				logistics_company = 1
+				support_robot_def = 1
+				support_robot_off = 1
+				unicorn_company = 1
+			}
+
+			regiments = {
+				medium_robot = 8
+			}
+		}
+	}
+
+	# Antagonists only
+	combat_robot_antagonist_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 1
+		custom_icon = 4
+
+		upgrade_prio = {
+			factor = 100
+
+			modifier = {
+				factor = 0
+				has_tech = robot_protectapony_tech
+			}
+		}
+
+		can_upgrade_in_field = {
+			has_tech = robot_protectapony_tech
+			has_equipment = { medium_robot_equipment > 199 }
+		}
+
+		target_template = {
+
+			support = {
+				anti_tank_company = 1
+				dog_company = 1
+				logistics_company = 1
+				unicorn_company = 1
+			}
+
+			regiments = {
+				light_robot = 5
+			}
+		}
+
+		replace_at_match = 0.95
+		replace_with = combat_robot_antagonist_medium_FSR
+		target_min_match = 0.9
+	}
+
+	# Medium robots once researched
+	combat_robot_antagonist_medium_FSR = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 1
+		custom_icon = 4
+
+		upgrade_prio = {
+			factor = 100
+
+			modifier = {
+				factor = 0
+				NOT = { has_tech = robot_protectapony_tech }
+			}
+		}
+
+		target_template = {
+
+			support = {
+				anti_tank_company = 1
+				dog_company = 1
 				support_robot_def = 1
 				support_robot_off = 1
 				unicorn_company = 1

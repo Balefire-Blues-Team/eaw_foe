@@ -856,7 +856,7 @@ FOE_give_antagonist_weapons = {
 	set_temp_variable = { FOE_upgrade_missing = 0 }
 	if = {
 		limit = {
-			FOE_antagonist_uses_field_upgrades = yes
+			has_country_flag = FOE_antagonist
 			has_tech = demolitions_weaponry_tech
 		}
 		set_temp_variable = { FOE_upgrade_missing = num_divisions }
@@ -1826,7 +1826,7 @@ FOE_calculate_manpower_share = {
 FOE_give_antagonist_designs = {
 	if = {
 		limit = {
-			FOE_antagonist_uses_field_upgrades = yes
+			has_country_flag = FOE_antagonist
 			has_tech = demolitions_weaponry_tech
 			NOT = { has_country_flag = FOE_antagonist_infantry_design }
 		}
@@ -1859,7 +1859,7 @@ FOE_give_antagonist_designs = {
 	}
 	if = {
 		limit = {
-			FOE_antagonist_uses_field_upgrades = yes
+			has_country_flag = FOE_antagonist
 			has_tech = energy_weaponry_tech_1
 			has_tech = demolitions_weaponry_tech
 			NOT = { has_country_flag = FOE_antagonist_great_war_design }
@@ -1893,7 +1893,7 @@ FOE_give_antagonist_designs = {
 	}
 	if = {
 		limit = {
-			FOE_antagonist_uses_field_upgrades = yes
+			has_country_flag = FOE_antagonist
 			has_tech = pa_demolitions_unit_tech
 			NOT = { has_country_flag = FOE_antagonist_power_armour_design }
 		}
@@ -1923,6 +1923,179 @@ FOE_give_antagonist_designs = {
 			}
 		}
 		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the power armour design"
+	}
+	# Motorized and APCs are both mobile, so they share columns. Special forces (talons, legionnaires, spec_ops) can't
+	# share a column with infantry-group battalions: three columns of them, then demolitions and fireteam infantry.
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			has_tech = bike_tech_1
+			has_tech = demolitions_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_motorized_design }
+		}
+		set_country_flag = FOE_antagonist_motorized_design
+		division_template = {
+			name = "Motorized Assault Division"
+			role = motorized
+			priority = 1
+			regiments = {
+				motorized = { x = 0 y = 0 }
+				motorized = { x = 0 y = 1 }
+				motorized = { x = 1 y = 0 }
+				motorized = { x = 1 y = 1 }
+				motorized = { x = 2 y = 0 }
+				motorized = { x = 2 y = 1 }
+				motorized = { x = 3 y = 0 }
+				motorized = { x = 3 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the motorized design"
+	}
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			has_tech = truck_tech_1
+			has_tech = bike_tech_1
+			has_tech = demolitions_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_mechanized_design }
+		}
+		set_country_flag = FOE_antagonist_mechanized_design
+		division_template = {
+			name = "Mechanized Assault Division"
+			role = mechanized
+			priority = 2
+			regiments = {
+				apc = { x = 0 y = 0 }
+				motorized = { x = 0 y = 1 }
+				apc = { x = 1 y = 0 }
+				motorized = { x = 1 y = 1 }
+				apc = { x = 2 y = 0 }
+				motorized = { x = 2 y = 1 }
+				apc = { x = 3 y = 0 }
+				motorized = { x = 3 y = 1 }
+				apc = { x = 4 y = 0 }
+				motorized = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the mechanized design"
+	}
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			has_tech = tech_talons
+			has_tech = demolitions_weaponry_tech
+			has_tech = fireteam_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_talon_design }
+		}
+		set_country_flag = FOE_antagonist_talon_design
+		division_template = {
+			name = "Talon Assault Division"
+			role = talons
+			priority = 2
+			regiments = {
+				talons = { x = 0 y = 0 }
+				talons = { x = 0 y = 1 }
+				talons = { x = 1 y = 0 }
+				talons = { x = 1 y = 1 }
+				talons = { x = 2 y = 0 }
+				talons = { x = 2 y = 1 }
+				demolitions_infantry = { x = 3 y = 0 }
+				demolitions_infantry = { x = 3 y = 1 }
+				fireteam_infantry = { x = 4 y = 0 }
+				fireteam_infantry = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the talon design"
+	}
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			has_tech = tech_legion
+			has_tech = demolitions_weaponry_tech
+			has_tech = fireteam_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_legion_design }
+		}
+		set_country_flag = FOE_antagonist_legion_design
+		division_template = {
+			name = "Legion Assault Division"
+			role = legion
+			priority = 2
+			regiments = {
+				legionnaires = { x = 0 y = 0 }
+				legionnaires = { x = 0 y = 1 }
+				legionnaires = { x = 1 y = 0 }
+				legionnaires = { x = 1 y = 1 }
+				legionnaires = { x = 2 y = 0 }
+				legionnaires = { x = 2 y = 1 }
+				demolitions_infantry = { x = 3 y = 0 }
+				demolitions_infantry = { x = 3 y = 1 }
+				fireteam_infantry = { x = 4 y = 0 }
+				fireteam_infantry = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the legion design"
+	}
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			has_tech = spec_ops_equipment_tech_1
+			has_tech = demolitions_weaponry_tech
+			has_tech = fireteam_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_special_forces_design }
+		}
+		set_country_flag = FOE_antagonist_special_forces_design
+		division_template = {
+			name = "Special Forces Assault Division"
+			role = mountaineers
+			priority = 2
+			regiments = {
+				spec_ops = { x = 0 y = 0 }
+				spec_ops = { x = 0 y = 1 }
+				spec_ops = { x = 1 y = 0 }
+				spec_ops = { x = 1 y = 1 }
+				spec_ops = { x = 2 y = 0 }
+				spec_ops = { x = 2 y = 1 }
+				demolitions_infantry = { x = 3 y = 0 }
+				demolitions_infantry = { x = 3 y = 1 }
+				fireteam_infantry = { x = 4 y = 0 }
+				fireteam_infantry = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 0 y = 0 }
+				demolitions_support = { x = 1 y = 0 }
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the special forces design"
 	}
 }
 
@@ -2485,7 +2658,7 @@ FOE_update_antagonist_factories = {
 	if = {
 		limit = {
 			check_variable = { FOE_factories_left > 0 }
-			FOE_antagonist_uses_field_upgrades = yes
+			has_country_flag = FOE_antagonist
 			has_tech = demolitions_weaponry_tech
 			NOT = { FOE_antagonist_has_upgrade_demolitions = yes }
 		}
@@ -5207,13 +5380,20 @@ FOE_debug_prepare_field_upgrades = {
 	log = "FOE_DEBUG [THIS.GetTag] is ready for field upgrades"
 }
 
-# Debug, console only: the same for the Great War and power armour designs
-# ("effect TAG FOE_debug_prepare_special_upgrades"). The AI only trains these if it has a use for the role.
+# Debug, console only: the same for the Great War, power armour, motorized, mechanized, talon, legion and special forces
+# designs ("effect TAG FOE_debug_prepare_special_upgrades"). The AI only trains these if it has a use for the role.
+# Only weapons for Great War and power armour.
 FOE_debug_prepare_special_upgrades = {
 	set_technology = {
 		demolitions_weaponry_tech = 1
 		energy_weaponry_tech_1 = 1
 		stripped_pa_tech = 1
+		fireteam_weaponry_tech = 1
+		bike_tech_1 = 1
+		truck_tech_1 = 1
+		tech_talons = 1
+		tech_legion = 1
+		spec_ops_equipment_tech_1 = 1
 		popup = no
 	}
 	# The power armour design needs its demolitions battalions unlocked first
