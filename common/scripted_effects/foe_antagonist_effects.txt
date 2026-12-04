@@ -92,6 +92,38 @@ FOE_set_antagonist_band = {
 	}
 }
 
+# Temp FOE_random_max -> temp FOE_random_roll, a value in [0, FOE_random_max).
+# set_temp_variable_to_random and random_list (even with seed = random) give the same value for the same game moment in
+# every campaign, so every OAP start got the same Antagonists. random_country is the only source seen to vary between
+# starts: number every country, then two random picks give the roll (about 30,000 steps).
+FOE_roll_random = {
+	set_temp_variable = { FOE_random_count = 0 }
+	every_country = {
+		set_variable = { FOE_random_index = FOE_random_count }
+		add_to_temp_variable = { FOE_random_count = 1 }
+	}
+	random_country = {
+		limit = { has_variable = FOE_random_index }
+		set_temp_variable = { FOE_random_first = FOE_random_index }
+	}
+	random_country = {
+		limit = { has_variable = FOE_random_index }
+		set_temp_variable = { FOE_random_second = FOE_random_index }
+	}
+	every_country = {
+		limit = { has_variable = FOE_random_index }
+		clear_variable = FOE_random_index
+	}
+
+	# first + second / count is in [0, count); scale to max before dividing by count to keep precision
+	set_temp_variable = { FOE_random_roll = FOE_random_second }
+	divide_temp_variable = { FOE_random_roll = FOE_random_count }
+	add_to_temp_variable = { FOE_random_roll = FOE_random_first }
+	multiply_temp_variable = { FOE_random_roll = FOE_random_max }
+	divide_temp_variable = { FOE_random_roll = FOE_random_count }
+	log = "FOE_RANDOM first=[?FOE_random_first] second=[?FOE_random_second] count=[?FOE_random_count] max=[?FOE_random_max] roll=[?FOE_random_roll]"
+}
+
 # Temp FOE_ring
 FOE_pick_antagonist = {
 	set_temp_variable = { FOE_picked = 0 }
@@ -105,22 +137,21 @@ FOE_pick_antagonist = {
 				FOE_is_antagonist_eligible = yes
 			}
 		}
-		# seed = random: the setup click otherwise rolls from a fixed date + country seed
-		random_list = {
-			seed = random
-			2 = {
-				random_country = {
-					limit = {
-						FOE_is_historical_rival = yes
-						FOE_is_antagonist_eligible = yes
-					}
-					log = "FOE_ANTAGONIST ring=[?FOE_ring] historical rival [THIS.GetTag]"
-					FOE_make_antagonist = yes
+		set_temp_variable = { FOE_random_max = 3 }
+		FOE_roll_random = yes
+		if = {
+			limit = { check_variable = { FOE_random_roll < 2 } }
+			random_country = {
+				limit = {
+					FOE_is_historical_rival = yes
+					FOE_is_antagonist_eligible = yes
 				}
+				log = "FOE_ANTAGONIST ring=[?FOE_ring] historical rival [THIS.GetTag]"
+				FOE_make_antagonist = yes
 			}
-			1 = {
-				log = "FOE_ANTAGONIST ring=[?FOE_ring] historical rival skipped, normal roll"
-			}
+		}
+		else = {
+			log = "FOE_ANTAGONIST ring=[?FOE_ring] historical rival skipped, normal roll"
 		}
 	}
 
@@ -137,9 +168,9 @@ FOE_pick_antagonist = {
 		}
 		if = {
 			limit = { check_variable = { FOE_total_weight > 0 } }
-			# Not "= random": that reads the fixed setup-click seed, so every OAP campaign got COM and JAD
-			set_temp_variable_to_random = FOE_roll
-			multiply_temp_variable = { FOE_roll = FOE_total_weight }
+			set_temp_variable = { FOE_random_max = FOE_total_weight }
+			FOE_roll_random = yes
+			set_temp_variable = { FOE_roll = FOE_random_roll }
 			log = "FOE_ANTAGONIST ring=[?FOE_ring] roll=[?FOE_roll] total_weight=[?FOE_total_weight] band=[?FOE_band_low]-[?FOE_band_high]"
 			every_country = {
 				limit = { FOE_is_antagonist_in_band = yes }
@@ -296,6 +327,9 @@ FOE_clear_antagonist_country = {
 	clear_variable = FOE_scheme_normal_due
 	clear_variable = FOE_scheme_ally
 	clear_variable = FOE_scheme_started_month
+	# The facility schemes are once per Antagonist; a country that becomes one again starts fresh
+	clr_country_flag = FOE_scheme_arcane_ascendancy_done
+	clr_country_flag = FOE_scheme_balefire_barrage_done
 }
 
 FOE_log_antagonists = {
@@ -4832,8 +4866,10 @@ FOE_set_antagonist_formable_states = {
 # Buildup, and the leader schemes 7 Warlord's Muster (Conqueror), 8 Order from Chaos (Administrator), 9 Optimize
 # Production (Industrialist).
 # Alarm pool, after the first kill by the player's side: 10 Brothers in Arms, 11 Remnants of the Fallen, 12 Answer the
-# Armour, 13 Skyshield, 14 Naval Buildup, 15 Defence in Depth, 16 Scorched Earth, 17 Fortress Capital.
-# To add one: raise end = 17 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
+# Armour, 13 Skyshield, 14 Naval Buildup, 15 Defence in Depth, 16 Scorched Earth, 17 Fortress Capital, and the facility
+# schemes (step 13, once per Antagonist, only while it controls the facility): 18 Arcane Ascendancy, 19 Balefire Barrage
+# (picked first whenever it fits, without a draw).
+# To add one: raise end = 19 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
 # (FOE_weigh_scheme), then give it its need in FOE_get_scheme_need, its mission in FOE_set_scheme_mission and in the
 # decisions file, its payout in FOE_pay_antagonist_scheme, and its texts. The debug event foe_antagonists.16 starts any
 # scheme by number (raise its top number). The calendar, picker, no-repeat rule and logs are shared.
@@ -4871,8 +4907,8 @@ FOE_update_antagonist_schemes = {
 
 # Country scope, an Antagonist. Picks a scheme at random, weighted by need (FOE_get_scheme_need), and starts it. After
 # the first kill by the player's side (Alarm, global.FOE_alarm_defeats), every second scheme is an Alarm scheme: the first
-# one after the kill, then each one after a normal scheme (FOE_scheme_normal_due). If no Alarm scheme fits on its turn,
-# it picks from the normal pool.
+# one after the kill, then each one after a normal scheme (FOE_scheme_normal_due). On an Alarm turn the Balefire Barrage
+# comes first whenever it fits, without a draw. If no Alarm scheme fits on its turn, it picks from the normal pool.
 FOE_pick_antagonist_scheme = {
 	var:global.FOE_antagonist_player = {
 		set_temp_variable = { FOE_scheme_player_factories = num_of_factories }
@@ -4890,7 +4926,21 @@ FOE_pick_antagonist_scheme = {
 		set_temp_variable = { FOE_scheme_turn = 2 }
 	}
 	set_temp_variable = { FOE_scheme_pool = FOE_scheme_turn }
-	FOE_pick_scheme_from_pool = yes
+	set_temp_variable = { FOE_scheme_pick = 0 }
+	if = {
+		limit = { check_variable = { FOE_scheme_pool = 2 } }
+		set_temp_variable = { FOE_scheme_id = 19 }
+		FOE_get_scheme_need = yes
+		if = {
+			limit = { check_variable = { FOE_scheme_need > 0 } }
+			set_temp_variable = { FOE_scheme_pick = 19 }
+			log = "FOE_SCHEME [THIS.GetTag] need id=19 need=[?FOE_scheme_need] pool=2 first"
+		}
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_pick = 0 } }
+		FOE_pick_scheme_from_pool = yes
+	}
 	if = {
 		limit = {
 			check_variable = { FOE_scheme_pool = 2 }
@@ -4926,7 +4976,7 @@ FOE_pick_scheme_from_pool = {
 	set_temp_variable = { FOE_scheme_skip_last = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 17
+		end = 19
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
 		if = {
@@ -4940,7 +4990,7 @@ FOE_pick_scheme_from_pool = {
 	set_temp_variable = { FOE_scheme_total = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 17
+		end = 19
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
 		if = {
@@ -4956,7 +5006,7 @@ FOE_pick_scheme_from_pool = {
 		multiply_temp_variable = { FOE_scheme_roll = FOE_scheme_total }
 		set_temp_variable = { FOE_scheme_id = 0 }
 		for_loop_effect = {
-			end = 17
+			end = 19
 			add_to_temp_variable = { FOE_scheme_id = 1 }
 			if = {
 				limit = { check_variable = { FOE_scheme_pick = 0 } }
@@ -5305,6 +5355,33 @@ FOE_get_scheme_need = {
 			}
 		}
 	}
+	# 18 Arcane Ascendancy (once): it controls an Arcane Sciences facility: 80, at peace or at war
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 18 } }
+		if = {
+			limit = {
+				NOT = { has_country_flag = FOE_scheme_arcane_ascendancy_done }
+				FOE_controls_arcane_facility = yes
+			}
+			set_temp_variable = { FOE_scheme_need = 80 }
+		}
+	}
+	# 19 Balefire Barrage (once): after Arcane Ascendancy, while it controls an Arcane Sciences facility and is at war with
+	# the player, who controls a state with factories. FOE_pick_antagonist_scheme picks it first whenever it fits, so the
+	# 100 here only marks that it fits.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 19 } }
+		if = {
+			limit = {
+				has_country_flag = FOE_scheme_arcane_ascendancy_done
+				NOT = { has_country_flag = FOE_scheme_balefire_barrage_done }
+				FOE_controls_arcane_facility = yes
+				has_war_with = var:global.FOE_antagonist_player
+				var:global.FOE_antagonist_player = { FOE_has_barrage_target = yes }
+			}
+			set_temp_variable = { FOE_scheme_need = 100 }
+		}
+	}
 	# In a war with the player, no Pacification, Industrial Drive, Research Push, Military Buildup, Order from Chaos or
 	# Optimize Production
 	if = {
@@ -5350,6 +5427,11 @@ FOE_launch_antagonist_scheme = {
 	set_temp_variable = { FOE_scheme_mission_on = 1 }
 	var:global.FOE_antagonist_player = {
 		FOE_set_scheme_mission = yes
+		# Balefire Barrage: a warning event for the player (FROM = the Antagonist)
+		if = {
+			limit = { check_variable = { FOE_scheme_id = 19 } }
+			country_event = { id = foe_antagonists.18 }
+		}
 	}
 	log = "FOE_SCHEME [THIS.GetTag] starts id=[?FOE_scheme_id] month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring] turn=[?FOE_scheme_turn] alarm=[?global.FOE_alarm_defeats]"
 }
@@ -5525,6 +5607,26 @@ FOE_set_scheme_mission = {
 		}
 		else = {
 			remove_targeted_decision = { target = PREV decision = FOE_scheme_fortress_capital }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 18 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_arcane_ascendancy }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_arcane_ascendancy }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 19 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_balefire_barrage }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_balefire_barrage }
 		}
 	}
 }
@@ -6000,6 +6102,79 @@ FOE_pay_antagonist_scheme = {
 			}
 		}
 		log = "FOE_SCHEME [THIS.GetTag] pays id=17 anti_air=[?FOE_scheme_anti_air] garrison=[?FOE_scheme_made] states=[?FOE_scheme_states]"
+	}
+	# Arcane Ascendancy: 2 Arcane Sciences breakthrough points and a research slot, for good
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 18 } }
+		set_country_flag = FOE_scheme_arcane_ascendancy_done
+		add_breakthrough_points = {
+			specialization = specialization_arcane
+			value = 2
+		}
+		add_research_slot = 1
+		log = "FOE_SCHEME [THIS.GetTag] pays id=18 breakthroughs=2 research_slot=1"
+	}
+	# Balefire Barrage: the 3 states the player controls with the most factories (civilian, military and dockyards) are
+	# hit. Each gets a balefire strike (launch_nuke: units and buildings in one province, and the engine's war support
+	# loss), loses about half its factories for good (decimate_half_all_industry, as with the Celestia One megaspell) and
+	# gets Balefire Fallout for 365 days. The player gets an event naming them. Only while at war with the player; the
+	# mission is cancelled if the war ends, so this check is a fallback.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 19 } }
+		set_temp_variable = { FOE_scheme_states = 0 }
+		if = {
+			limit = { has_war_with = var:global.FOE_antagonist_player }
+			set_country_flag = FOE_scheme_balefire_barrage_done
+			var:global.FOE_antagonist_player = {
+				FOE_pick_barrage_target = yes
+				set_variable = { FOE_barrage_state_1 = FOE_barrage_pick }
+				FOE_pick_barrage_target = yes
+				set_variable = { FOE_barrage_state_2 = FOE_barrage_pick }
+				FOE_pick_barrage_target = yes
+				set_variable = { FOE_barrage_state_3 = FOE_barrage_pick }
+				every_controlled_state = {
+					limit = { has_state_flag = FOE_barrage_target }
+					clr_state_flag = FOE_barrage_target
+					var:FOE_scheme_country = {
+						launch_nuke = { state = PREV }
+					}
+					decimate_half_all_industry = yes
+					add_dynamic_modifier = {
+						modifier = FOE_scheme_balefire_fallout
+						days = 365
+					}
+					add_to_temp_variable = { FOE_scheme_states = 1 }
+				}
+				if = {
+					limit = { check_variable = { FOE_scheme_states > 0 } }
+					country_event = { id = foe_antagonists.19 }
+				}
+			}
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=19 states=[?FOE_scheme_states]"
+	}
+}
+
+# Country scope, the player (Balefire Barrage). Marks the state it controls with the most factories (civilian, military
+# and dockyards) that isn't marked yet with the state flag FOE_barrage_target, and keeps it in FOE_barrage_pick (0 if no
+# state has a factory).
+FOE_pick_barrage_target = {
+	set_temp_variable = { FOE_barrage_best = 0 }
+	set_temp_variable = { FOE_barrage_pick = 0 }
+	every_controlled_state = {
+		limit = { NOT = { has_state_flag = FOE_barrage_target } }
+		set_temp_variable = { FOE_barrage_factories = building_level@industrial_complex }
+		add_to_temp_variable = { FOE_barrage_factories = building_level@arms_factory }
+		add_to_temp_variable = { FOE_barrage_factories = building_level@dockyard }
+		if = {
+			limit = { check_variable = { FOE_barrage_factories > FOE_barrage_best } }
+			set_temp_variable = { FOE_barrage_best = FOE_barrage_factories }
+			set_temp_variable = { FOE_barrage_pick = THIS }
+		}
+	}
+	if = {
+		limit = { check_variable = { FOE_barrage_best > 0 } }
+		var:FOE_barrage_pick = { set_state_flag = FOE_barrage_target }
 	}
 }
 

@@ -716,6 +716,85 @@ FOE_antagonist_tracker = {
 			base = 0
 		}
 	}
+
+	# Facility schemes 
+	FOE_scheme_arcane_ascendancy = {
+		icon = generic_research
+		allowed = { always = no } # Activated by FOE_set_scheme_mission
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 90
+		fire_only_once = yes # Or it starts again by itself; activate_targeted_decision ignores this
+		is_good = no
+		cancel_trigger = {
+			OR = {
+				FROM = { exists = no }
+				FROM = { NOT = { has_country_flag = FOE_antagonist } }
+				FROM = { NOT = { FOE_controls_arcane_facility = yes } }
+			}
+		}
+		cancel_effect = {
+			FROM = { clear_variable = FOE_scheme_running }
+			log = "FOE_SCHEME [FROM.GetTag] cancelled id=18"
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FOE_scheme_arcane_ascendancy_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = { has_country_flag = FOE_antagonist }
+						set_temp_variable = { FOE_scheme_id = 18 }
+						FOE_pay_antagonist_scheme = yes
+					}
+				}
+				remove_targeted_decision = { target = FROM decision = FOE_scheme_arcane_ascendancy }
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+
+	# Cancelled when the war with the player ends
+	FOE_scheme_balefire_barrage = {
+		icon = generic_ignite_civil_war
+		allowed = { always = no } # Activated by FOE_set_scheme_mission
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 90
+		fire_only_once = yes # Or it starts again by itself; activate_targeted_decision ignores this
+		is_good = no
+		cancel_trigger = {
+			OR = {
+				FROM = { exists = no }
+				FROM = { NOT = { has_country_flag = FOE_antagonist } }
+				FROM = { NOT = { FOE_controls_arcane_facility = yes } }
+				NOT = { has_war_with = FROM }
+			}
+		}
+		cancel_effect = {
+			FROM = { clear_variable = FOE_scheme_running }
+			log = "FOE_SCHEME [FROM.GetTag] cancelled id=19"
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FOE_scheme_balefire_barrage_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = { has_country_flag = FOE_antagonist }
+						set_temp_variable = { FOE_scheme_id = 19 }
+						FOE_pay_antagonist_scheme = yes
+					}
+				}
+				remove_targeted_decision = { target = FROM decision = FOE_scheme_balefire_barrage }
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
 }
 
 # An Antagonist's strike countdown on the player (FOE_start_antagonist_strike). war_with_target_on_timeout puts the

@@ -2,7 +2,6 @@ FOE_confirm_campaign_setup = {
 	if = {
 		limit = { FOE_campaign_setup_editable = yes }
 		set_global_flag = FOE_campaign_setup_confirmed
-		# Antagonists are picked before the Great Leaders
 		if = {
 			limit = { check_variable = { FOE_campaign_setup_antagonists > 0 } }
 			set_global_flag = FOE_campaign_antagonists_enabled
@@ -10,21 +9,31 @@ FOE_confirm_campaign_setup = {
 				limit = { check_variable = { FOE_campaign_setup_antagonists = 2 } }
 				set_global_flag = FOE_campaign_antagonists_brutal
 			}
-			FOE_select_antagonists = yes
+			set_global_flag = FOE_antagonist_picks_pending
+			country_event = { id = foe_antagonists.20 days = 7 }
 		}
 		if = {
 			limit = { has_country_flag = FOE_campaign_setup_great_leaders_selected }
 			set_global_flag = FOE_campaign_great_leaders_enabled
-			every_country = {
-				limit = { has_country_flag = FOE_antagonist }
-				FOE_assign_antagonist_great_leader = yes
-			}
-			every_country = {
-				limit = { FOE_great_leader_roll_eligible = yes }
-				country_event = { id = special_rulers.1 }
+			if = {
+				limit = { NOT = { has_global_flag = FOE_antagonist_picks_pending } }
+				FOE_start_campaign_great_leaders = yes
 			}
 		}
 		clr_country_flag = FOE_campaign_setup_great_leaders_selected
 		clear_variable = FOE_campaign_setup_antagonists
+	}
+}
+
+# The first Great Leader rolls of the campaign, after the Antagonists are picked
+FOE_start_campaign_great_leaders = {
+	# Antagonists are picked before the Great Leaders
+	every_country = {
+		limit = { has_country_flag = FOE_antagonist }
+		FOE_assign_antagonist_great_leader = yes
+	}
+	every_country = {
+		limit = { FOE_great_leader_roll_eligible = yes }
+		country_event = { id = special_rulers.1 }
 	}
 }

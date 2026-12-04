@@ -548,7 +548,7 @@ country_event = {
 		name = foe_antagonists.16.a
 		add_to_variable = { global.FOE_debug_scheme = 1 }
 		if = {
-			limit = { check_variable = { global.FOE_debug_scheme > 17 } }
+			limit = { check_variable = { global.FOE_debug_scheme > 19 } }
 			set_variable = { global.FOE_debug_scheme = 1 }
 		}
 		country_event = { id = foe_antagonists.16 }
@@ -559,7 +559,7 @@ country_event = {
 		subtract_from_variable = { global.FOE_debug_scheme = 1 }
 		if = {
 			limit = { check_variable = { global.FOE_debug_scheme < 1 } }
-			set_variable = { global.FOE_debug_scheme = 17 }
+			set_variable = { global.FOE_debug_scheme = 19 }
 		}
 		country_event = { id = foe_antagonists.16 }
 	}
@@ -606,5 +606,70 @@ country_event = {
 
 	immediate = {
 		FOE_check_vanished_antagonists = yes
+	}
+}
+
+# Balefire Barrage starts: a warning for the player. FROM = the Antagonist.
+country_event = {
+	id = foe_antagonists.18
+	title = foe_antagonists.18.t
+	desc = foe_antagonists.18.d
+	picture = GFX_event_magic_smoke
+	is_triggered_only = yes
+
+	option = {
+		name = foe_antagonists.18.a
+	}
+}
+
+# Balefire Barrage lands. FROM = the Antagonist; the player keeps the states hit in FOE_barrage_state_1 to _3 (0 if fewer
+# states had factories).
+country_event = {
+	id = foe_antagonists.19
+	title = foe_antagonists.19.t
+	desc = {
+		trigger = { check_variable = { FOE_barrage_state_3 > 0 } }
+		text = foe_antagonists.19.d_three
+	}
+	desc = {
+		trigger = {
+			check_variable = { FOE_barrage_state_2 > 0 }
+			NOT = { check_variable = { FOE_barrage_state_3 > 0 } }
+		}
+		text = foe_antagonists.19.d_two
+	}
+	desc = {
+		trigger = { NOT = { check_variable = { FOE_barrage_state_2 > 0 } } }
+		text = foe_antagonists.19.d_one
+	}
+	picture = GFX_event_foe_balefire_bomb
+	is_triggered_only = yes
+
+	option = {
+		name = foe_antagonists.19.a
+	}
+}
+
+# Hidden. The player, a week after the campaign setup (FOE_confirm_campaign_setup): picks the Antagonists, then starts
+# the Great Leader rolls that waited for them.
+country_event = {
+	id = foe_antagonists.20
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		clr_global_flag = FOE_antagonist_picks_pending
+		if = {
+			limit = {
+				has_global_flag = FOE_campaign_antagonists_enabled
+				# Unless the debug re-roll already picked them
+				NOT = { any_country = { has_country_flag = FOE_antagonist } }
+			}
+			FOE_select_antagonists = yes
+		}
+		if = {
+			limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+			FOE_start_campaign_great_leaders = yes
+		}
 	}
 }
