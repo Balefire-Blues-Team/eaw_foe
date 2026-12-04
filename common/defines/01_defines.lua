@@ -94,10 +94,10 @@ NDefines.NAI.MIN_MANPOWER_TO_BUILD_UNITS = 0.9
 NDefines.NAI.PRODUCTION_EQUIPMENT_SURPLUS_FACTOR = 0.7
 
 -- Factor for desired number of units to assign to area defense orders
-NDefines.NAI.DESIRED_UNITS_FACTOR_AREA_ORDER = 0.25
+NDefines.NAI.DESIRED_UNITS_FACTOR_AREA_ORDER = 0.10
 
 -- Factor for min number of units to assign to area defense orders
-NDefines.NAI.MIN_UNITS_FACTOR_AREA_ORDER = 0.25
+NDefines.NAI.MIN_UNITS_FACTOR_AREA_ORDER = 0
 
 -- Ignore supply cap if below this value when deciding on how many divisions to
 -- produce.

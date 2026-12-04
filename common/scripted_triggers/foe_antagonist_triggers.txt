@@ -770,9 +770,49 @@ FOE_has_front_with_player = {
 	}
 }
 
+# Country scope, the facility schemes
+FOE_controls_machines_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = air_facility
+			level > 0
+		}
+	}
+}
+
+# Country scope, an Antagonist: the Machine Uprising (XYZ) can rise against both it and the player (Override Signal). XYZ is
+# neither of them, and if it already exists, it isn't in a faction with either.
+FOE_can_unleash_uprising = {
+	NOT = { tag = XYZ }
+	var:global.FOE_antagonist_player = {
+		NOT = { tag = XYZ }
+	}
+	OR = {
+		NOT = { country_exists = XYZ }
+		XYZ = {
+			NOT = { is_in_faction_with = PREV }
+			NOT = { is_in_faction_with = var:global.FOE_antagonist_player }
+		}
+	}
+}
+
 # Country scope, the player
 FOE_has_barrage_target = {
 	any_controlled_state = {
+		OR = {
+			industrial_complex > 0
+			arms_factory > 0
+			dockyard > 0
+		}
+	}
+}
+
+# Country scope, the player: owns and controls a state with factories that isn't its capital (Override Signal)
+FOE_has_uprising_target = {
+	any_controlled_state = {
+		is_owned_by = var:global.FOE_antagonist_player
+		NOT = { is_capital = yes }
 		OR = {
 			industrial_complex > 0
 			arms_factory > 0

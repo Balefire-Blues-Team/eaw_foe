@@ -548,7 +548,7 @@ country_event = {
 		name = foe_antagonists.16.a
 		add_to_variable = { global.FOE_debug_scheme = 1 }
 		if = {
-			limit = { check_variable = { global.FOE_debug_scheme > 21 } }
+			limit = { check_variable = { global.FOE_debug_scheme > 23 } }
 			set_variable = { global.FOE_debug_scheme = 1 }
 		}
 		country_event = { id = foe_antagonists.16 }
@@ -559,7 +559,7 @@ country_event = {
 		subtract_from_variable = { global.FOE_debug_scheme = 1 }
 		if = {
 			limit = { check_variable = { global.FOE_debug_scheme < 1 } }
-			set_variable = { global.FOE_debug_scheme = 21 }
+			set_variable = { global.FOE_debug_scheme = 23 }
 		}
 		country_event = { id = foe_antagonists.16 }
 	}
@@ -628,18 +628,18 @@ country_event = {
 	id = foe_antagonists.19
 	title = foe_antagonists.19.t
 	desc = {
-		trigger = { check_variable = { FOE_barrage_state_3 > 0 } }
+		trigger = { NOT = { check_variable = { FOE_barrage_state_3 = 0 } } }
 		text = foe_antagonists.19.d_three
 	}
 	desc = {
 		trigger = {
-			check_variable = { FOE_barrage_state_2 > 0 }
-			NOT = { check_variable = { FOE_barrage_state_3 > 0 } }
+			NOT = { check_variable = { FOE_barrage_state_2 = 0 } }
+			check_variable = { FOE_barrage_state_3 = 0 }
 		}
 		text = foe_antagonists.19.d_two
 	}
 	desc = {
-		trigger = { NOT = { check_variable = { FOE_barrage_state_2 > 0 } } }
+		trigger = { check_variable = { FOE_barrage_state_2 = 0 } }
 		text = foe_antagonists.19.d_one
 	}
 	picture = GFX_event_foe_balefire_bomb
@@ -697,5 +697,57 @@ country_event = {
 
 	option = {
 		name = foe_antagonists.22.a
+	}
+}
+
+# Override Signal starts: a warning for the player. FROM = the Antagonist.
+country_event = {
+	id = foe_antagonists.23
+	title = foe_antagonists.23.t
+	desc = foe_antagonists.23.d
+	picture = GFX_event_foe_GFX_computer_core
+	is_triggered_only = yes
+
+	option = {
+		name = foe_antagonists.23.a
+	}
+}
+
+# Override Signal lands. FROM = the Antagonist; the player keeps the states lost to the Machine Uprising in
+# FOE_uprising_state_1 to _3 (0 if fewer).
+country_event = {
+	id = foe_antagonists.24
+	title = foe_antagonists.24.t
+	desc = {
+		trigger = { NOT = { check_variable = { FOE_uprising_state_3 = 0 } } }
+		text = foe_antagonists.24.d_three
+	}
+	desc = {
+		trigger = {
+			NOT = { check_variable = { FOE_uprising_state_2 = 0 } }
+			check_variable = { FOE_uprising_state_3 = 0 }
+		}
+		text = foe_antagonists.24.d_two
+	}
+	desc = {
+		trigger = { check_variable = { FOE_uprising_state_2 = 0 } }
+		text = foe_antagonists.24.d_one
+	}
+	picture = GFX_event_foe_GFX_facility_pods
+	is_triggered_only = yes
+
+	option = {
+		name = foe_antagonists.24.a
+	}
+}
+
+# Hidden. The Machine Uprising, a day after Override Signal: the machines rise (FOE_raise_override_uprising).
+country_event = {
+	id = foe_antagonists.25
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		FOE_raise_override_uprising = yes
 	}
 }

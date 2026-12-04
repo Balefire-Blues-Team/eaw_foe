@@ -332,6 +332,8 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_scheme_balefire_barrage_done
 	clr_country_flag = FOE_scheme_war_foundries_done
 	clr_country_flag = FOE_scheme_supply_collapse_done
+	clr_country_flag = FOE_scheme_automated_assembly_done
+	clr_country_flag = FOE_scheme_override_signal_done
 }
 
 FOE_log_antagonists = {
@@ -4870,8 +4872,9 @@ FOE_set_antagonist_formable_states = {
 # Alarm pool, after the first kill by the player's side: 10 Brothers in Arms, 11 Remnants of the Fallen, 12 Answer the
 # Armour, 13 Skyshield, 14 Naval Buildup, 15 Defence in Depth, 16 Scorched Earth, 17 Fortress Capital, and the facility
 # schemes (step 13, once per Antagonist, only while it controls the facility): 18 Arcane Ascendancy, 19 Balefire Barrage,
-# 20 War Foundries, 21 Supply Collapse (19 and 21 are picked first whenever they fit, without a draw).
-# To add one: raise end = 21 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
+# 20 War Foundries, 21 Supply Collapse, 22 Automated Assembly, 23 Override Signal (19, 21 and 23 are picked first whenever
+# they fit, without a draw).
+# To add one: raise end = 23 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
 # (FOE_weigh_scheme), then give it its need in FOE_get_scheme_need, its mission in FOE_set_scheme_mission and in the
 # decisions file, its payout in FOE_pay_antagonist_scheme, and its texts. The debug event foe_antagonists.16 starts any
 # scheme by number (raise its top number). The calendar, picker, no-repeat rule and logs are shared.
@@ -4910,8 +4913,8 @@ FOE_update_antagonist_schemes = {
 # Country scope, an Antagonist. Picks a scheme at random, weighted by need (FOE_get_scheme_need), and starts it. After
 # the first kill by the player's side (Alarm, global.FOE_alarm_defeats), every second scheme is an Alarm scheme: the first
 # one after the kill, then each one after a normal scheme (FOE_scheme_normal_due). On an Alarm turn the Balefire Barrage
-# comes first whenever it fits, then Supply Collapse, without a draw. If no Alarm scheme fits on its turn, it picks from
-# the normal pool.
+# comes first whenever it fits, then Supply Collapse, then Override Signal, without a draw. If no Alarm scheme fits on its
+# turn, it picks from the normal pool.
 FOE_pick_antagonist_scheme = {
 	var:global.FOE_antagonist_player = {
 		set_temp_variable = { FOE_scheme_player_factories = num_of_factories }
@@ -4933,25 +4936,11 @@ FOE_pick_antagonist_scheme = {
 	if = {
 		limit = { check_variable = { FOE_scheme_pool = 2 } }
 		set_temp_variable = { FOE_scheme_id = 19 }
-		FOE_get_scheme_need = yes
-		if = {
-			limit = { check_variable = { FOE_scheme_need > 0 } }
-			set_temp_variable = { FOE_scheme_pick = 19 }
-			log = "FOE_SCHEME [THIS.GetTag] need id=19 need=[?FOE_scheme_need] pool=2 first"
-		}
-	}
-	if = {
-		limit = {
-			check_variable = { FOE_scheme_pool = 2 }
-			check_variable = { FOE_scheme_pick = 0 }
-		}
+		FOE_pick_scheme_first = yes
 		set_temp_variable = { FOE_scheme_id = 21 }
-		FOE_get_scheme_need = yes
-		if = {
-			limit = { check_variable = { FOE_scheme_need > 0 } }
-			set_temp_variable = { FOE_scheme_pick = 21 }
-			log = "FOE_SCHEME [THIS.GetTag] need id=21 need=[?FOE_scheme_need] pool=2 first"
-		}
+		FOE_pick_scheme_first = yes
+		set_temp_variable = { FOE_scheme_id = 23 }
+		FOE_pick_scheme_first = yes
 	}
 	if = {
 		limit = { check_variable = { FOE_scheme_pick = 0 } }
@@ -4976,6 +4965,20 @@ FOE_pick_antagonist_scheme = {
 	}
 }
 
+# Country scope, an Antagonist. A facility strike (FOE_scheme_id) that comes first on an Alarm turn: if nothing is picked
+# yet and it fits, it is picked without a draw.
+FOE_pick_scheme_first = {
+	if = {
+		limit = { check_variable = { FOE_scheme_pick = 0 } }
+		FOE_get_scheme_need = yes
+		if = {
+			limit = { check_variable = { FOE_scheme_need > 0 } }
+			set_temp_variable = { FOE_scheme_pick = FOE_scheme_id }
+			log = "FOE_SCHEME [THIS.GetTag] need id=[?FOE_scheme_id] need=[?FOE_scheme_need] pool=2 first"
+		}
+	}
+}
+
 # Country scope, an Antagonist. FOE_scheme_pick = a scheme from pool FOE_scheme_pool (1 = normal, 2 = Alarm), drawn at
 # random weighted by need, or 0 if none fits. The pool's last scheme can't come again unless nothing else in the pool
 # fits. Logs each need in the pool (0 = it doesn't fit). The loops run over every scheme (FOE_weigh_scheme leaves out the
@@ -4992,7 +4995,7 @@ FOE_pick_scheme_from_pool = {
 	set_temp_variable = { FOE_scheme_skip_last = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 21
+		end = 23
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
 		if = {
@@ -5006,7 +5009,7 @@ FOE_pick_scheme_from_pool = {
 	set_temp_variable = { FOE_scheme_total = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 21
+		end = 23
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
 		if = {
@@ -5022,7 +5025,7 @@ FOE_pick_scheme_from_pool = {
 		multiply_temp_variable = { FOE_scheme_roll = FOE_scheme_total }
 		set_temp_variable = { FOE_scheme_id = 0 }
 		for_loop_effect = {
-			end = 21
+			end = 23
 			add_to_temp_variable = { FOE_scheme_id = 1 }
 			if = {
 				limit = { check_variable = { FOE_scheme_pick = 0 } }
@@ -5425,6 +5428,35 @@ FOE_get_scheme_need = {
 			set_temp_variable = { FOE_scheme_need = 100 }
 		}
 	}
+	# 22 Automated Assembly (once): it controls an Advanced Machines facility: 80, at peace or at war
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 22 } }
+		if = {
+			limit = {
+				NOT = { has_country_flag = FOE_scheme_automated_assembly_done }
+				FOE_controls_machines_facility = yes
+			}
+			set_temp_variable = { FOE_scheme_need = 80 }
+		}
+	}
+	# 23 Override Signal (once): after Automated Assembly, while it controls an Advanced Machines facility and is at war with
+	# the player, who owns and controls a state with factories other than its capital, and the Machine Uprising (XYZ) can
+	# rise against both. FOE_pick_antagonist_scheme picks it first whenever it fits (after the Balefire Barrage and Supply
+	# Collapse), so the 100 here only marks that it fits.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 23 } }
+		if = {
+			limit = {
+				has_country_flag = FOE_scheme_automated_assembly_done
+				NOT = { has_country_flag = FOE_scheme_override_signal_done }
+				FOE_controls_machines_facility = yes
+				has_war_with = var:global.FOE_antagonist_player
+				var:global.FOE_antagonist_player = { FOE_has_uprising_target = yes }
+				FOE_can_unleash_uprising = yes
+			}
+			set_temp_variable = { FOE_scheme_need = 100 }
+		}
+	}
 	# In a war with the player, no Pacification, Industrial Drive, Research Push, Military Buildup, Order from Chaos or
 	# Optimize Production
 	if = {
@@ -5470,7 +5502,7 @@ FOE_launch_antagonist_scheme = {
 	set_temp_variable = { FOE_scheme_mission_on = 1 }
 	var:global.FOE_antagonist_player = {
 		FOE_set_scheme_mission = yes
-		# Balefire Barrage and Supply Collapse: a warning event for the player (FROM = the Antagonist)
+		# The facility strikes: a warning event for the player (FROM = the Antagonist)
 		if = {
 			limit = { check_variable = { FOE_scheme_id = 19 } }
 			country_event = { id = foe_antagonists.18 }
@@ -5478,6 +5510,10 @@ FOE_launch_antagonist_scheme = {
 		else_if = {
 			limit = { check_variable = { FOE_scheme_id = 21 } }
 			country_event = { id = foe_antagonists.21 }
+		}
+		else_if = {
+			limit = { check_variable = { FOE_scheme_id = 23 } }
+			country_event = { id = foe_antagonists.23 }
 		}
 	}
 	log = "FOE_SCHEME [THIS.GetTag] starts id=[?FOE_scheme_id] month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring] turn=[?FOE_scheme_turn] alarm=[?global.FOE_alarm_defeats]"
@@ -5694,6 +5730,26 @@ FOE_set_scheme_mission = {
 		}
 		else = {
 			remove_targeted_decision = { target = PREV decision = FOE_scheme_supply_collapse }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 22 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_automated_assembly }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_automated_assembly }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 23 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_override_signal }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_override_signal }
 		}
 	}
 }
@@ -6295,6 +6351,230 @@ FOE_pay_antagonist_scheme = {
 		}
 		log = "FOE_SCHEME [THIS.GetTag] pays id=21 states=[?FOE_scheme_states]"
 	}
+	# Automated Assembly: 2 Advanced Machines breakthrough points and +10% production efficiency cap, for good
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 22 } }
+		set_country_flag = FOE_scheme_automated_assembly_done
+		add_breakthrough_points = {
+			specialization = specialization_air
+			value = 2
+		}
+		add_dynamic_modifier = { modifier = FOE_scheme_automated_assembly_modifier }
+		log = "FOE_SCHEME [THIS.GetTag] pays id=22 breakthroughs=2 efficiency_cap=0.1"
+	}
+	# Override Signal: up to 3 neighbouring states of the player's go to the Machine Uprising (XYZ), which rises against
+	# both the player and the Antagonist (FOE_unleash_override_signal). Only while at war with the player and while XYZ can
+	# rise against both; the mission is cancelled if the war ends, so the war check is a fallback.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 23 } }
+		set_temp_variable = { FOE_scheme_states = 0 }
+		set_temp_variable = { FOE_uprising_swarms = 0 }
+		set_temp_variable = { FOE_uprising_colossi = 0 }
+		if = {
+			limit = {
+				has_war_with = var:global.FOE_antagonist_player
+				FOE_can_unleash_uprising = yes
+			}
+			FOE_unleash_override_signal = yes
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=23 states=[?FOE_scheme_states] swarms=[?FOE_uprising_swarms] colossi=[?FOE_uprising_colossi]"
+	}
+}
+
+# Country scope, an Antagonist (Override Signal). Picks up to 3 neighbouring states of the player's (FOE_pick_uprising_state)
+# and hands them to the Machine Uprising (XYZ): no cores, so the player's cores stay. XYZ inherits the Antagonist's
+# technology, gets one robot design per class, and a day later raises its machines there (FOE_raise_override_uprising):
+# 1 Uprising Swarm per 3 of the player's factories (10 to 40) and 1 Uprising Colossus per 6 (5 to 20). It declares war on
+# the player and on the Antagonist right away. States first, then the wars, as the Great Leader uprising does, so the
+# player's divisions leave those states before the war starts. If XYZ already exists, it keeps its capital and its Great
+# Leader setup. The player gets an event naming the states.
+# FOE_scheme_states, FOE_uprising_swarms and FOE_uprising_colossi = what it did, for the log.
+FOE_unleash_override_signal = {
+	set_temp_variable = { FOE_uprising_new = 1 }
+	if = {
+		limit = { country_exists = XYZ }
+		set_temp_variable = { FOE_uprising_new = 0 }
+	}
+	var:global.FOE_antagonist_player = {
+		set_temp_variable = { FOE_uprising_count = 0 }
+		FOE_pick_uprising_state = yes
+		set_variable = { FOE_uprising_state_1 = FOE_uprising_pick }
+		FOE_pick_uprising_state = yes
+		set_variable = { FOE_uprising_state_2 = FOE_uprising_pick }
+		FOE_pick_uprising_state = yes
+		set_variable = { FOE_uprising_state_3 = FOE_uprising_pick }
+		set_temp_variable = { FOE_uprising_capital = FOE_uprising_state_1 }
+		set_temp_variable = { FOE_uprising_swarms = num_of_factories }
+		divide_temp_variable = { FOE_uprising_swarms = 3 }
+		round_temp_variable = FOE_uprising_swarms
+		clamp_temp_variable = { var = FOE_uprising_swarms min = 10 max = 40 }
+		set_temp_variable = { FOE_uprising_colossi = num_of_factories }
+		divide_temp_variable = { FOE_uprising_colossi = 6 }
+		round_temp_variable = FOE_uprising_colossi
+		clamp_temp_variable = { var = FOE_uprising_colossi min = 5 max = 20 }
+		every_owned_state = {
+			limit = { has_state_flag = FOE_uprising_target }
+			transfer_state_to = XYZ
+			add_to_temp_variable = { FOE_scheme_states = 1 }
+		}
+	}
+	if = {
+		limit = { check_variable = { FOE_scheme_states > 0 } }
+		set_country_flag = FOE_scheme_override_signal_done
+		set_global_flag = FOE_machine_uprising_happened
+		clr_global_flag = FOE_machine_uprising_cleaned_up
+		XYZ = {
+			inherit_technology = PREV
+			# One robot design per class, or create_unit has no equipment to fill the robots with ("Trying to fill variant
+			# where none exist"). XYZ's history only has the robotics tech levels.
+			set_technology = {
+				robot_makeshift_automatons_tech = 1
+				robot_protectapony_tech = 1
+				robot_industrial_robots_tech = 1
+				popup = no
+			}
+			FOE_create_uprising_templates = yes
+			if = {
+				limit = { check_variable = { FOE_uprising_new = 1 } }
+				set_capital = { state = FOE_uprising_capital remember_old_capital = no }
+				# Lets the Uprising use the Great Leader decision category, as in FOE_start_machine_uprising
+				var:country_leader = { set_character_flag = FOE_great_leader_character }
+			}
+			# The machines rise a day later (foe_antagonists.25), once the new designs exist
+			add_to_variable = { FOE_uprising_swarms_due = FOE_uprising_swarms }
+			add_to_variable = { FOE_uprising_colossi_due = FOE_uprising_colossi }
+			country_event = { id = foe_antagonists.25 days = 1 }
+		}
+		var:global.FOE_antagonist_player = {
+			if = {
+				limit = { NOT = { has_war_with = XYZ } }
+				XYZ = {
+					declare_war_on = {
+						target = PREV
+						type = annex_everything
+					}
+				}
+			}
+			country_event = { id = foe_antagonists.24 }
+		}
+		if = {
+			limit = { NOT = { has_war_with = XYZ } }
+			XYZ = {
+				declare_war_on = {
+					target = PREV
+					type = annex_everything
+				}
+			}
+		}
+	}
+}
+
+# Country scope, the Machine Uprising (XYZ), a day after Override Signal (foe_antagonists.25). Raises the machines due
+# (FOE_uprising_swarms_due, FOE_uprising_colossi_due) in its states marked FOE_uprising_target, spread evenly: each state
+# takes its share of what is left, so the last one takes the rest. If the player has already taken them all back, the
+# machines wait for the next Override Signal.
+FOE_raise_override_uprising = {
+	set_temp_variable = { FOE_uprising_states_left = 0 }
+	every_owned_state = {
+		limit = { has_state_flag = FOE_uprising_target }
+		add_to_temp_variable = { FOE_uprising_states_left = 1 }
+	}
+	set_temp_variable = { FOE_uprising_swarms_left = FOE_uprising_swarms_due }
+	set_temp_variable = { FOE_uprising_colossi_left = FOE_uprising_colossi_due }
+	set_temp_variable = { FOE_uprising_made = 0 }
+	every_owned_state = {
+		limit = { has_state_flag = FOE_uprising_target }
+		clr_state_flag = FOE_uprising_target
+		set_temp_variable = { FOE_uprising_here = FOE_uprising_swarms_left }
+		divide_temp_variable = { FOE_uprising_here = FOE_uprising_states_left }
+		round_temp_variable = FOE_uprising_here
+		subtract_from_temp_variable = { FOE_uprising_swarms_left = FOE_uprising_here }
+		while_loop_effect = {
+			limit = { check_variable = { FOE_uprising_here > 0 } }
+			create_unit = {
+				division = "name = \"Uprising Swarm\" division_template = \"Uprising Swarm\" start_experience_factor = 0.3 start_equipment_factor = 0.9"
+				owner = XYZ
+			}
+			subtract_from_temp_variable = { FOE_uprising_here = 1 }
+			add_to_temp_variable = { FOE_uprising_made = 1 }
+		}
+		set_temp_variable = { FOE_uprising_here = FOE_uprising_colossi_left }
+		divide_temp_variable = { FOE_uprising_here = FOE_uprising_states_left }
+		round_temp_variable = FOE_uprising_here
+		subtract_from_temp_variable = { FOE_uprising_colossi_left = FOE_uprising_here }
+		while_loop_effect = {
+			limit = { check_variable = { FOE_uprising_here > 0 } }
+			create_unit = {
+				division = "name = \"Uprising Colossus\" division_template = \"Uprising Colossus\" start_experience_factor = 0.5 start_equipment_factor = 1.0"
+				owner = XYZ
+			}
+			subtract_from_temp_variable = { FOE_uprising_here = 1 }
+			add_to_temp_variable = { FOE_uprising_made = 1 }
+		}
+		subtract_from_temp_variable = { FOE_uprising_states_left = 1 }
+	}
+	set_variable = { FOE_uprising_swarms_due = FOE_uprising_swarms_left }
+	set_variable = { FOE_uprising_colossi_due = FOE_uprising_colossi_left }
+	# A marked state someone took back in the meantime: unmark it, or a later Override Signal skips it
+	every_state = {
+		limit = { has_state_flag = FOE_uprising_target }
+		clr_state_flag = FOE_uprising_target
+	}
+	log = "FOE_SCHEME [THIS.GetTag] uprising_rises divisions=[?FOE_uprising_made] left=[?FOE_uprising_swarms_due]/[?FOE_uprising_colossi_due]"
+}
+
+# Country scope, the player (Override Signal). Marks the next uprising state with the state flag FOE_uprising_target and
+# keeps it in FOE_uprising_pick (0 if none); FOE_uprising_count counts the marked ones. Only states the player owns and
+# controls, never its capital. The first is the one with the most factories (civilian, military and dockyards) and needs
+# one; each next one borders a marked state and has the most factories among those, or none if no neighbour has any.
+FOE_pick_uprising_state = {
+	set_temp_variable = { FOE_uprising_pick = 0 }
+	set_temp_variable = { FOE_uprising_found = 0 }
+	set_temp_variable = { FOE_uprising_best = -1 }
+	if = {
+		limit = { check_variable = { FOE_uprising_count = 0 } }
+		set_temp_variable = { FOE_uprising_best = 0 }
+	}
+	# Built like FOE_pick_barrage_target, which works: only flags in the loop's limit, the rest checked inside it
+	every_controlled_state = {
+		limit = { NOT = { has_state_flag = FOE_uprising_target } }
+		set_temp_variable = { FOE_uprising_fits = 1 }
+		if = {
+			limit = {
+				OR = {
+					NOT = { is_owned_by = var:global.FOE_antagonist_player }
+					is_capital = yes
+				}
+			}
+			set_temp_variable = { FOE_uprising_fits = 0 }
+		}
+		# After the first state, only a neighbour of a marked one
+		if = {
+			limit = {
+				check_variable = { FOE_uprising_count > 0 }
+				NOT = { any_neighbor_state = { has_state_flag = FOE_uprising_target } }
+			}
+			set_temp_variable = { FOE_uprising_fits = 0 }
+		}
+		if = {
+			limit = { check_variable = { FOE_uprising_fits = 1 } }
+			set_temp_variable = { FOE_uprising_factories = building_level@industrial_complex }
+			add_to_temp_variable = { FOE_uprising_factories = building_level@arms_factory }
+			add_to_temp_variable = { FOE_uprising_factories = building_level@dockyard }
+			if = {
+				limit = { check_variable = { FOE_uprising_factories > FOE_uprising_best } }
+				set_temp_variable = { FOE_uprising_best = FOE_uprising_factories }
+				set_temp_variable = { FOE_uprising_pick = THIS }
+				set_temp_variable = { FOE_uprising_found = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { FOE_uprising_found = 1 } }
+		var:FOE_uprising_pick = { set_state_flag = FOE_uprising_target }
+		add_to_temp_variable = { FOE_uprising_count = 1 }
+	}
+	log = "FOE_SCHEME [THIS.GetTag] uprising_pick found=[?FOE_uprising_found] state=[?FOE_uprising_pick] factories=[?FOE_uprising_best] count=[?FOE_uprising_count]"
 }
 
 # Country scope, the player (Balefire Barrage). Marks the state it controls with the most factories (civilian, military
