@@ -43,9 +43,6 @@ keep_current_politics = {
 	}
 }
 
-# Armoury Doctrine weapon kits (EaW's method): a special unit's rifles come from a hidden kit tech, granted
-# with the unit and removed once its MEW conversion is researched. A negative need would keep the rifles'
-# stats. Runs from the MEW decisions, the unlock techs and a weekly fallback (foe_on_actions.txt).
 FOE_fix_sf_weapon_kits = {
 	# power_armour
 	if = {
@@ -129,8 +126,6 @@ FOE_fix_sf_weapon_kits = {
 	}
 }
 
-# Power armour fireteams and demolitions need both power armour and their weapon's tech, but a unit is unlocked by a
-# single tech. Hidden techs unlock them. Runs from all three techs and the weekly fallback (foe_on_actions.txt).
 FOE_unlock_power_armour_specialists = {
 	if = {
 		limit = {
@@ -147,5 +142,34 @@ FOE_unlock_power_armour_specialists = {
 			NOT = { has_tech = pa_demolitions_unit_tech }
 		}
 		set_technology = { pa_demolitions_unit_tech = 1 popup = no }
+	}
+}
+
+FOE_hand_navy_to_winner = {
+	if = {
+		limit = {
+			is_ai = yes
+			ROOT = { is_ai = yes }
+			has_navy_size = { size > 0 }
+			NOT = { has_country_flag = FOE_navy_handed_over }
+			OR = {
+				ROOT = { any_owned_state = { naval_base > 0 } }
+				any_owned_state = { naval_base > 0 }
+			}
+		}
+		set_country_flag = { flag = FOE_navy_handed_over days = 1 value = 1 }
+		set_temp_variable = { FOE_navy_k_before = deployed_navy_manpower_k }
+		set_temp_variable = { FOE_carrier_tries = 0 }
+		while_loop_effect = {
+			limit = {
+				has_navy_size = { unit = carrier size > 0 }
+				check_variable = { FOE_carrier_tries < 10 }
+			}
+			transfer_ship = { type = carrier target = ROOT }
+			add_to_temp_variable = { FOE_carrier_tries = 1 }
+		}
+		transfer_navy = { target = ROOT }
+		set_temp_variable = { FOE_navy_k_after = deployed_navy_manpower_k }
+		log = "FOE_NAVY hook=[?FOE_navy_hook] [THIS.GetTag] -> [ROOT.GetTag] navy_manpower_k before=[?FOE_navy_k_before] after=[?FOE_navy_k_after] carrier_tries=[?FOE_carrier_tries]"
 	}
 }

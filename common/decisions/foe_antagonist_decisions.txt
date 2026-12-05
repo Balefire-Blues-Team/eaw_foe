@@ -1029,6 +1029,84 @@ FOE_antagonist_tracker = {
 			base = 0
 		}
 	}
+
+	FOE_scheme_drydock_revival = {
+		icon = generic_merge_plant_ship
+		allowed = { always = no } # Activated by FOE_set_scheme_mission
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 90
+		fire_only_once = yes # Or it starts again by itself; activate_targeted_decision ignores this
+		is_good = no
+		cancel_trigger = {
+			OR = {
+				FROM = { exists = no }
+				FROM = { NOT = { has_country_flag = FOE_antagonist } }
+				FROM = { NOT = { FOE_controls_naval_facility = yes } }
+			}
+		}
+		cancel_effect = {
+			FROM = { clear_variable = FOE_scheme_running }
+			log = "FOE_SCHEME [FROM.GetTag] cancelled id=26"
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FOE_scheme_drydock_revival_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = { has_country_flag = FOE_antagonist }
+						set_temp_variable = { FOE_scheme_id = 26 }
+						FOE_pay_antagonist_scheme = yes
+					}
+				}
+				remove_targeted_decision = { target = FROM decision = FOE_scheme_drydock_revival }
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+
+	# Cancelled when the war with the player ends
+	FOE_scheme_iron_armada = {
+		icon = generic_naval
+		allowed = { always = no } # Activated by FOE_set_scheme_mission
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 90
+		fire_only_once = yes # Or it starts again by itself; activate_targeted_decision ignores this
+		is_good = no
+		cancel_trigger = {
+			OR = {
+				FROM = { exists = no }
+				FROM = { NOT = { has_country_flag = FOE_antagonist } }
+				FROM = { NOT = { FOE_controls_naval_facility = yes } }
+				NOT = { has_war_with = FROM }
+			}
+		}
+		cancel_effect = {
+			FROM = { clear_variable = FOE_scheme_running }
+			log = "FOE_SCHEME [FROM.GetTag] cancelled id=27"
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FOE_scheme_iron_armada_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = { has_country_flag = FOE_antagonist }
+						set_temp_variable = { FOE_scheme_id = 27 }
+						FOE_pay_antagonist_scheme = yes
+					}
+				}
+				remove_targeted_decision = { target = FROM decision = FOE_scheme_iron_armada }
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
 }
 
 # An Antagonist's strike countdown on the player (FOE_start_antagonist_strike). war_with_target_on_timeout puts the

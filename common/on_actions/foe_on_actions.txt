@@ -621,6 +621,41 @@ on_actions = {
         }
 	}
 
+	on_peaceconference_started = {
+		effect = {
+			set_temp_variable = { FOE_navy_loser = FROM }
+			if = {
+				limit = {
+					OR = {
+						FROM = {
+							capital_scope = { is_controlled_by = ROOT }
+						}
+						NOT = {
+							FROM = {
+								capital_scope = {
+									CONTROLLER = {
+										is_ai = yes
+										has_war_with = var:FOE_navy_loser
+										any_owned_state = { naval_base > 0 }
+									}
+								}
+							}
+						}
+					}
+				}
+				set_temp_variable = { FOE_navy_hook = 1 }
+				FROM = { FOE_hand_navy_to_winner = yes }
+			}
+		}
+	}
+
+	on_civil_war_end_before_annexation = {
+		effect = {
+			set_temp_variable = { FOE_navy_hook = 2 }
+			FROM = { FOE_hand_navy_to_winner = yes }
+		}
+	}
+
 	on_monthly_MWY = {
 		effect = {
 			log = "[GetDateText]: ROOT: [Root.GetName] on_monthly_MWY"

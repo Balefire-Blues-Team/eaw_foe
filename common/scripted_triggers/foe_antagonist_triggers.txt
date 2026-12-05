@@ -791,6 +791,27 @@ FOE_controls_arms_facility = {
 	}
 }
 
+FOE_controls_naval_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = naval_facility
+			level > 0
+		}
+	}
+}
+
+# Country scope, an Antagonist: it controls a naval base, so ships it gets have a port (Iron Armada's fleet)
+FOE_controls_naval_base = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = naval_base
+			level > 0
+		}
+	}
+}
+
 # Country scope, an Antagonist: the Machine Uprising (XYZ) can rise against both it and the player (Override Signal). XYZ is
 # neither of them, and if it already exists, it isn't in a faction with either.
 FOE_can_unleash_uprising = {
@@ -835,5 +856,15 @@ FOE_has_uprising_target = {
 FOE_holds_own_capital = {
 	capital_scope = {
 		is_controlled_by = var:global.FOE_antagonist_player
+	}
+}
+
+# Country scope, the player: owns and controls a coastal state that isn't its capital (Iron Armada lands there; without
+# one, the Behemoth Column comes through the front instead)
+FOE_has_armada_coast = {
+	any_controlled_state = {
+		is_owned_by = var:global.FOE_antagonist_player
+		NOT = { is_capital = yes }
+		is_coastal = yes
 	}
 }

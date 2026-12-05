@@ -4092,6 +4092,8 @@ FOE_start_machine_uprising = {
 }
 
 #Conqueror Subclass Rolls
+# Society, government and law bonuses don't stack freely: x2 if any of a subclass's matches, x1.5 more if two or more
+# do (count_triggers). The audit block repeats every weight; keep both in step.
 FOE_roll_conqueror_subclass = {
 	# QA: enable global flag FOE_great_leader_assignment_audit before confirming setup.
 	if = {
@@ -4103,9 +4105,27 @@ FOE_roll_conqueror_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=long_march weight=[?FOE_audit_long_march] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_nomadic_khan = 10 }
 		if = { limit = { NOT = { FOE_can_assign_nomadic_khan = yes } } multiply_temp_variable = { FOE_audit_nomadic_khan = 0 } }
-		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_nomadic_khan = 2 } }
-		if = { limit = { has_idea = tribal_society } multiply_temp_variable = { FOE_audit_nomadic_khan = 2 } }
-		if = { limit = { has_idea = open_borders } multiply_temp_variable = { FOE_audit_nomadic_khan = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = raider_society
+					has_idea = tribal_society
+					has_idea = open_borders
+				}
+			}
+			multiply_temp_variable = { FOE_audit_nomadic_khan = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = raider_society
+					has_idea = tribal_society
+					has_idea = open_borders
+				}
+			}
+			multiply_temp_variable = { FOE_audit_nomadic_khan = 1.5 }
+		}
 		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_nomadic_khan = 0.1 } }
 		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_nomadic_khan = 0.1 } }
 		if = { limit = { FOE_assignment_suits_nomadic_khan = yes } multiply_temp_variable = { FOE_audit_nomadic_khan = 1.5 } }
@@ -4113,43 +4133,132 @@ FOE_roll_conqueror_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=nomadic_khan weight=[?FOE_audit_nomadic_khan] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_slaving_despot = 10 }
 		if = { limit = { NOT = { FOE_can_assign_slaving_despot = yes } } multiply_temp_variable = { FOE_audit_slaving_despot = 0 } }
-		if = { limit = { has_country_flag = slavery_allowed } multiply_temp_variable = { FOE_audit_slaving_despot = 2 } }
-		if = { limit = { has_idea = slaver_society } multiply_temp_variable = { FOE_audit_slaving_despot = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = slavery_allowed
+					has_idea = slaver_society
+				}
+			}
+			multiply_temp_variable = { FOE_audit_slaving_despot = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_country_flag = slavery_allowed
+					has_idea = slaver_society
+				}
+			}
+			multiply_temp_variable = { FOE_audit_slaving_despot = 1.5 }
+		}
 		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_slaving_despot = 0.1 } }
 		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_slaving_despot = 0.1 } }
 		if = { limit = { FOE_assignment_suits_slaving_despot = yes } multiply_temp_variable = { FOE_audit_slaving_despot = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=slaving_despot weight=[?FOE_audit_slaving_despot] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_carrion_marshal = 10 }
 		if = { limit = { NOT = { FOE_can_assign_carrion_marshal = yes } } multiply_temp_variable = { FOE_audit_carrion_marshal = 0 } }
-		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_carrion_marshal = 2 } }
-		if = { limit = { has_government = destruction } multiply_temp_variable = { FOE_audit_carrion_marshal = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = raider_society
+					has_government = destruction
+				}
+			}
+			multiply_temp_variable = { FOE_audit_carrion_marshal = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = raider_society
+					has_government = destruction
+				}
+			}
+			multiply_temp_variable = { FOE_audit_carrion_marshal = 1.5 }
+		}
 		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_carrion_marshal = 0.1 } }
 		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_carrion_marshal = 0.1 } }
 		if = { limit = { FOE_assignment_suits_carrion_marshal = yes } multiply_temp_variable = { FOE_audit_carrion_marshal = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=carrion_marshal weight=[?FOE_audit_carrion_marshal] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_iron_warden = 10 }
 		if = { limit = { NOT = { FOE_can_assign_iron_warden = yes } } multiply_temp_variable = { FOE_audit_iron_warden = 0 } }
-		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_iron_warden = 2 } }
-		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_iron_warden = 2 } }
-		if = { limit = { has_idea = wasteland_society2 } multiply_temp_variable = { FOE_audit_iron_warden = 2 } }
-		if = { limit = { has_idea = closed_borders } multiply_temp_variable = { FOE_audit_iron_warden = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_idea = wasteland_society2
+					has_idea = closed_borders
+				}
+			}
+			multiply_temp_variable = { FOE_audit_iron_warden = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_idea = wasteland_society2
+					has_idea = closed_borders
+				}
+			}
+			multiply_temp_variable = { FOE_audit_iron_warden = 1.5 }
+		}
 		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_iron_warden = 0.1 } }
 		if = { limit = { has_idea = tribal_society } multiply_temp_variable = { FOE_audit_iron_warden = 0.1 } }
 		if = { limit = { has_idea = open_borders } multiply_temp_variable = { FOE_audit_iron_warden = 0.1 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=iron_warden weight=[?FOE_audit_iron_warden] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_saint_of_war = 10 }
 		if = { limit = { NOT = { FOE_can_assign_saint_of_war = yes } } multiply_temp_variable = { FOE_audit_saint_of_war = 0 } }
-		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_saint_of_war = 2 } }
-		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_saint_of_war = 2 } }
-		if = { limit = { has_government = visionary } multiply_temp_variable = { FOE_audit_saint_of_war = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_government = visionary
+				}
+			}
+			multiply_temp_variable = { FOE_audit_saint_of_war = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_government = visionary
+				}
+			}
+			multiply_temp_variable = { FOE_audit_saint_of_war = 1.5 }
+		}
 		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_saint_of_war = 0.1 } }
 		if = { limit = { has_government = destruction } multiply_temp_variable = { FOE_audit_saint_of_war = 0.1 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=saint_of_war weight=[?FOE_audit_saint_of_war] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_chainbreaker = 10 }
 		if = { limit = { NOT = { FOE_can_assign_chainbreaker = yes } } multiply_temp_variable = { FOE_audit_chainbreaker = 0 } }
-		if = { limit = { has_idea = wasteland_society } multiply_temp_variable = { FOE_audit_chainbreaker = 2 } }
-		if = { limit = { has_idea = postwar_collectivist_society } multiply_temp_variable = { FOE_audit_chainbreaker = 2 } }
-		if = { limit = { has_government = visionary } multiply_temp_variable = { FOE_audit_chainbreaker = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = wasteland_society
+					has_idea = postwar_collectivist_society
+					has_government = visionary
+				}
+			}
+			multiply_temp_variable = { FOE_audit_chainbreaker = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = wasteland_society
+					has_idea = postwar_collectivist_society
+					has_government = visionary
+				}
+			}
+			multiply_temp_variable = { FOE_audit_chainbreaker = 1.5 }
+		}
 		if = { limit = { FOE_assignment_suits_chainbreaker = yes } multiply_temp_variable = { FOE_audit_chainbreaker = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=conqueror candidate=chainbreaker weight=[?FOE_audit_chainbreaker] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_nemesis = 10 }
@@ -4170,9 +4279,23 @@ FOE_roll_conqueror_subclass = {
 
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_nomadic_khan = yes } }
-			modifier = { factor = 2 has_idea = raider_society }
-			modifier = { factor = 2 has_idea = tribal_society }
-			modifier = { factor = 2 has_idea = open_borders }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = raider_society
+					has_idea = tribal_society
+					has_idea = open_borders
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = raider_society
+					has_idea = tribal_society
+					has_idea = open_borders
+				}
+			}
 			modifier = { factor = 0.1 has_idea = old_world_society }
 			modifier = { factor = 0.1 has_idea = steel_ranger_society }
 			modifier = { factor = 1.5 FOE_assignment_suits_nomadic_khan = yes }
@@ -4182,8 +4305,21 @@ FOE_roll_conqueror_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_slaving_despot = yes } }
-			modifier = { factor = 2 has_country_flag = slavery_allowed }
-			modifier = { factor = 2 has_idea = slaver_society }
+			modifier = {
+				factor = 2
+				OR = {
+					has_country_flag = slavery_allowed
+					has_idea = slaver_society
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_country_flag = slavery_allowed
+					has_idea = slaver_society
+				}
+			}
 			modifier = { factor = 0.1 has_idea = old_world_society }
 			modifier = { factor = 0.1 has_idea = steel_ranger_society }
 			modifier = { factor = 1.5 FOE_assignment_suits_slaving_despot = yes }
@@ -4192,8 +4328,21 @@ FOE_roll_conqueror_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_carrion_marshal = yes } }
-			modifier = { factor = 2 has_idea = raider_society }
-			modifier = { factor = 2 has_government = destruction }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = raider_society
+					has_government = destruction
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = raider_society
+					has_government = destruction
+				}
+			}
 			modifier = { factor = 0.1 has_idea = old_world_society }
 			modifier = { factor = 0.1 has_idea = steel_ranger_society }
 			modifier = { factor = 1.5 FOE_assignment_suits_carrion_marshal = yes }
@@ -4202,10 +4351,25 @@ FOE_roll_conqueror_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_iron_warden = yes } }
-			modifier = { factor = 2 has_idea = old_world_society }
-			modifier = { factor = 2 has_idea = steel_ranger_society }
-			modifier = { factor = 2 has_idea = wasteland_society2 }
-			modifier = { factor = 2 has_idea = closed_borders }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_idea = wasteland_society2
+					has_idea = closed_borders
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_idea = wasteland_society2
+					has_idea = closed_borders
+				}
+			}
 			modifier = { factor = 0.1 has_idea = raider_society }
 			modifier = { factor = 0.1 has_idea = tribal_society }
 			modifier = { factor = 0.1 has_idea = open_borders }
@@ -4214,9 +4378,23 @@ FOE_roll_conqueror_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_saint_of_war = yes } }
-			modifier = { factor = 2 has_idea = old_world_society }
-			modifier = { factor = 2 has_idea = steel_ranger_society }
-			modifier = { factor = 2 has_government = visionary }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_government = visionary
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = steel_ranger_society
+					has_government = visionary
+				}
+			}
 			modifier = { factor = 0.1 has_idea = raider_society }
 			modifier = { factor = 0.1 has_government = destruction }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=conqueror selected=saint_of_war" }
@@ -4224,9 +4402,23 @@ FOE_roll_conqueror_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_chainbreaker = yes } }
-			modifier = { factor = 2 has_idea = wasteland_society }
-			modifier = { factor = 2 has_idea = postwar_collectivist_society }
-			modifier = { factor = 2 has_government = visionary }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = wasteland_society
+					has_idea = postwar_collectivist_society
+					has_government = visionary
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = wasteland_society
+					has_idea = postwar_collectivist_society
+					has_government = visionary
+				}
+			}
 			modifier = { factor = 1.5 FOE_assignment_suits_chainbreaker = yes }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=conqueror selected=chainbreaker" }
 			FOE_initialize_chainbreaker = yes
@@ -4263,25 +4455,64 @@ FOE_roll_mythic_conqueror_subclass = {
 }
 
 #Administrator Subclass Rolls
+# Society, government and law bonuses don't stack freely: x2 if any of a subclass's matches, x1.5 more if two or more
+# do (count_triggers). The audit block repeats every weight; keep both in step.
 FOE_roll_administrator_subclass = {
 	# QA: enable global flag FOE_great_leader_assignment_audit before confirming setup.
 	if = {
 		limit = { has_global_flag = FOE_great_leader_assignment_audit }
 		set_temp_variable = { FOE_audit_unifier = 10 }
 		if = { limit = { NOT = { FOE_can_assign_unifier = yes } } multiply_temp_variable = { FOE_audit_unifier = 0 } }
-		if = { limit = { has_government = visionary } multiply_temp_variable = { FOE_audit_unifier = 2 } }
-		if = { limit = { has_idea = wasteland_society2 } multiply_temp_variable = { FOE_audit_unifier = 2 } }
-		if = { limit = { has_idea = postwar_collectivist_society } multiply_temp_variable = { FOE_audit_unifier = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_government = visionary
+					has_idea = wasteland_society2
+					has_idea = postwar_collectivist_society
+				}
+			}
+			multiply_temp_variable = { FOE_audit_unifier = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_government = visionary
+					has_idea = wasteland_society2
+					has_idea = postwar_collectivist_society
+				}
+			}
+			multiply_temp_variable = { FOE_audit_unifier = 1.5 }
+		}
 		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_unifier = 0.1 } }
 		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_unifier = 0.1 } }
 		if = { limit = { FOE_assignment_suits_unifier = yes } multiply_temp_variable = { FOE_audit_unifier = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=unifier weight=[?FOE_audit_unifier] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_puppetmaster = 10 }
 		if = { limit = { NOT = { FOE_can_assign_puppetmaster = yes } } multiply_temp_variable = { FOE_audit_puppetmaster = 0 } }
-		if = { limit = { has_government = survivalism } multiply_temp_variable = { FOE_audit_puppetmaster = 2 } }
-		if = { limit = { has_idea = wasteland_research_base } multiply_temp_variable = { FOE_audit_puppetmaster = 2 } }
-		if = { limit = { has_idea = wasteland_society } multiply_temp_variable = { FOE_audit_puppetmaster = 2 } }
-		if = { limit = { num_subjects > 0 } multiply_temp_variable = { FOE_audit_puppetmaster = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_government = survivalism
+					has_idea = wasteland_research_base
+					has_idea = wasteland_society
+					num_subjects > 0
+				}
+			}
+			multiply_temp_variable = { FOE_audit_puppetmaster = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_government = survivalism
+					has_idea = wasteland_research_base
+					has_idea = wasteland_society
+					num_subjects > 0
+				}
+			}
+			multiply_temp_variable = { FOE_audit_puppetmaster = 1.5 }
+		}
 		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_puppetmaster = 0.1 } }
 		if = { limit = { has_idea = closed_economy } multiply_temp_variable = { FOE_audit_puppetmaster = 0.1 } }
 		if = { limit = { has_idea = political_effort_press } multiply_temp_variable = { FOE_audit_puppetmaster = 0.1 } }
@@ -4289,10 +4520,29 @@ FOE_roll_administrator_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=puppetmaster weight=[?FOE_audit_puppetmaster] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_architect_of_order = 10 }
 		if = { limit = { NOT = { FOE_can_assign_architect_of_order = yes } } multiply_temp_variable = { FOE_audit_architect_of_order = 0 } }
-		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_architect_of_order = 2 } }
-		if = { limit = { has_idea = slaver_society } multiply_temp_variable = { FOE_audit_architect_of_order = 2 } }
-		if = { limit = { has_government = survivalism } multiply_temp_variable = { FOE_audit_architect_of_order = 2 } }
-		if = { limit = { has_idea = wasteland_society2 } multiply_temp_variable = { FOE_audit_architect_of_order = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = old_world_society
+					has_idea = slaver_society
+					has_government = survivalism
+					has_idea = wasteland_society2
+				}
+			}
+			multiply_temp_variable = { FOE_audit_architect_of_order = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = slaver_society
+					has_government = survivalism
+					has_idea = wasteland_society2
+				}
+			}
+			multiply_temp_variable = { FOE_audit_architect_of_order = 1.5 }
+		}
 		if = { limit = { has_idea = tribal_research_base } multiply_temp_variable = { FOE_audit_architect_of_order = 0.1 } }
 		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_architect_of_order = 0.1 } }
 		if = { limit = { has_idea = tribal_society } multiply_temp_variable = { FOE_audit_architect_of_order = 0.1 } }
@@ -4301,23 +4551,76 @@ FOE_roll_administrator_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=architect_of_order weight=[?FOE_audit_architect_of_order] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_inward_perfectionist = 10 }
 		if = { limit = { NOT = { FOE_can_assign_inward_perfectionist = yes } } multiply_temp_variable = { FOE_audit_inward_perfectionist = 0 } }
-		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_inward_perfectionist = 2 } }
-		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_inward_perfectionist = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = steel_ranger_society
+					has_idea = old_world_society
+				}
+			}
+			multiply_temp_variable = { FOE_audit_inward_perfectionist = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = steel_ranger_society
+					has_idea = old_world_society
+				}
+			}
+			multiply_temp_variable = { FOE_audit_inward_perfectionist = 1.5 }
+		}
 		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_inward_perfectionist = 0.1 } }
 		if = { limit = { has_government = visionary } multiply_temp_variable = { FOE_audit_inward_perfectionist = 0.1 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=inward_perfectionist weight=[?FOE_audit_inward_perfectionist] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_diplomatic_parasite = 10 }
 		if = { limit = { NOT = { FOE_can_assign_diplomatic_parasite = yes } } multiply_temp_variable = { FOE_audit_diplomatic_parasite = 0 } }
-		if = { limit = { has_idea = raider_society } multiply_temp_variable = { FOE_audit_diplomatic_parasite = 2 } }
-		if = { limit = { has_idea = closed_economy } multiply_temp_variable = { FOE_audit_diplomatic_parasite = 2 } }
-		if = { limit = { has_idea = political_effort_press } multiply_temp_variable = { FOE_audit_diplomatic_parasite = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = raider_society
+					has_idea = closed_economy
+					has_idea = political_effort_press
+				}
+			}
+			multiply_temp_variable = { FOE_audit_diplomatic_parasite = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = raider_society
+					has_idea = closed_economy
+					has_idea = political_effort_press
+				}
+			}
+			multiply_temp_variable = { FOE_audit_diplomatic_parasite = 1.5 }
+		}
 		if = { limit = { num_subjects > 0 } multiply_temp_variable = { FOE_audit_diplomatic_parasite = 0.1 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=diplomatic_parasite weight=[?FOE_audit_diplomatic_parasite] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_wild_heart = 10 }
 		if = { limit = { NOT = { FOE_can_assign_wild_heart = yes } } multiply_temp_variable = { FOE_audit_wild_heart = 0 } }
-		if = { limit = { has_idea = tribal_society } multiply_temp_variable = { FOE_audit_wild_heart = 2 } }
-		if = { limit = { has_idea = tribal_research_base } multiply_temp_variable = { FOE_audit_wild_heart = 2 } }
-		if = { limit = { has_idea = open_borders } multiply_temp_variable = { FOE_audit_wild_heart = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+					has_idea = open_borders
+				}
+			}
+			multiply_temp_variable = { FOE_audit_wild_heart = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+					has_idea = open_borders
+				}
+			}
+			multiply_temp_variable = { FOE_audit_wild_heart = 1.5 }
+		}
 		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_wild_heart = 0.1 } }
 		if = { limit = { has_idea = slaver_society } multiply_temp_variable = { FOE_audit_wild_heart = 0.1 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=wild_heart weight=[?FOE_audit_wild_heart] (zero=ineligible)"
@@ -4327,8 +4630,25 @@ FOE_roll_administrator_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=administrator candidate=lawgiver weight=[?FOE_audit_lawgiver] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_steadfast_librarian = 10 }
 		if = { limit = { NOT = { FOE_can_assign_steadfast_librarian = yes } } multiply_temp_variable = { FOE_audit_steadfast_librarian = 0 } }
-		if = { limit = { has_idea = old_world_society } multiply_temp_variable = { FOE_audit_steadfast_librarian = 2 } }
-		if = { limit = { has_idea = advanced_research_base } multiply_temp_variable = { FOE_audit_steadfast_librarian = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = old_world_society
+					has_idea = advanced_research_base
+				}
+			}
+			multiply_temp_variable = { FOE_audit_steadfast_librarian = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = advanced_research_base
+				}
+			}
+			multiply_temp_variable = { FOE_audit_steadfast_librarian = 1.5 }
+		}
 		if = { limit = { has_idea = tribal_research_base } multiply_temp_variable = { FOE_audit_steadfast_librarian = 0.1 } }
 		if = { limit = { tag = ACV } multiply_temp_variable = { FOE_audit_steadfast_librarian = 5 } }
 		if = { limit = { FOE_assignment_suits_steadfast_librarian = yes } multiply_temp_variable = { FOE_audit_steadfast_librarian = 1.5 } }
@@ -4343,9 +4663,23 @@ FOE_roll_administrator_subclass = {
 		log = yes
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_unifier = yes } }
-			modifier = { factor = 2 has_government = visionary }
-			modifier = { factor = 2 has_idea = wasteland_society2 }
-			modifier = { factor = 2 has_idea = postwar_collectivist_society }
+			modifier = {
+				factor = 2
+				OR = {
+					has_government = visionary
+					has_idea = wasteland_society2
+					has_idea = postwar_collectivist_society
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_government = visionary
+					has_idea = wasteland_society2
+					has_idea = postwar_collectivist_society
+				}
+			}
 			modifier = { factor = 0.1 has_idea = steel_ranger_society }
 			modifier = { factor = 0.1 has_idea = raider_society }
 			modifier = { factor = 1.5 FOE_assignment_suits_unifier = yes }
@@ -4354,10 +4688,25 @@ FOE_roll_administrator_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_puppetmaster = yes } }
-			modifier = { factor = 2 has_government = survivalism }
-			modifier = { factor = 2 has_idea = wasteland_research_base }
-			modifier = { factor = 2 has_idea = wasteland_society }
-			modifier = { factor = 2 num_subjects > 0 }
+			modifier = {
+				factor = 2
+				OR = {
+					has_government = survivalism
+					has_idea = wasteland_research_base
+					has_idea = wasteland_society
+					num_subjects > 0
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_government = survivalism
+					has_idea = wasteland_research_base
+					has_idea = wasteland_society
+					num_subjects > 0
+				}
+			}
 			modifier = { factor = 0.1 has_idea = raider_society }
 			modifier = { factor = 0.1 has_idea = closed_economy }
 			modifier = { factor = 0.1 has_idea = political_effort_press }
@@ -4367,10 +4716,25 @@ FOE_roll_administrator_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_architect_of_order = yes } }
-			modifier = { factor = 2 has_idea = old_world_society }
-			modifier = { factor = 2 has_idea = slaver_society }
-			modifier = { factor = 2 has_government = survivalism }
-			modifier = { factor = 2 has_idea = wasteland_society2 }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = old_world_society
+					has_idea = slaver_society
+					has_government = survivalism
+					has_idea = wasteland_society2
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = slaver_society
+					has_government = survivalism
+					has_idea = wasteland_society2
+				}
+			}
 			modifier = { factor = 0.1 has_idea = tribal_research_base }
 			modifier = { factor = 0.1 has_idea = raider_society }
 			modifier = { factor = 0.1 has_idea = tribal_society }
@@ -4381,8 +4745,21 @@ FOE_roll_administrator_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_inward_perfectionist = yes } }
-			modifier = { factor = 2 has_idea = steel_ranger_society }
-			modifier = { factor = 2 has_idea = old_world_society }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = steel_ranger_society
+					has_idea = old_world_society
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = steel_ranger_society
+					has_idea = old_world_society
+				}
+			}
 			modifier = { factor = 0.1 has_idea = raider_society }
 			modifier = { factor = 0.1 has_government = visionary }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=administrator selected=inward_perfectionist" }
@@ -4390,18 +4767,46 @@ FOE_roll_administrator_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_diplomatic_parasite = yes } }
-			modifier = { factor = 2 has_idea = raider_society }
-			modifier = { factor = 2 has_idea = closed_economy }
-			modifier = { factor = 2 has_idea = political_effort_press }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = raider_society
+					has_idea = closed_economy
+					has_idea = political_effort_press
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = raider_society
+					has_idea = closed_economy
+					has_idea = political_effort_press
+				}
+			}
 			modifier = { factor = 0.1 num_subjects > 0 }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=administrator selected=diplomatic_parasite" }
 			FOE_initialize_diplomatic_parasite = yes
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_wild_heart = yes } }
-			modifier = { factor = 2 has_idea = tribal_society }
-			modifier = { factor = 2 has_idea = tribal_research_base }
-			modifier = { factor = 2 has_idea = open_borders }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+					has_idea = open_borders
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+					has_idea = open_borders
+				}
+			}
 			modifier = { factor = 0.1 has_idea = old_world_society }
 			modifier = { factor = 0.1 has_idea = slaver_society }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=administrator selected=wild_heart" }
@@ -4416,8 +4821,21 @@ FOE_roll_administrator_subclass = {
 		# The Archivists were made for this.
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_steadfast_librarian = yes } }
-			modifier = { factor = 2 has_idea = old_world_society }
-			modifier = { factor = 2 has_idea = advanced_research_base }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = old_world_society
+					has_idea = advanced_research_base
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = old_world_society
+					has_idea = advanced_research_base
+				}
+			}
 			modifier = { factor = 0.1 has_idea = tribal_research_base }
 			modifier = { factor = 5 tag = ACV }
 			modifier = { factor = 1.5 FOE_assignment_suits_steadfast_librarian = yes }
@@ -4458,22 +4876,58 @@ FOE_roll_mythic_administrator_subclass = {
 
 #Industrialist Subclass Rolls
 # Picks which subclass.
+# Society, government and law bonuses don't stack freely: x2 if any of a subclass's matches, x1.5 more if two or more
+# do (count_triggers). The audit block repeats every weight; keep both in step.
 FOE_roll_industrialist_subclass = {
 	# QA: enable global flag FOE_great_leader_assignment_audit before confirming setup.
 	if = {
 		limit = { has_global_flag = FOE_great_leader_assignment_audit }
 		set_temp_variable = { FOE_audit_reactor_prophet = 10 }
 		if = { limit = { NOT = { FOE_can_assign_reactor_prophet = yes } } multiply_temp_variable = { FOE_audit_reactor_prophet = 0 } }
-		if = { limit = { has_idea = advanced_research_base } multiply_temp_variable = { FOE_audit_reactor_prophet = 2 } }
-		if = { limit = { check_variable = { var = resource_produced@energy value = 15 compare = greater_than_or_equals } } multiply_temp_variable = { FOE_audit_reactor_prophet = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = advanced_research_base
+					check_variable = { var = resource_produced@energy value = 15 compare = greater_than_or_equals }
+				}
+			}
+			multiply_temp_variable = { FOE_audit_reactor_prophet = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = advanced_research_base
+					check_variable = { var = resource_produced@energy value = 15 compare = greater_than_or_equals }
+				}
+			}
+			multiply_temp_variable = { FOE_audit_reactor_prophet = 1.5 }
+		}
 		if = { limit = { has_idea = tribal_society } multiply_temp_variable = { FOE_audit_reactor_prophet = 0.1 } }
 		if = { limit = { has_idea = tribal_research_base } multiply_temp_variable = { FOE_audit_reactor_prophet = 0.1 } }
 		if = { limit = { FOE_assignment_suits_reactor_prophet = yes } multiply_temp_variable = { FOE_audit_reactor_prophet = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=industrialist candidate=reactor_prophet weight=[?FOE_audit_reactor_prophet] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_autark = 10 }
 		if = { limit = { NOT = { FOE_can_assign_autark = yes } } multiply_temp_variable = { FOE_audit_autark = 0 } }
-		if = { limit = { has_idea = enclave_economy } multiply_temp_variable = { FOE_audit_autark = 2 } }
-		if = { limit = { has_idea = closed_economy } multiply_temp_variable = { FOE_audit_autark = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = enclave_economy
+					has_idea = closed_economy
+				}
+			}
+			multiply_temp_variable = { FOE_audit_autark = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = enclave_economy
+					has_idea = closed_economy
+				}
+			}
+			multiply_temp_variable = { FOE_audit_autark = 1.5 }
+		}
 		if = { limit = { FOE_assignment_suits_autark = yes } multiply_temp_variable = { FOE_audit_autark = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=industrialist candidate=autark weight=[?FOE_audit_autark] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_dreamer_in_steel = 10 }
@@ -4482,8 +4936,25 @@ FOE_roll_industrialist_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=industrialist candidate=dreamer_in_steel weight=[?FOE_audit_dreamer_in_steel] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_merchant_prince = 10 }
 		if = { limit = { NOT = { FOE_can_assign_merchant_prince = yes } } multiply_temp_variable = { FOE_audit_merchant_prince = 0 } }
-		if = { limit = { has_idea = free_trade } multiply_temp_variable = { FOE_audit_merchant_prince = 2 } }
-		if = { limit = { has_idea = export_focus } multiply_temp_variable = { FOE_audit_merchant_prince = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = free_trade
+					has_idea = export_focus
+				}
+			}
+			multiply_temp_variable = { FOE_audit_merchant_prince = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = free_trade
+					has_idea = export_focus
+				}
+			}
+			multiply_temp_variable = { FOE_audit_merchant_prince = 1.5 }
+		}
 		if = { limit = { has_idea = closed_economy } multiply_temp_variable = { FOE_audit_merchant_prince = 0.1 } }
 		if = { limit = { has_idea = steel_ranger_society } multiply_temp_variable = { FOE_audit_merchant_prince = 0.1 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=industrialist candidate=merchant_prince weight=[?FOE_audit_merchant_prince] (zero=ineligible)"
@@ -4493,8 +4964,25 @@ FOE_roll_industrialist_subclass = {
 		log = "FOE_ASSIGN [THIS.GetTag] class=industrialist candidate=biological_engineer weight=[?FOE_audit_biological_engineer] (zero=ineligible)"
 		set_temp_variable = { FOE_audit_blackout_opportunist = 10 }
 		if = { limit = { NOT = { FOE_can_assign_blackout_opportunist = yes } } multiply_temp_variable = { FOE_audit_blackout_opportunist = 0 } }
-		if = { limit = { has_idea = tribal_society } multiply_temp_variable = { FOE_audit_blackout_opportunist = 2 } }
-		if = { limit = { has_idea = tribal_research_base } multiply_temp_variable = { FOE_audit_blackout_opportunist = 2 } }
+		if = {
+			limit = {
+				OR = {
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+				}
+			}
+			multiply_temp_variable = { FOE_audit_blackout_opportunist = 2 }
+		}
+		if = {
+			limit = {
+				count_triggers = {
+					amount = 2
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+				}
+			}
+			multiply_temp_variable = { FOE_audit_blackout_opportunist = 1.5 }
+		}
 		if = { limit = { has_idea = advanced_research_base } multiply_temp_variable = { FOE_audit_blackout_opportunist = 0.1 } }
 		if = { limit = { FOE_assignment_suits_blackout_opportunist = yes } multiply_temp_variable = { FOE_audit_blackout_opportunist = 1.5 } }
 		log = "FOE_ASSIGN [THIS.GetTag] class=industrialist candidate=blackout_opportunist weight=[?FOE_audit_blackout_opportunist] (zero=ineligible)"
@@ -4512,10 +5000,20 @@ FOE_roll_industrialist_subclass = {
 		seed = random
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_reactor_prophet = yes } }
-			modifier = { factor = 2 has_idea = advanced_research_base }
 			modifier = {
 				factor = 2
-				check_variable = { var = resource_produced@energy value = 15 compare = greater_than_or_equals }
+				OR = {
+					has_idea = advanced_research_base
+					check_variable = { var = resource_produced@energy value = 15 compare = greater_than_or_equals }
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = advanced_research_base
+					check_variable = { var = resource_produced@energy value = 15 compare = greater_than_or_equals }
+				}
 			}
 			modifier = { factor = 0.1 has_idea = tribal_society }
 			modifier = { factor = 0.1 has_idea = tribal_research_base }
@@ -4526,8 +5024,21 @@ FOE_roll_industrialist_subclass = {
 		# Generic fallback: nothing lowers the Autark.
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_autark = yes } }
-			modifier = { factor = 2 has_idea = enclave_economy }
-			modifier = { factor = 2 has_idea = closed_economy }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = enclave_economy
+					has_idea = closed_economy
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = enclave_economy
+					has_idea = closed_economy
+				}
+			}
 			modifier = { factor = 1.5 FOE_assignment_suits_autark = yes }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=industrialist selected=autark" }
 			FOE_initialize_autark = yes
@@ -4540,8 +5051,21 @@ FOE_roll_industrialist_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_merchant_prince = yes } }
-			modifier = { factor = 2 has_idea = free_trade }
-			modifier = { factor = 2 has_idea = export_focus }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = free_trade
+					has_idea = export_focus
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = free_trade
+					has_idea = export_focus
+				}
+			}
 			modifier = { factor = 0.1 has_idea = closed_economy }
 			modifier = { factor = 0.1 has_idea = steel_ranger_society }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=industrialist selected=merchant_prince" }
@@ -4555,8 +5079,21 @@ FOE_roll_industrialist_subclass = {
 		}
 		10 = {
 			modifier = { factor = 0 NOT = { FOE_can_assign_blackout_opportunist = yes } }
-			modifier = { factor = 2 has_idea = tribal_society }
-			modifier = { factor = 2 has_idea = tribal_research_base }
+			modifier = {
+				factor = 2
+				OR = {
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+				}
+			}
+			modifier = {
+				factor = 1.5
+				count_triggers = {
+					amount = 2
+					has_idea = tribal_society
+					has_idea = tribal_research_base
+				}
+			}
 			modifier = { factor = 0.1 has_idea = advanced_research_base }
 			modifier = { factor = 1.5 FOE_assignment_suits_blackout_opportunist = yes }
 			if = { limit = { has_global_flag = FOE_great_leader_assignment_audit } log = "FOE_ASSIGN [THIS.GetTag] class=industrialist selected=blackout_opportunist" }
