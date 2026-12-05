@@ -334,6 +334,8 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_scheme_supply_collapse_done
 	clr_country_flag = FOE_scheme_automated_assembly_done
 	clr_country_flag = FOE_scheme_override_signal_done
+	clr_country_flag = FOE_scheme_arsenal_reborn_done
+	clr_country_flag = FOE_scheme_steel_rain_done
 }
 
 FOE_log_antagonists = {
@@ -4872,9 +4874,9 @@ FOE_set_antagonist_formable_states = {
 # Alarm pool, after the first kill by the player's side: 10 Brothers in Arms, 11 Remnants of the Fallen, 12 Answer the
 # Armour, 13 Skyshield, 14 Naval Buildup, 15 Defence in Depth, 16 Scorched Earth, 17 Fortress Capital, and the facility
 # schemes (step 13, once per Antagonist, only while it controls the facility): 18 Arcane Ascendancy, 19 Balefire Barrage,
-# 20 War Foundries, 21 Supply Collapse, 22 Automated Assembly, 23 Override Signal (19, 21 and 23 are picked first whenever
-# they fit, without a draw).
-# To add one: raise end = 23 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
+# 20 War Foundries, 21 Supply Collapse, 22 Automated Assembly, 23 Override Signal, 24 Arsenal Reborn, 25 Steel Rain (19,
+# 21, 23 and 25 are picked first whenever they fit, without a draw).
+# To add one: raise end = 25 in the three loops of FOE_pick_scheme_from_pool and put the number in a pool
 # (FOE_weigh_scheme), then give it its need in FOE_get_scheme_need, its mission in FOE_set_scheme_mission and in the
 # decisions file, its payout in FOE_pay_antagonist_scheme, and its texts. The debug event foe_antagonists.16 starts any
 # scheme by number (raise its top number). The calendar, picker, no-repeat rule and logs are shared.
@@ -4913,8 +4915,8 @@ FOE_update_antagonist_schemes = {
 # Country scope, an Antagonist. Picks a scheme at random, weighted by need (FOE_get_scheme_need), and starts it. After
 # the first kill by the player's side (Alarm, global.FOE_alarm_defeats), every second scheme is an Alarm scheme: the first
 # one after the kill, then each one after a normal scheme (FOE_scheme_normal_due). On an Alarm turn the Balefire Barrage
-# comes first whenever it fits, then Supply Collapse, then Override Signal, without a draw. If no Alarm scheme fits on its
-# turn, it picks from the normal pool.
+# comes first whenever it fits, then Supply Collapse, Override Signal and Steel Rain, without a draw. If no Alarm scheme
+# fits on its turn, it picks from the normal pool.
 FOE_pick_antagonist_scheme = {
 	var:global.FOE_antagonist_player = {
 		set_temp_variable = { FOE_scheme_player_factories = num_of_factories }
@@ -4940,6 +4942,8 @@ FOE_pick_antagonist_scheme = {
 		set_temp_variable = { FOE_scheme_id = 21 }
 		FOE_pick_scheme_first = yes
 		set_temp_variable = { FOE_scheme_id = 23 }
+		FOE_pick_scheme_first = yes
+		set_temp_variable = { FOE_scheme_id = 25 }
 		FOE_pick_scheme_first = yes
 	}
 	if = {
@@ -4995,7 +4999,7 @@ FOE_pick_scheme_from_pool = {
 	set_temp_variable = { FOE_scheme_skip_last = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 23
+		end = 25
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
 		if = {
@@ -5009,7 +5013,7 @@ FOE_pick_scheme_from_pool = {
 	set_temp_variable = { FOE_scheme_total = 0 }
 	set_temp_variable = { FOE_scheme_id = 0 }
 	for_loop_effect = {
-		end = 23
+		end = 25
 		add_to_temp_variable = { FOE_scheme_id = 1 }
 		FOE_weigh_scheme = yes
 		if = {
@@ -5025,7 +5029,7 @@ FOE_pick_scheme_from_pool = {
 		multiply_temp_variable = { FOE_scheme_roll = FOE_scheme_total }
 		set_temp_variable = { FOE_scheme_id = 0 }
 		for_loop_effect = {
-			end = 23
+			end = 25
 			add_to_temp_variable = { FOE_scheme_id = 1 }
 			if = {
 				limit = { check_variable = { FOE_scheme_pick = 0 } }
@@ -5457,6 +5461,33 @@ FOE_get_scheme_need = {
 			set_temp_variable = { FOE_scheme_need = 100 }
 		}
 	}
+	# 24 Arsenal Reborn (once): it controls an Arms and Armour facility: 80, at peace or at war
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 24 } }
+		if = {
+			limit = {
+				NOT = { has_country_flag = FOE_scheme_arsenal_reborn_done }
+				FOE_controls_arms_facility = yes
+			}
+			set_temp_variable = { FOE_scheme_need = 80 }
+		}
+	}
+	# 25 Steel Rain (once): after Arsenal Reborn, while it controls an Arms and Armour facility and is at war with the
+	# player, who still controls its own capital state. FOE_pick_antagonist_scheme picks it first whenever it fits (after the
+	# other three strikes), so the 100 here only marks that it fits.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 25 } }
+		if = {
+			limit = {
+				has_country_flag = FOE_scheme_arsenal_reborn_done
+				NOT = { has_country_flag = FOE_scheme_steel_rain_done }
+				FOE_controls_arms_facility = yes
+				has_war_with = var:global.FOE_antagonist_player
+				var:global.FOE_antagonist_player = { FOE_holds_own_capital = yes }
+			}
+			set_temp_variable = { FOE_scheme_need = 100 }
+		}
+	}
 	# In a war with the player, no Pacification, Industrial Drive, Research Push, Military Buildup, Order from Chaos or
 	# Optimize Production
 	if = {
@@ -5514,6 +5545,10 @@ FOE_launch_antagonist_scheme = {
 		else_if = {
 			limit = { check_variable = { FOE_scheme_id = 23 } }
 			country_event = { id = foe_antagonists.23 }
+		}
+		else_if = {
+			limit = { check_variable = { FOE_scheme_id = 25 } }
+			country_event = { id = foe_antagonists.26 }
 		}
 	}
 	log = "FOE_SCHEME [THIS.GetTag] starts id=[?FOE_scheme_id] month=[?global.FOE_scheme_month] ring=[?FOE_antagonist_ring] turn=[?FOE_scheme_turn] alarm=[?global.FOE_alarm_defeats]"
@@ -5750,6 +5785,26 @@ FOE_set_scheme_mission = {
 		}
 		else = {
 			remove_targeted_decision = { target = PREV decision = FOE_scheme_override_signal }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 24 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_arsenal_reborn }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_arsenal_reborn }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 25 } }
+		if = {
+			limit = { check_variable = { FOE_scheme_mission_on = 1 } }
+			activate_targeted_decision = { target = PREV decision = FOE_scheme_steel_rain }
+		}
+		else = {
+			remove_targeted_decision = { target = PREV decision = FOE_scheme_steel_rain }
 		}
 	}
 }
@@ -6379,6 +6434,27 @@ FOE_pay_antagonist_scheme = {
 		}
 		log = "FOE_SCHEME [THIS.GetTag] pays id=23 states=[?FOE_scheme_states] swarms=[?FOE_uprising_swarms] colossi=[?FOE_uprising_colossi]"
 	}
+	# Arsenal Reborn: 2 Arms and Armour breakthrough points and +10% army organisation, for good
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 24 } }
+		set_country_flag = FOE_scheme_arsenal_reborn_done
+		add_breakthrough_points = {
+			specialization = specialization_land
+			value = 2
+		}
+		add_dynamic_modifier = { modifier = FOE_scheme_arsenal_reborn_modifier }
+		log = "FOE_SCHEME [THIS.GetTag] pays id=24 breakthroughs=2 army_org=0.1"
+	}
+	# Steel Rain: power armour drops around the player's capital (FOE_prepare_steel_rain now, FOE_drop_steel_rain a day
+	# later). Only while at war with the player; the mission is cancelled if the war ends, so the war check is a fallback.
+	else_if = {
+		limit = { check_variable = { FOE_scheme_id = 25 } }
+		if = {
+			limit = { has_war_with = var:global.FOE_antagonist_player }
+			FOE_prepare_steel_rain = yes
+		}
+		log = "FOE_SCHEME [THIS.GetTag] pays id=25"
+	}
 }
 
 # Country scope, an Antagonist (Override Signal). Picks up to 3 neighbouring states of the player's (FOE_pick_uprising_state)
@@ -6575,6 +6651,105 @@ FOE_pick_uprising_state = {
 		add_to_temp_variable = { FOE_uprising_count = 1 }
 	}
 	log = "FOE_SCHEME [THIS.GetTag] uprising_pick found=[?FOE_uprising_found] state=[?FOE_uprising_pick] factories=[?FOE_uprising_best] count=[?FOE_uprising_count]"
+}
+
+# Country scope, an Antagonist (Steel Rain). Gives it the first power armour if it lacks it, so create_unit has a design
+# to fill (better power armour it already has is used as normal), and the locked "Steel Rain" design of 6 power armour
+# battalions. The divisions drop a day later (foe_antagonists.28), once the design exists.
+FOE_prepare_steel_rain = {
+	set_country_flag = FOE_scheme_steel_rain_done
+	if = {
+		limit = { NOT = { has_tech = stripped_pa_tech } }
+		set_technology = {
+			stripped_pa_tech = 1
+			popup = no
+		}
+	}
+	if = {
+		limit = { NOT = { has_template = "Steel Rain" } }
+		division_template = {
+			name = "Steel Rain"
+			is_locked = yes
+			regiments = {
+				power_armour = { x = 0 y = 0 }
+				power_armour = { x = 0 y = 1 }
+				power_armour = { x = 0 y = 2 }
+				power_armour = { x = 1 y = 0 }
+				power_armour = { x = 1 y = 1 }
+				power_armour = { x = 1 y = 2 }
+			}
+		}
+	}
+	country_event = { id = foe_antagonists.28 days = 1 }
+}
+
+# Country scope, an Antagonist, a day after Steel Rain pays (foe_antagonists.28). Drops "Steel Rain" power armour
+# divisions around the player's capital: 1 per 5 of the player's factories (4 to 20), half in the capital state and the
+# rest spread evenly over the states next to it that the player controls (all in the capital if there are none). Control
+# of the capital does not change: the divisions have to take it. Only while still at war with the player, who gets an
+# event naming the capital. Right before the drop the Antagonist gets a 30-day spirit (-90% out-of-supply penalty, +200
+# hours of supply grace), so the dropped divisions stay combat effective while cut off. FOE_steel_rain_made = how many,
+# for the log.
+FOE_drop_steel_rain = {
+	set_temp_variable = { FOE_steel_rain_made = 0 }
+	if = {
+		limit = { has_war_with = var:global.FOE_antagonist_player }
+		add_dynamic_modifier = {
+			modifier = FOE_scheme_steel_rain_supply_modifier
+			days = 30
+		}
+		var:global.FOE_antagonist_player = {
+			set_temp_variable = { FOE_steel_rain_total = num_of_factories }
+			divide_temp_variable = { FOE_steel_rain_total = 5 }
+			round_temp_variable = FOE_steel_rain_total
+			clamp_temp_variable = { var = FOE_steel_rain_total min = 4 max = 20 }
+			set_temp_variable = { FOE_steel_rain_states_left = 0 }
+			capital_scope = {
+				every_neighbor_state = {
+					limit = { is_controlled_by = var:global.FOE_antagonist_player }
+					add_to_temp_variable = { FOE_steel_rain_states_left = 1 }
+				}
+			}
+			set_temp_variable = { FOE_steel_rain_here = FOE_steel_rain_total }
+			if = {
+				limit = { check_variable = { FOE_steel_rain_states_left > 0 } }
+				divide_temp_variable = { FOE_steel_rain_here = 2 }
+				round_temp_variable = FOE_steel_rain_here
+			}
+			set_temp_variable = { FOE_steel_rain_left = FOE_steel_rain_total }
+			subtract_from_temp_variable = { FOE_steel_rain_left = FOE_steel_rain_here }
+			capital_scope = {
+				FOE_create_steel_rain_divisions = yes
+				# Each neighbour takes its share of what is left, so the last one takes the rest
+				every_neighbor_state = {
+					limit = { is_controlled_by = var:global.FOE_antagonist_player }
+					set_temp_variable = { FOE_steel_rain_here = FOE_steel_rain_left }
+					divide_temp_variable = { FOE_steel_rain_here = FOE_steel_rain_states_left }
+					round_temp_variable = FOE_steel_rain_here
+					subtract_from_temp_variable = { FOE_steel_rain_left = FOE_steel_rain_here }
+					FOE_create_steel_rain_divisions = yes
+					subtract_from_temp_variable = { FOE_steel_rain_states_left = 1 }
+				}
+			}
+			country_event = { id = foe_antagonists.27 }
+		}
+	}
+	log = "FOE_SCHEME [THIS.GetTag] steel_rain_drops divisions=[?FOE_steel_rain_made]"
+}
+
+# State scope; ROOT is the Antagonist. Drops FOE_steel_rain_here "Steel Rain" divisions in this state for
+# FOE_drop_steel_rain.
+FOE_create_steel_rain_divisions = {
+	while_loop_effect = {
+		limit = { check_variable = { FOE_steel_rain_here > 0 } }
+		create_unit = {
+			division = "name = \"Steel Rain\" division_template = \"Steel Rain\" start_experience_factor = 0.5 start_equipment_factor = 1.0"
+			owner = ROOT
+			allow_spawning_on_enemy_provs = yes
+		}
+		subtract_from_temp_variable = { FOE_steel_rain_here = 1 }
+		add_to_temp_variable = { FOE_steel_rain_made = 1 }
+	}
 }
 
 # Country scope, the player (Balefire Barrage). Marks the state it controls with the most factories (civilian, military
