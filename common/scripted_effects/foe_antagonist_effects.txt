@@ -2899,6 +2899,24 @@ FOE_log_reserves = {
 	}
 	log = "FOE_RESERVES [THIS.GetTag] value=[?FOE_army_value] layout=[?FOE_layout_value] strength=[?FOE_log_strength] xp=[?FOE_log_xp] political=[?FOE_log_political] civilian=[?FOE_log_civilian] cores=[?FOE_log_cores] ships=[?num_ships] couriers=[?FOE_log_couriers] couriers_needed=[?FOE_log_couriers_needed] couriers_spare=[?num_equipment@courier_equipment]"
 
+	# Air: deployed planes, planes in the stockpile (the four airframe archetypes), air base levels in controlled states
+	# (150 planes per level, fchanges_defines.lua) and whether foe_ai_air_designs gave it a fighter design (1 = yes)
+	set_temp_variable = { FOE_log_plane_stock = num_equipment@light_plane_airframe }
+	add_to_temp_variable = { FOE_log_plane_stock = num_equipment@large_plane_airframe }
+	add_to_temp_variable = { FOE_log_plane_stock = num_equipment@airship_airframe }
+	add_to_temp_variable = { FOE_log_plane_stock = num_equipment@helicopter_airframe }
+	set_temp_variable = { FOE_log_air_bases = 0 }
+	every_owned_state = {
+		limit = { is_controlled_by = PREV }
+		add_to_temp_variable = { FOE_log_air_bases = building_level@air_base }
+	}
+	set_temp_variable = { FOE_log_fighter_design = 0 }
+	if = {
+		limit = { FOE_has_scheme_fighter_design = yes }
+		set_temp_variable = { FOE_log_fighter_design = 1 }
+	}
+	log = "FOE_AIR [THIS.GetTag] planes=[?num_deployed_planes] stock=[?FOE_log_plane_stock] air_bases=[?FOE_log_air_bases] fighter_design=[?FOE_log_fighter_design]"
+
 	set_temp_variable = { FOE_log_water = resource@water }
 	set_temp_variable = { FOE_log_energy = resource@energy }
 	set_temp_variable = { FOE_log_metal = resource@metal }

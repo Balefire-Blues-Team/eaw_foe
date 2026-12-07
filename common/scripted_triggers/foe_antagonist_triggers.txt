@@ -208,10 +208,15 @@ FOE_antagonist_holds_back_wars = {
 }
 
 # Country scope, with the target as FROM. Used by DIPLOMACY_WAR_ENABLE_TRIGGER and DIPLOMACY_GENERATE_WARGOAL_ENABLE_TRIGGER
-# (diplomacy_scripted_triggers.txt): while its own wars are held back, an Antagonist can't declare war or justify war goals.
-# The exceptions are wars that the story pushes with declare_war strategies (common/ai_strategy/EYE.txt and ERA.txt).
+# (diplomacy_scripted_triggers.txt): an Antagonist can't declare war or justify war goals while its own wars are held back,
+# and never against another Antagonist. The exceptions are wars that the story pushes with declare_war strategies
+# (common/ai_strategy/EYE.txt and ERA.txt).
 FOE_antagonist_cannot_start_war = {
-	FOE_antagonist_holds_back_wars = yes
+	has_country_flag = FOE_antagonist
+	OR = {
+		FOE_antagonist_holds_back_wars = yes
+		FROM = { has_country_flag = FOE_antagonist }
+	}
 	NOT = {
 		OR = {
 			AND = {
