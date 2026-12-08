@@ -3094,6 +3094,122 @@ FOE_set_antagonist_research_idea = {
 	}
 }
 
+# Country scope (ROOT), an Antagonist. Monthly. Antagonists build planes but hardly any air bases, so once their bases
+# are full the planes pile up in the stockpile. While its deployed planes fill 90% of the air base capacity in its own
+# controlled states and 150+ planes (one level's worth) wait in stock, it gets one free air base level per 150 stocked
+# planes, at most 10 a month (FOE_pick_antagonist_air_base_state picks where). Both modes.
+FOE_update_antagonist_air_bases = {
+	set_temp_variable = { FOE_air_stock = num_equipment@light_plane_airframe }
+	add_to_temp_variable = { FOE_air_stock = num_equipment@large_plane_airframe }
+	add_to_temp_variable = { FOE_air_stock = num_equipment@airship_airframe }
+	add_to_temp_variable = { FOE_air_stock = num_equipment@helicopter_airframe }
+	set_temp_variable = { FOE_air_capacity = 0 }
+	every_owned_state = {
+		limit = { is_controlled_by = ROOT }
+		add_to_temp_variable = { FOE_air_capacity = building_level@air_base }
+	}
+	multiply_temp_variable = { FOE_air_capacity = 150 }
+	set_temp_variable = { FOE_air_full = FOE_air_capacity }
+	multiply_temp_variable = { FOE_air_full = 0.9 }
+	set_temp_variable = { FOE_air_deployed = num_deployed_planes }
+
+	if = {
+		limit = {
+			NOT = { check_variable = { FOE_air_stock < 150 } }
+			NOT = { check_variable = { FOE_air_deployed < FOE_air_full } }
+		}
+		set_temp_variable = { FOE_air_stock_before = FOE_air_stock }
+		set_temp_variable = { FOE_air_added = 0 }
+		set_temp_variable = { FOE_air_room = 1 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { FOE_air_added < 10 }
+				NOT = { check_variable = { FOE_air_stock < 150 } }
+				check_variable = { FOE_air_room = 1 }
+			}
+			FOE_pick_antagonist_air_base_state = yes
+			if = {
+				limit = { check_variable = { FOE_air_best > 0 } }
+				var:FOE_air_pick = {
+					set_temp_variable = { FOE_air_level_before = building_level@air_base }
+					add_building_construction = {
+						type = air_base
+						level = 1
+						instant_build = yes
+					}
+					if = {
+						limit = { check_variable = { building_level@air_base > FOE_air_level_before } }
+						log = "FOE_AIR_BASES [ROOT.GetTag] state=[THIS.GetName] level=[?building_level@air_base] score=[?FOE_air_best]"
+					}
+					else = {
+						# Stops the loop instead of stacking every level on the same state
+						set_temp_variable = { FOE_air_room = 0 }
+						log = "FOE_AIR_BASES [ROOT.GetTag] state=[THIS.GetName] level did not change, stopped"
+					}
+				}
+				if = {
+					limit = { check_variable = { FOE_air_room = 1 } }
+					add_to_temp_variable = { FOE_air_added = 1 }
+					subtract_from_temp_variable = { FOE_air_stock = 150 }
+				}
+			}
+			else = {
+				set_temp_variable = { FOE_air_room = 0 }
+			}
+		}
+		log = "FOE_AIR_BASES [THIS.GetTag] added=[?FOE_air_added] room=[?FOE_air_room] stock=[?FOE_air_stock_before] deployed=[?FOE_air_deployed] capacity=[?FOE_air_capacity]"
+	}
+}
+
+# Country scope (ROOT), an Antagonist. Temp FOE_air_pick = the state for its next free air base level, FOE_air_best = that
+# state's score (0 = no room left). Only its own core states that it controls, below level 10. Best first: states bordering
+# the player (at peace too), states bordering a country it is at war with, its capital, states next to its capital (in
+# those four, the highest air base level first), then any other core state, the one with the most factories first.
+FOE_pick_antagonist_air_base_state = {
+	set_temp_variable = { FOE_air_best = 0 }
+	set_temp_variable = { FOE_air_pick = 0 }
+	every_owned_state = {
+		limit = {
+			is_controlled_by = ROOT
+			is_core_of = ROOT
+			check_variable = { building_level@air_base < 10 }
+		}
+		# The group in thousands, plus the tie-break
+		set_temp_variable = { FOE_air_score = building_level@air_base }
+		if = {
+			limit = { any_neighbor_state = { is_owned_by = var:global.FOE_antagonist_player } }
+			add_to_temp_variable = { FOE_air_score = 5000 }
+		}
+		else_if = {
+			limit = { any_neighbor_state = { owner = { has_war_with = ROOT } } }
+			add_to_temp_variable = { FOE_air_score = 4000 }
+		}
+		else_if = {
+			limit = { is_capital = yes }
+			add_to_temp_variable = { FOE_air_score = 3000 }
+		}
+		else_if = {
+			limit = {
+				any_neighbor_state = {
+					is_capital = yes
+					is_owned_by = ROOT
+				}
+			}
+			add_to_temp_variable = { FOE_air_score = 2000 }
+		}
+		else = {
+			set_temp_variable = { FOE_air_score = building_level@industrial_complex }
+			add_to_temp_variable = { FOE_air_score = building_level@arms_factory }
+			add_to_temp_variable = { FOE_air_score = 1000 }
+		}
+		if = {
+			limit = { check_variable = { FOE_air_score > FOE_air_best } }
+			set_temp_variable = { FOE_air_best = FOE_air_score }
+			set_temp_variable = { FOE_air_pick = THIS }
+		}
+	}
+}
+
 #Determine if Confrontation can happen this month
 FOE_update_antagonist_confrontation = {
 	set_temp_variable = { FOE_contact_wait = 6 }
@@ -6195,6 +6311,7 @@ FOE_pay_antagonist_scheme = {
 	# has their tech, else light_2 and heavy_1), and a dockyard in a random coastal state it holds
 	else_if = {
 		limit = { check_variable = { FOE_scheme_id = 14 } }
+		set_temp_variable = { FOE_scheme_ships_before = num_ships }
 		set_temp_variable = { FOE_scheme_light = 2 }
 		set_temp_variable = { FOE_scheme_heavy = 1 }
 		if = {
@@ -6205,20 +6322,27 @@ FOE_pay_antagonist_scheme = {
 				}
 			}
 			set_temp_variable = { FOE_scheme_light = 4 }
-			create_ship = {
-				type = ship_hull_foe_light_4
-				equipment_variant = "Equestrian Frigate"
-				creator = OWE
-				amount = 4
-			}
 		}
-		else = {
-			create_ship = {
-				type = ship_hull_foe_light_2
-				equipment_variant = "Wasteland Destroyer"
-				creator = OWE
-				amount = 4
+		# One ship per create_ship: amount gave only one ship in game
+		set_temp_variable = { FOE_scheme_ship_count = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { FOE_scheme_ship_count < 4 } }
+			if = {
+				limit = { check_variable = { FOE_scheme_light = 4 } }
+				create_ship = {
+					type = ship_hull_foe_light_4
+					equipment_variant = "Equestrian Frigate"
+					creator = OWE
+				}
 			}
+			else = {
+				create_ship = {
+					type = ship_hull_foe_light_2
+					equipment_variant = "Wasteland Destroyer"
+					creator = OWE
+				}
+			}
+			add_to_temp_variable = { FOE_scheme_ship_count = 1 }
 		}
 		if = {
 			limit = { has_tech = foe_heavy_navy_hull_tech_2 }
@@ -6260,7 +6384,7 @@ FOE_pay_antagonist_scheme = {
 			}
 			set_temp_variable = { FOE_scheme_dockyard = THIS }
 		}
-		log = "FOE_SCHEME [THIS.GetTag] pays id=14 light=[?FOE_scheme_light] heavy=[?FOE_scheme_heavy] dockyard=[?FOE_scheme_dockyard]"
+		log = "FOE_SCHEME [THIS.GetTag] pays id=14 light=[?FOE_scheme_light] heavy=[?FOE_scheme_heavy] dockyard=[?FOE_scheme_dockyard] ships_before=[?FOE_scheme_ships_before] ships_after=[?num_ships]"
 	}
 	# Defence in Depth: +2 bunkers on every province of each state behind its front
 	else_if = {
@@ -6925,17 +7049,28 @@ FOE_prepare_iron_armada = {
 				rear_1_custom_slot = empty
 			}
 		}
-		create_ship = {
-			type = ship_hull_foe_light_2
-			equipment_variant = "Armada Gunboat"
-			amount = 12
+		# One ship per create_ship: amount gave only one ship in game (Naval Buildup)
+		set_temp_variable = { FOE_armada_ships_before = num_ships }
+		set_temp_variable = { FOE_armada_count = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { FOE_armada_count < 12 } }
+			create_ship = {
+				type = ship_hull_foe_light_2
+				equipment_variant = "Armada Gunboat"
+			}
+			add_to_temp_variable = { FOE_armada_count = 1 }
 		}
-		create_ship = {
-			type = ship_hull_foe_heavy_1
-			equipment_variant = "Armada Ironclad"
-			amount = 3
+		set_temp_variable = { FOE_armada_count = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { FOE_armada_count < 3 } }
+			create_ship = {
+				type = ship_hull_foe_heavy_1
+				equipment_variant = "Armada Ironclad"
+			}
+			add_to_temp_variable = { FOE_armada_count = 1 }
 		}
-		set_temp_variable = { FOE_armada_ships = 15 }
+		set_temp_variable = { FOE_armada_ships = num_ships }
+		subtract_from_temp_variable = { FOE_armada_ships = FOE_armada_ships_before }
 	}
 	country_event = { id = foe_antagonists.31 days = 1 }
 }
