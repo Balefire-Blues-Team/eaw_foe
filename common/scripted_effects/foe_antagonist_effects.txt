@@ -224,6 +224,9 @@ FOE_make_antagonist = {
 		foe_naval_invasion_tech_1 = 1		# Raiding Boats
 		popup = no
 	}
+	set_temp_variable = { FOE_army_plan_score = 1 }
+	FOE_set_antagonist_army_plan = yes
+	set_temp_variable = { FOE_army_plan_score = 0 }
 	FOE_set_antagonist_formable_states = yes
 	FOE_update_antagonist_assessment = yes
 	if = {
@@ -290,6 +293,14 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_antagonist_low_reserves
 	clr_country_flag = FOE_antagonist_finale_reserves
 	clr_country_flag = FOE_antagonist_pushing
+	# Army plan: the AI picks its own doctrines again (granted doctrines stay)
+	clr_country_flag = FOE_army_plan
+	clr_country_flag = FOE_army_plan_great_war
+	clr_country_flag = FOE_army_plan_armoured
+	clr_country_flag = FOE_army_plan_robots
+	clr_country_flag = FOE_army_plan_doctrines
+	clr_country_flag = FOE_army_plan_sf_doctrine
+	clear_variable = FOE_army_plan
 	every_country = {
 		limit = {
 			OR = {
@@ -2047,6 +2058,42 @@ FOE_give_antagonist_designs = {
 		}
 		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the mechanized design"
 	}
+	# Armoured Assault Division (army plans, 2026-12-08): 2 tank columns (tanks are the armor group, which takes no
+	# demolitions team) and 3 columns of APC + motorized with a team each
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			has_tech = tank_tech_1
+			has_tech = truck_tech_1
+			has_tech = bike_tech_1
+			has_tech = demolitions_weaponry_tech
+			NOT = { has_country_flag = FOE_antagonist_armoured_design }
+		}
+		set_country_flag = FOE_antagonist_armoured_design
+		division_template = {
+			name = "Armoured Assault Division"
+			role = tank
+			priority = 2
+			regiments = {
+				tank = { x = 0 y = 0 }
+				tank = { x = 0 y = 1 }
+				tank = { x = 1 y = 0 }
+				tank = { x = 1 y = 1 }
+				apc = { x = 2 y = 0 }
+				motorized = { x = 2 y = 1 }
+				apc = { x = 3 y = 0 }
+				motorized = { x = 3 y = 1 }
+				apc = { x = 4 y = 0 }
+				motorized = { x = 4 y = 1 }
+			}
+			regimental_support = {
+				demolitions_support = { x = 2 y = 0 }
+				demolitions_support = { x = 3 y = 0 }
+				demolitions_support = { x = 4 y = 0 }
+			}
+		}
+		log = "FOE_ANTAGONIST_DESIGN [THIS.GetTag] gets the armoured design"
+	}
 	if = {
 		limit = {
 			has_country_flag = FOE_antagonist
@@ -3207,6 +3254,154 @@ FOE_pick_antagonist_air_base_state = {
 			set_temp_variable = { FOE_air_best = FOE_air_score }
 			set_temp_variable = { FOE_air_pick = THIS }
 		}
+	}
+}
+
+# Army plans (pilot, 2026-12-08). Each Antagonist may follow a hidden plan: what to research, which divisions to build
+# and which doctrines it gets. FOE_army_plan: 1 = Great War Assault, 2 = Armoured Fist, 3 = Robot Legion (0 or unset =
+# none: the AI does as before). Flags: FOE_army_plan (any plan; the doctrine AI picks nothing while it is set) and
+# FOE_army_plan_great_war / _armoured / _robots (the ai_strategy blocks in foe_antagonist_strategies.txt).
+# Hand-picks (tag + focus path) win and are checked every month, so the plan follows the path. Otherwise a stop-gap score
+# runs once, when the nation becomes an Antagonist (temp FOE_army_plan_score = 1). In the pilot, wasteland_warfare
+# nations get no plan (their plans, Horde and Raider Warband, aren't built yet).
+FOE_set_antagonist_army_plan = {
+	set_temp_variable = { FOE_plan_new = 0 }
+	if = {
+		limit = { has_variable = FOE_army_plan }
+		set_temp_variable = { FOE_plan_new = FOE_army_plan }
+	}
+	# Hand-picks
+	if = {
+		limit = { original_tag = NCG }
+		if = {
+			limit = { has_country_flag = NCG_visionary_flag }
+			set_temp_variable = { FOE_plan_new = 3 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+	}
+	# Stop-gap score. Armoured Fist needs the vehicle Settler level (trucks, APCs and tanks need it), Great War Assault
+	# the infantry Settler level (energy weapons need it); nations with neither get no plan
+	else_if = {
+		limit = {
+			check_variable = { FOE_army_plan_score = 1 }
+			NOT = { has_doctrine = wasteland_warfare }
+		}
+		if = {
+			limit = {
+				num_of_factories > 29
+				has_tech = vehicles_tech_level_settler
+			}
+			set_temp_variable = { FOE_plan_new = 2 }
+		}
+		else_if = {
+			limit = { has_tech = infantry_tech_level_settler }
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 0 }
+		}
+	}
+	if = {
+		limit = { NOT = { check_variable = { FOE_army_plan = FOE_plan_new } } }
+		clr_country_flag = FOE_army_plan
+		clr_country_flag = FOE_army_plan_great_war
+		clr_country_flag = FOE_army_plan_armoured
+		clr_country_flag = FOE_army_plan_robots
+		clr_country_flag = FOE_army_plan_doctrines
+		clr_country_flag = FOE_army_plan_sf_doctrine
+		set_variable = { FOE_army_plan = FOE_plan_new }
+		if = {
+			limit = { check_variable = { FOE_plan_new = 1 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_great_war
+		}
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 2 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_armoured
+		}
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 3 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_robots
+		}
+		log = "FOE_ARMY_PLAN [THIS.GetTag] plan=[?FOE_plan_new] (1 Great War Assault, 2 Armoured Fist, 3 Robot Legion, 0 none) factories=[?num_of_factories]"
+	}
+}
+
+# Monthly, every Antagonist: hand-picks may switch the plan; from 1 January 1236 the plan's doctrines are granted once
+# (again after a switch), and the special forces grand doctrine as soon as the nation has a special forces unit.
+FOE_update_antagonist_army_plan = {
+	FOE_set_antagonist_army_plan = yes
+	if = {
+		limit = {
+			has_country_flag = FOE_army_plan
+			date > 1235.12.31
+		}
+		if = {
+			limit = { NOT = { has_country_flag = FOE_army_plan_doctrines } }
+			FOE_grant_army_plan_doctrines = yes
+		}
+		else = {
+			FOE_grant_army_plan_sf_doctrine = yes
+		}
+	}
+}
+
+# The plan's grand doctrine and one subdoctrine per track (set_grand_doctrine replaces the one in the slot)
+FOE_grant_army_plan_doctrines = {
+	set_country_flag = FOE_army_plan_doctrines
+	if = {
+		limit = { has_country_flag = FOE_army_plan_great_war }
+		set_grand_doctrine = great_war_doctrine
+		set_sub_doctrine = prewar_tactics
+		set_sub_doctrine = demolition_support
+		set_sub_doctrine = armored_spearhead
+		set_sub_doctrine = grand_battle_plan
+	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_armoured }
+		set_grand_doctrine = industrial_warfare
+		set_sub_doctrine = technological_supremacy
+		set_sub_doctrine = robot_companions
+		set_sub_doctrine = armored_spearhead
+		set_sub_doctrine = factory_slaves_doctrine
+	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_robots }
+		set_grand_doctrine = industrial_warfare
+		set_sub_doctrine = technological_supremacy
+		set_sub_doctrine = robot_companions
+		set_sub_doctrine = robot_primacy
+		set_sub_doctrine = factory_slaves_doctrine
+	}
+	log = "FOE_ARMY_PLAN_DOCTRINES [THIS.GetTag] plan=[?FOE_army_plan] land doctrines granted"
+	FOE_grant_army_plan_sf_doctrine = yes
+}
+
+# Special forces grand doctrine: Elite Detachments for all three pilot plans, once the nation has a special forces unit
+# (the doctrine's own condition). The special forces subdoctrines stay with the AI.
+FOE_grant_army_plan_sf_doctrine = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = FOE_army_plan_sf_doctrine }
+			OR = {
+				has_tech = spec_ops_equipment_tech_1
+				has_tech = tech_pegasi
+				has_tech = tech_talons
+				has_tech = tech_ironpaws
+				has_tech = tech_legion
+				has_tech = tech_yaks
+				has_tech = tech_alicorns
+				has_tech = stripped_pa_tech
+				has_tech = COL_universal_combat_drugs_tech
+			}
+		}
+		set_country_flag = FOE_army_plan_sf_doctrine
+		set_grand_doctrine = sf_elite_detachments
+		log = "FOE_ARMY_PLAN_DOCTRINES [THIS.GetTag] plan=[?FOE_army_plan] special forces doctrine granted"
 	}
 }
 
@@ -8167,4 +8362,19 @@ FOE_debug_long_war = {
 FOE_debug_alarm = {
 	set_temp_variable = { FOE_ring = 0 }
 	FOE_raise_alarm = yes
+}
+
+# Debug, console only: "effect TAG FOE_debug_army_plan" (any TAG) picks TAG's army plan (hand-pick, else the score, as
+# when it becomes an Antagonist) and grants the plan's doctrines now, whatever the date. Run it again after a path
+# flag changes (e.g. NCG_visionary_flag). See the FOE_ARMY_PLAN lines in game.log.
+FOE_debug_army_plan = {
+	set_temp_variable = { FOE_army_plan_score = 1 }
+	FOE_set_antagonist_army_plan = yes
+	if = {
+		limit = {
+			has_country_flag = FOE_army_plan
+			NOT = { has_country_flag = FOE_army_plan_doctrines }
+		}
+		FOE_grant_army_plan_doctrines = yes
+	}
 }
