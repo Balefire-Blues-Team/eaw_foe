@@ -612,7 +612,7 @@ SEZ_reconstruction_authority_cat = {
 
 	# an Upgrade Point for a district of Princessyn
 	SEZ_queue_district_works = {
-		icon = GFX_decision_unknown
+		icon = GFX_decision_SEZ_queue_district_works
 		state_target = yes
 		target_array = owned_states
 		on_map_mode = map_and_decisions_view
@@ -656,7 +656,7 @@ SEZ_reconstruction_authority_cat = {
 
 	# against a power from outside Severyana
 	SEZ_invoke_hold_the_line = {
-		icon = GFX_decision_unknown
+		icon = GFX_decision_SEZ_invoke_hold_the_line
 		cost = 50
 		fire_only_once = no
 		days_re_enable = 365
@@ -687,7 +687,7 @@ SEZ_reconstruction_authority_cat = {
 
 	# Unrestricted: the Reverse Want-It-Need-It megaspell, aimed
 	SEZ_fire_the_deterrent_field = {
-		icon = GFX_decision_unknown
+		icon = GFX_decision_SEZ_fire_the_deterrent_field
 		state_target = yes
 		target_array = owned_states
 		on_map_mode = map_and_decisions_view
@@ -815,6 +815,68 @@ SEZ_reconstruction_authority_cat = {
 			modifier = {
 				factor = 0
 				has_political_power < 150
+			}
+		}
+	}
+}
+
+princessyn_resistance_cat = {
+
+	princessyn_stand_against_the_unifier = {
+		icon = rifles
+		cost = 0
+
+		allowed = {
+			OR = {
+				original_tag = NSU
+				original_tag = NVS
+				original_tag = AMR
+			}
+		}
+		target_root_trigger = {
+			is_subject = no
+			NOT = { has_country_flag = princessyn_stood_against_unifier_flag }
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { tag = ROOT }
+				SEZ_is_princessyn_unifier = yes
+				OR = {
+					has_offensive_war_with = NSU
+					has_offensive_war_with = NVS
+					has_offensive_war_with = AMR
+				}
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { is_subject_of = ROOT }
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+
+		days_remove = 5
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision princessyn_stand_against_the_unifier on [From.GetName]"
+			set_country_flag = princessyn_stood_against_unifier_flag
+			every_state = {
+				limit = {
+					SEZ_is_princessyn_district = yes
+					NOT = { is_owned_by = ROOT }
+				}
+				add_claim_by = ROOT
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					FROM = { exists = yes }
+					NOT = { has_war_with = FROM }
+				}
+				declare_war_on = {
+					target = FROM
+					type = take_claimed_state
+				}
 			}
 		}
 	}
