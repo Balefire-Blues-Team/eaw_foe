@@ -301,6 +301,8 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_army_plan_horde
 	clr_country_flag = FOE_army_plan_raider
 	clr_country_flag = FOE_army_plan_steel
+	clr_country_flag = FOE_army_plan_talons
+	clr_country_flag = FOE_army_plan_legion
 	clr_country_flag = FOE_army_plan_doctrines
 	clr_country_flag = FOE_army_plan_sf_doctrine
 	clear_variable = FOE_army_plan
@@ -3261,9 +3263,10 @@ FOE_pick_antagonist_air_base_state = {
 
 # Army plans (pilot, 2026-12-08). Each Antagonist may follow a hidden plan: what to research, which divisions to build
 # and which doctrines it gets. FOE_army_plan: 1 = Great War Assault, 2 = Armoured Fist, 3 = Robot Legion, 4 = Wasteland
-# Horde, 5 = Raider Warband, 6 = Steel Brigade (0 or unset = none: the AI does as before). Flags: FOE_army_plan (any
-# plan; the doctrine AI picks nothing while it is set) and FOE_army_plan_great_war / _armoured / _robots / _horde /
-# _raider / _steel (the ai_strategy blocks in foe_antagonist_strategies.txt).
+# Horde, 5 = Raider Warband, 6 = Steel Brigade, 7 = Talon Company, 8 = Legion (0 or unset = none: the AI does as
+# before). Flags: FOE_army_plan (any plan; the doctrine AI picks nothing while it is set) and FOE_army_plan_great_war /
+# _armoured / _robots / _horde / _raider / _steel / _talons / _legion (the ai_strategy blocks in
+# foe_antagonist_strategies.txt).
 # Hand-picks (tag + focus path) win and are checked every month, so the plan follows the path. Otherwise a stop-gap score
 # runs once, when the nation becomes an Antagonist (temp FOE_army_plan_score = 1). The score is temporary: the goal is
 # a hand-pick for every nation and path.
@@ -3283,6 +3286,288 @@ FOE_set_antagonist_army_plan = {
 		else = {
 			set_temp_variable = { FOE_plan_new = 1 }
 		}
+	}
+	# Hand-picks, batch 1 (2026-12-09)
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = AJR
+				original_tag = COM
+				original_tag = ERM
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 6 }
+	}
+	else_if = {
+		limit = { original_tag = CAL }
+		set_temp_variable = { FOE_plan_new = 4 }
+	}
+	else_if = {
+		limit = { original_tag = COC }
+		if = {
+			limit = { has_completed_focus = COC_rolling_thunder_doctrine }
+			set_temp_variable = { FOE_plan_new = 5 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+	}
+	else_if = {
+		limit = { original_tag = COL }
+		set_temp_variable = { FOE_plan_new = 3 }
+	}
+	else_if = {
+		limit = { original_tag = COR }
+		set_temp_variable = { FOE_plan_new = 2 }
+	}
+	else_if = {
+		limit = { original_tag = ERA }
+		set_temp_variable = { FOE_plan_new = 5 }
+	}
+	# EYE by army branch; the later choice (merc / raider / slave army) wins over the start choice
+	else_if = {
+		limit = { original_tag = EYE }
+		if = {
+			limit = {
+				OR = {
+					has_completed_focus = EYE_merc_army
+					has_completed_focus = EYE_raider_army
+				}
+			}
+			set_temp_variable = { FOE_plan_new = 2 }
+		}
+		else_if = {
+			limit = { has_completed_focus = EYE_slave_army }
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+		else_if = {
+			limit = { has_completed_focus = EYE_army_raider_start }
+			set_temp_variable = { FOE_plan_new = 2 }
+		}
+		else_if = {
+			limit = { has_completed_focus = EYE_army_slave_start }
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+	}
+	# Hand-picks, batch 2 (2026-12-09). FSR and SEZ: no plan (their own army AI uses the generic robot roles, which every
+	# plan's exclusive block would cut)
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = FSR
+				original_tag = SEZ
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 0 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = GUN
+				original_tag = MAS
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 1 }
+	}
+	else_if = {
+		limit = { original_tag = KHA }
+		if = {
+			limit = { has_completed_focus = KHA_adopt_pony_tactics }
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = LEG
+				original_tag = MSR
+				original_tag = MWN
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 6 }
+	}
+	else_if = {
+		limit = { original_tag = LIT }
+		if = {
+			limit = { has_completed_focus = LIT_enclavists_wins }
+			set_temp_variable = { FOE_plan_new = 6 }
+		}
+		else_if = {
+			limit = { has_completed_focus = LIT_mass_inf_focus }
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+	}
+	else_if = {
+		limit = { original_tag = MRA }
+		if = {
+			limit = {
+				OR = {
+					has_completed_focus = MRA_elections
+					has_completed_focus = MRA_wasteland_rangers
+				}
+			}
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 5 }
+		}
+	}
+	# Hand-picks, batch 3 (2026-12-09)
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = MWY
+				original_tag = OAX
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = NEV
+				original_tag = NEC
+				original_tag = NEN
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 6 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = NAC
+				original_tag = NMZ
+				original_tag = NVR
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 4 }
+	}
+	else_if = {
+		limit = { original_tag = OAP }
+		if = {
+			limit = { has_completed_focus = OAP_return_to_tradition }
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+	}
+	# Hand-picks, batch 4 (2026-12-09)
+	else_if = {
+		limit = { original_tag = PRA }
+		if = {
+			limit = {
+				OR = {
+					has_completed_focus = PRA_elections
+					has_completed_focus = PRA_wasteland_rangers
+				}
+			}
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 5 }
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = PVG
+				original_tag = RSH
+				original_tag = SDF
+				original_tag = SDI
+				original_tag = SHP
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 4 }
+	}
+	else_if = {
+		limit = { original_tag = RST }
+		if = {
+			limit = { has_completed_focus = RST_legionary_model }
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+	}
+	else_if = {
+		limit = { original_tag = RWK }
+		set_temp_variable = { FOE_plan_new = 1 }
+	}
+	else_if = {
+		limit = { original_tag = SHA }
+		if = {
+			limit = { has_completed_focus = NCR_standing_army_path }
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+	}
+	else_if = {
+		limit = { original_tag = SLV }
+		if = {
+			limit = { has_completed_focus = SLV_A_conventional_approach }
+			set_temp_variable = { FOE_plan_new = 2 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+	}
+	# Hand-picks, batch 5 (2026-12-09). UNI: no plan (its own AI builds only alicorns; a plan would steer its research away)
+	else_if = {
+		limit = { original_tag = UNI }
+		set_temp_variable = { FOE_plan_new = 0 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = SYT
+				original_tag = USC
+			}
+		}
+		set_temp_variable = { FOE_plan_new = 4 }
+	}
+	else_if = {
+		limit = { original_tag = TEN }
+		set_temp_variable = { FOE_plan_new = 1 }
+	}
+	else_if = {
+		limit = { original_tag = WRA }
+		set_temp_variable = { FOE_plan_new = 5 }
+	}
+	# Hand-pick DEC (2026-12-09), by its three-way army choice
+	else_if = {
+		limit = { original_tag = DEC }
+		if = {
+			limit = { has_completed_focus = DEC_army_of_citizens }
+			set_temp_variable = { FOE_plan_new = 2 }
+		}
+		else_if = {
+			limit = { has_completed_focus = DEC_army_of_mercs }
+			set_temp_variable = { FOE_plan_new = 1 }
+		}
+		else = {
+			set_temp_variable = { FOE_plan_new = 5 }
+		}
+	}
+	# Race plans (2026-12-09): the talon nations (the talon land subdoctrines need is_talon_nation) and the zebras
+	else_if = {
+		limit = { is_talon_nation = yes }
+		set_temp_variable = { FOE_plan_new = 7 }
+	}
+	else_if = {
+		limit = { has_tech = zebra_race }
+		set_temp_variable = { FOE_plan_new = 8 }
 	}
 	# Stop-gap score (2026-12-09), in this order: no infantry Settler level -> Wasteland Horde; destruction government or
 	# Wasteland Warfare -> Raider Warband (Horde without the vehicle Settler level, which bikes and trucks need); 30+
@@ -3333,6 +3618,8 @@ FOE_set_antagonist_army_plan = {
 		clr_country_flag = FOE_army_plan_horde
 		clr_country_flag = FOE_army_plan_raider
 		clr_country_flag = FOE_army_plan_steel
+		clr_country_flag = FOE_army_plan_talons
+		clr_country_flag = FOE_army_plan_legion
 		clr_country_flag = FOE_army_plan_doctrines
 		clr_country_flag = FOE_army_plan_sf_doctrine
 		set_variable = { FOE_army_plan = FOE_plan_new }
@@ -3366,7 +3653,17 @@ FOE_set_antagonist_army_plan = {
 			set_country_flag = FOE_army_plan
 			set_country_flag = FOE_army_plan_steel
 		}
-		log = "FOE_ARMY_PLAN [THIS.GetTag] plan=[?FOE_plan_new] (1 Great War Assault, 2 Armoured Fist, 3 Robot Legion, 4 Wasteland Horde, 5 Raider Warband, 6 Steel Brigade, 0 none) factories=[?num_of_factories]"
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 7 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_talons
+		}
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 8 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_legion
+		}
+		log = "FOE_ARMY_PLAN [THIS.GetTag] plan=[?FOE_plan_new] (1 Great War Assault, 2 Armoured Fist, 3 Robot Legion, 4 Wasteland Horde, 5 Raider Warband, 6 Steel Brigade, 7 Talon Company, 8 Legion, 0 none) factories=[?num_of_factories]"
 	}
 }
 
@@ -3458,13 +3755,30 @@ FOE_grant_army_plan_doctrines = {
 		set_sub_doctrine = steel_ranger_brigades
 		set_sub_doctrine = fortified_depots
 	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_talons }
+		set_grand_doctrine = wasteland_warfare
+		set_sub_doctrine = mercenary_soldiers
+		set_sub_doctrine = bomb_and_rush
+		set_sub_doctrine = hunter_cadres
+		set_sub_doctrine = talon_inc_command
+	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_legion }
+		set_grand_doctrine = great_war_doctrine
+		set_sub_doctrine = zebrican_infiltrator_tactics
+		set_sub_doctrine = zebrican_alchemy
+		set_sub_doctrine = ghost_columns
+		set_sub_doctrine = legionary_expedition
+	}
 	log = "FOE_ARMY_PLAN_DOCTRINES [THIS.GetTag] plan=[?FOE_army_plan] land doctrines granted"
 	FOE_grant_army_plan_sf_doctrine = yes
 }
 
 # Special forces grand doctrine, once the nation has a special forces unit (the doctrine's own condition): Wasteland
-# Rangers for Wasteland Horde and Raider Warband, Elite Detachments for the other plans. The special forces
-# subdoctrines stay with the AI.
+# Rangers for Wasteland Horde, Raider Warband, Talon Company and Legion (the biggest special forces cap), Elite
+# Detachments for the other plans. Talon Company and Legion also get their race and terrain special forces
+# subdoctrines; for the other plans the special forces subdoctrines stay with the AI.
 FOE_grant_army_plan_sf_doctrine = {
 	if = {
 		limit = {
@@ -3487,12 +3801,24 @@ FOE_grant_army_plan_sf_doctrine = {
 				OR = {
 					has_country_flag = FOE_army_plan_horde
 					has_country_flag = FOE_army_plan_raider
+					has_country_flag = FOE_army_plan_talons
+					has_country_flag = FOE_army_plan_legion
 				}
 			}
 			set_grand_doctrine = sf_wasteland_rangers
 		}
 		else = {
 			set_grand_doctrine = sf_elite_detachments
+		}
+		if = {
+			limit = { has_country_flag = FOE_army_plan_talons }
+			set_sub_doctrine = sf_talon_mercenaries
+			set_sub_doctrine = sf_ruin_crawlers
+		}
+		else_if = {
+			limit = { has_country_flag = FOE_army_plan_legion }
+			set_sub_doctrine = sf_legion_cohorts
+			set_sub_doctrine = sf_dust_walkers
 		}
 		log = "FOE_ARMY_PLAN_DOCTRINES [THIS.GetTag] plan=[?FOE_army_plan] special forces doctrine granted"
 	}
