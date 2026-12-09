@@ -298,9 +298,17 @@ FOE_clear_antagonist_country = {
 	clr_country_flag = FOE_army_plan_great_war
 	clr_country_flag = FOE_army_plan_armoured
 	clr_country_flag = FOE_army_plan_robots
+	clr_country_flag = FOE_army_plan_horde
+	clr_country_flag = FOE_army_plan_raider
+	clr_country_flag = FOE_army_plan_steel
 	clr_country_flag = FOE_army_plan_doctrines
 	clr_country_flag = FOE_army_plan_sf_doctrine
 	clear_variable = FOE_army_plan
+	clr_country_flag = FOE_antagonist_late_army
+	if = {
+		limit = { has_idea = FOE_antagonist_late_army }
+		remove_ideas = FOE_antagonist_late_army
+	}
 	every_country = {
 		limit = {
 			OR = {
@@ -3252,12 +3260,13 @@ FOE_pick_antagonist_air_base_state = {
 }
 
 # Army plans (pilot, 2026-12-08). Each Antagonist may follow a hidden plan: what to research, which divisions to build
-# and which doctrines it gets. FOE_army_plan: 1 = Great War Assault, 2 = Armoured Fist, 3 = Robot Legion (0 or unset =
-# none: the AI does as before). Flags: FOE_army_plan (any plan; the doctrine AI picks nothing while it is set) and
-# FOE_army_plan_great_war / _armoured / _robots (the ai_strategy blocks in foe_antagonist_strategies.txt).
+# and which doctrines it gets. FOE_army_plan: 1 = Great War Assault, 2 = Armoured Fist, 3 = Robot Legion, 4 = Wasteland
+# Horde, 5 = Raider Warband, 6 = Steel Brigade (0 or unset = none: the AI does as before). Flags: FOE_army_plan (any
+# plan; the doctrine AI picks nothing while it is set) and FOE_army_plan_great_war / _armoured / _robots / _horde /
+# _raider / _steel (the ai_strategy blocks in foe_antagonist_strategies.txt).
 # Hand-picks (tag + focus path) win and are checked every month, so the plan follows the path. Otherwise a stop-gap score
-# runs once, when the nation becomes an Antagonist (temp FOE_army_plan_score = 1). In the pilot, wasteland_warfare
-# nations get no plan (their plans, Horde and Raider Warband, aren't built yet).
+# runs once, when the nation becomes an Antagonist (temp FOE_army_plan_score = 1). The score is temporary: the goal is
+# a hand-pick for every nation and path.
 FOE_set_antagonist_army_plan = {
 	set_temp_variable = { FOE_plan_new = 0 }
 	if = {
@@ -3275,14 +3284,32 @@ FOE_set_antagonist_army_plan = {
 			set_temp_variable = { FOE_plan_new = 1 }
 		}
 	}
-	# Stop-gap score. Armoured Fist needs the vehicle Settler level (trucks, APCs and tanks need it), Great War Assault
-	# the infantry Settler level (energy weapons need it); nations with neither get no plan
+	# Stop-gap score (2026-12-09), in this order: no infantry Settler level -> Wasteland Horde; destruction government or
+	# Wasteland Warfare -> Raider Warband (Horde without the vehicle Settler level, which bikes and trucks need); 30+
+	# factories and the vehicle Settler level -> Armoured Fist; continuation government -> Steel Brigade; the rest ->
+	# Great War Assault (energy weapons need the infantry Settler level)
 	else_if = {
-		limit = {
-			check_variable = { FOE_army_plan_score = 1 }
-			NOT = { has_doctrine = wasteland_warfare }
-		}
+		limit = { check_variable = { FOE_army_plan_score = 1 } }
 		if = {
+			limit = { NOT = { has_tech = infantry_tech_level_settler } }
+			set_temp_variable = { FOE_plan_new = 4 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_government = destruction
+					has_doctrine = wasteland_warfare
+				}
+			}
+			if = {
+				limit = { has_tech = vehicles_tech_level_settler }
+				set_temp_variable = { FOE_plan_new = 5 }
+			}
+			else = {
+				set_temp_variable = { FOE_plan_new = 4 }
+			}
+		}
+		else_if = {
 			limit = {
 				num_of_factories > 29
 				has_tech = vehicles_tech_level_settler
@@ -3290,11 +3317,11 @@ FOE_set_antagonist_army_plan = {
 			set_temp_variable = { FOE_plan_new = 2 }
 		}
 		else_if = {
-			limit = { has_tech = infantry_tech_level_settler }
-			set_temp_variable = { FOE_plan_new = 1 }
+			limit = { has_government = continuation }
+			set_temp_variable = { FOE_plan_new = 6 }
 		}
 		else = {
-			set_temp_variable = { FOE_plan_new = 0 }
+			set_temp_variable = { FOE_plan_new = 1 }
 		}
 	}
 	if = {
@@ -3303,6 +3330,9 @@ FOE_set_antagonist_army_plan = {
 		clr_country_flag = FOE_army_plan_great_war
 		clr_country_flag = FOE_army_plan_armoured
 		clr_country_flag = FOE_army_plan_robots
+		clr_country_flag = FOE_army_plan_horde
+		clr_country_flag = FOE_army_plan_raider
+		clr_country_flag = FOE_army_plan_steel
 		clr_country_flag = FOE_army_plan_doctrines
 		clr_country_flag = FOE_army_plan_sf_doctrine
 		set_variable = { FOE_army_plan = FOE_plan_new }
@@ -3321,7 +3351,22 @@ FOE_set_antagonist_army_plan = {
 			set_country_flag = FOE_army_plan
 			set_country_flag = FOE_army_plan_robots
 		}
-		log = "FOE_ARMY_PLAN [THIS.GetTag] plan=[?FOE_plan_new] (1 Great War Assault, 2 Armoured Fist, 3 Robot Legion, 0 none) factories=[?num_of_factories]"
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 4 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_horde
+		}
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 5 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_raider
+		}
+		else_if = {
+			limit = { check_variable = { FOE_plan_new = 6 } }
+			set_country_flag = FOE_army_plan
+			set_country_flag = FOE_army_plan_steel
+		}
+		log = "FOE_ARMY_PLAN [THIS.GetTag] plan=[?FOE_plan_new] (1 Great War Assault, 2 Armoured Fist, 3 Robot Legion, 4 Wasteland Horde, 5 Raider Warband, 6 Steel Brigade, 0 none) factories=[?num_of_factories]"
 	}
 }
 
@@ -3341,6 +3386,24 @@ FOE_update_antagonist_army_plan = {
 		else = {
 			FOE_grant_army_plan_sf_doctrine = yes
 		}
+	}
+	FOE_update_antagonist_late_army = yes
+}
+
+# Late-game armies (2026-12-09): from 1243, more manpower (hidden idea) and a higher wanted division count
+# (FOE_antagonist_late_army strategy, enabled by the flag)
+FOE_update_antagonist_late_army = {
+	if = {
+		limit = {
+			has_country_flag = FOE_antagonist
+			date > 1242.12.31
+			NOT = { has_country_flag = FOE_antagonist_late_army }
+		}
+		set_country_flag = FOE_antagonist_late_army
+		add_ideas = FOE_antagonist_late_army
+		set_temp_variable = { FOE_log_divisions = num_divisions }
+		set_temp_variable = { FOE_log_wanted = ai_wants_divisions }
+		log = "FOE_LATE_ARMY [THIS.GetTag] divisions=[?FOE_log_divisions] wanted=[?FOE_log_wanted]"
 	}
 }
 
@@ -3371,12 +3434,37 @@ FOE_grant_army_plan_doctrines = {
 		set_sub_doctrine = robot_primacy
 		set_sub_doctrine = factory_slaves_doctrine
 	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_horde }
+		set_grand_doctrine = wasteland_warfare
+		set_sub_doctrine = survivalist_infantry
+		set_sub_doctrine = bomb_and_rush
+		set_sub_doctrine = scrap_armor
+		set_sub_doctrine = scavenger_fields
+	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_raider }
+		set_grand_doctrine = wasteland_warfare
+		set_sub_doctrine = raider_rampage
+		set_sub_doctrine = bomb_and_rush
+		set_sub_doctrine = scrap_armor
+		set_sub_doctrine = marauder_logistics
+	}
+	else_if = {
+		limit = { has_country_flag = FOE_army_plan_steel }
+		set_grand_doctrine = great_war_doctrine
+		set_sub_doctrine = prewar_tactics
+		set_sub_doctrine = integrated_support
+		set_sub_doctrine = steel_ranger_brigades
+		set_sub_doctrine = fortified_depots
+	}
 	log = "FOE_ARMY_PLAN_DOCTRINES [THIS.GetTag] plan=[?FOE_army_plan] land doctrines granted"
 	FOE_grant_army_plan_sf_doctrine = yes
 }
 
-# Special forces grand doctrine: Elite Detachments for all three pilot plans, once the nation has a special forces unit
-# (the doctrine's own condition). The special forces subdoctrines stay with the AI.
+# Special forces grand doctrine, once the nation has a special forces unit (the doctrine's own condition): Wasteland
+# Rangers for Wasteland Horde and Raider Warband, Elite Detachments for the other plans. The special forces
+# subdoctrines stay with the AI.
 FOE_grant_army_plan_sf_doctrine = {
 	if = {
 		limit = {
@@ -3394,7 +3482,18 @@ FOE_grant_army_plan_sf_doctrine = {
 			}
 		}
 		set_country_flag = FOE_army_plan_sf_doctrine
-		set_grand_doctrine = sf_elite_detachments
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = FOE_army_plan_horde
+					has_country_flag = FOE_army_plan_raider
+				}
+			}
+			set_grand_doctrine = sf_wasteland_rangers
+		}
+		else = {
+			set_grand_doctrine = sf_elite_detachments
+		}
 		log = "FOE_ARMY_PLAN_DOCTRINES [THIS.GetTag] plan=[?FOE_army_plan] special forces doctrine granted"
 	}
 }

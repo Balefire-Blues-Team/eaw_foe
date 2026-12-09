@@ -217,7 +217,7 @@ steel_ranger_brigades = {
         }
     }
 
-    xor = { zebrican_infiltrator_tactics }
+    xor = { zebrican_infiltrator_tactics ghost_columns }
 
     # Levels from power armour instead of tanks and robots
     mastery = {
@@ -715,4 +715,188 @@ pegasus_power_armour = {
 			}
 		}
 	}
+}
+
+ghost_columns = {
+    track = armor
+    name = SUBDOCTRINE_GHOST_COLUMNS
+    description = SUBDOCTRINE_GHOST_COLUMNS_DESC
+    icon = GFX_doctrine_tank_destroyer_force_medium
+
+    xp_cost = 100
+    xp_type = army
+
+    available = {
+        has_doctrine = great_war_doctrine
+        has_tech = zebra_race
+    }
+    visible = {
+        has_doctrine = great_war_doctrine
+        has_tech = zebra_race
+    }
+
+    # Only zebra nations can see it
+    ai_will_do = {
+        base = 20
+
+        modifier = {
+            factor = 0
+            has_country_flag = FOE_army_plan
+        }
+        modifier = {
+            factor = 5
+            OR = {
+                has_template_containing_unit = tank
+                fields_robots = yes
+            }
+        }
+        modifier = {
+            factor = 0.2
+            NOT = { has_template_containing_unit = tank }
+            fields_robots = no
+        }
+    }
+
+    xor = { steel_ranger_brigades }
+
+    # EFFECTS
+    category_all_armor = {
+        defense = 0.05
+    }
+
+    rewards = {
+        legion_tank_hunters = {
+        #1
+            legionnaires = {
+                hard_attack = 0.2
+                breakthrough = 0.05
+            }
+        }
+
+        warding_plates = {
+        #2
+            category_all_armor = {
+                armor_value = 0.05
+            }
+        }
+
+        hull_down_ambush = {
+        #3
+            # Entrenchment is flat (vanilla engineers have 2, each engineer tech adds 0.5)
+            category_all_armor = {
+                defense = 0.1
+                entrenchment = 0.5
+            }
+        }
+
+        field_workshops = {
+        #4
+            category_all_armor = {
+                reliability = 0.1
+            }
+        }
+
+        ghost_strike = {
+        #5
+            category_all_armor = {
+                breakthrough = 0.1
+                max_organisation = 3
+            }
+            enable_tactic = tactic_backhand_blow
+        }
+    }
+}
+
+hunter_cadres = {
+    track = armor
+    name = SUBDOCTRINE_HUNTER_CADRES
+    description = SUBDOCTRINE_HUNTER_CADRES_DESC
+    icon = GFX_doctrine_armored_cavalry_medium
+
+    xp_cost = 100
+    xp_type = army
+
+    available = {
+        has_doctrine = wasteland_warfare
+        is_talon_nation = yes
+    }
+    visible = {
+        has_doctrine = wasteland_warfare
+        is_talon_nation = yes
+    }
+
+    # Only Talon nations can see it
+    ai_will_do = {
+        base = 20
+
+        modifier = {
+            factor = 0
+            has_country_flag = FOE_army_plan
+        }
+    }
+
+    # Levels from tanks and Talons instead of all armour
+    mastery = {
+        multiplier = 6
+        sub_units = {
+            tank
+            talons
+        }
+    }
+
+    # EFFECTS
+    tank = {
+        maximum_speed = 0.05
+    }
+    talons = {
+        hard_attack = 0.1
+    }
+
+    rewards = {
+        hunter_pairs = {
+        #1
+            talons = {
+                hard_attack = 0.15
+                breakthrough = 0.1
+            }
+        }
+
+        lightning_columns = {
+        #2
+            tank = {
+                maximum_speed = 0.1
+                breakthrough = 0.1
+            }
+        }
+
+        tank_killer_teams = {
+        #3
+            anti_tank_company = {
+                hard_attack = 0.15
+            }
+            talons = {
+                hard_attack = 0.1
+            }
+        }
+
+        strike_and_vanish = {
+        #4
+            org_loss_when_moving = -0.05
+            tank = {
+                max_organisation = 5
+            }
+        }
+
+        cadre_doctrine = {
+        #5
+            tank = {
+                soft_attack = 0.1
+                hard_attack = 0.1
+            }
+            talons = {
+                soft_attack = 0.1
+            }
+            enable_tactic = tactic_blitz
+        }
+    }
 }
