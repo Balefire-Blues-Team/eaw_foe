@@ -3145,11 +3145,12 @@ FOE_set_antagonist_research_idea = {
 	}
 }
 
-# Country scope (ROOT), an Antagonist. Monthly. Antagonists build planes but hardly any air bases, so once their bases
-# are full the planes pile up in the stockpile. While its deployed planes fill 90% of the air base capacity in its own
-# controlled states and 150+ planes (one level's worth) wait in stock, it gets one free air base level per 150 stocked
-# planes, at most 10 a month (FOE_pick_antagonist_air_base_state picks where). Both modes.
-FOE_update_antagonist_air_bases = {
+# Country scope (ROOT), an AI nation. Monthly. The AI builds planes but no air bases, so once its bases are full the
+# planes pile up in the stockpile. While its deployed planes fill 90% of the air base capacity in its own controlled
+# states and 150+ planes (one level's worth) wait in stock, it gets one free air base level per 150 stocked planes, at
+# most 10 a month (FOE_pick_ai_air_base_state picks where). Antagonists run it in their monthly update (both modes),
+# every other AI in the air AI on_action (foe_ai_air_designs_on_actions.txt), with or without the Antagonist system.
+FOE_update_ai_air_bases = {
 	set_temp_variable = { FOE_air_stock = num_equipment@light_plane_airframe }
 	add_to_temp_variable = { FOE_air_stock = num_equipment@large_plane_airframe }
 	add_to_temp_variable = { FOE_air_stock = num_equipment@airship_airframe }
@@ -3178,7 +3179,7 @@ FOE_update_antagonist_air_bases = {
 				NOT = { check_variable = { FOE_air_stock < 150 } }
 				check_variable = { FOE_air_room = 1 }
 			}
-			FOE_pick_antagonist_air_base_state = yes
+			FOE_pick_ai_air_base_state = yes
 			if = {
 				limit = { check_variable = { FOE_air_best > 0 } }
 				var:FOE_air_pick = {
@@ -3212,11 +3213,12 @@ FOE_update_antagonist_air_bases = {
 	}
 }
 
-# Country scope (ROOT), an Antagonist. Temp FOE_air_pick = the state for its next free air base level, FOE_air_best = that
+# Country scope (ROOT), an AI nation. Temp FOE_air_pick = the state for its next free air base level, FOE_air_best = that
 # state's score (0 = no room left). Only its own core states that it controls, below level 10. Best first: states bordering
-# the player (at peace too), states bordering a country it is at war with, its capital, states next to its capital (in
-# those four, the highest air base level first), then any other core state, the one with the most factories first.
-FOE_pick_antagonist_air_base_state = {
+# the player (at peace too; Antagonists only), states bordering a country it is at war with, its capital, states next to
+# its capital (in those four, the highest air base level first), then any other core state, the one with the most
+# factories first.
+FOE_pick_ai_air_base_state = {
 	set_temp_variable = { FOE_air_best = 0 }
 	set_temp_variable = { FOE_air_pick = 0 }
 	every_owned_state = {
@@ -3228,7 +3230,11 @@ FOE_pick_antagonist_air_base_state = {
 		# The group in thousands, plus the tie-break
 		set_temp_variable = { FOE_air_score = building_level@air_base }
 		if = {
-			limit = { any_neighbor_state = { is_owned_by = var:global.FOE_antagonist_player } }
+			limit = {
+				ROOT = { has_country_flag = FOE_antagonist }
+				has_variable = global.FOE_antagonist_player
+				any_neighbor_state = { is_owned_by = var:global.FOE_antagonist_player }
+			}
 			add_to_temp_variable = { FOE_air_score = 5000 }
 		}
 		else_if = {
