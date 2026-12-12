@@ -110,11 +110,11 @@ shared_focus = {
 		add_stability = 0.05
 		add_manpower = 600
 		add_political_power = -20
-		add_opinion_modifier = { target = STW  modifier -20 }
-		add_opinion_modifier = { target = STM  modifier -20 }
-		add_opinion_modifier = { target = RRG  modifier -20 }
-		add_opinion_modifier = { target = SUS  modifier 20 }
-		add_opinion_modifier = { target = STP  modifier 20 }
+		add_opinion_modifier = { target = STW modifier = medium_decrease }
+		add_opinion_modifier = { target = STM modifier = medium_decrease }
+		add_opinion_modifier = { target = RRG modifier = medium_decrease }
+		add_opinion_modifier = { target = SUS modifier = medium_increase }
+		add_opinion_modifier = { target = STP modifier = medium_increase }
 	}
 	
 	ai_will_do = {
@@ -255,7 +255,7 @@ shared_focus = {
 				}
 				25 = {
 					add_resource = {
-						type = components
+						type = composites
 						amount = 4
 					}
 				}
@@ -1338,7 +1338,6 @@ shared_focus = {
 		x = -2
 		y = 4
 		relative_position_id = SLV_welcome_to_renegade
-		mutually_exclusive = { focus =  SLV_Civilized_Civilian_Specialization }
 		
 		cost = 6
 
@@ -2013,38 +2012,36 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus SLV_Establishing_an_Aerodrome"
 			819 = {
-				limit = {
-					free_building_slots = {
-						building = air_base
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = air_base
-										size > 0
-										include_locked = yes
+				if = {
+					limit = {
+						free_building_slots = {
+							building = air_base
+							size > 0
+						}
+						OR = {
+							is_in_home_area = yes
+							NOT = {
+								owner = {
+									any_owned_state = {
+										free_building_slots = {
+											building = air_base
+											size > 0
+										}
+										is_in_home_area = yes
 									}
-									is_in_home_area = yes
 								}
 							}
 						}
 					}
-				}
-			
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = air_base
-					level = 1
-					instant_built = yes
+
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = {
+						type = air_base
+						level = 1
+						instant_build = yes
+					}
 				}
 			}
-
-
 		}
 	}
 
@@ -2065,8 +2062,8 @@ shared_focus = {
 			bonus = 0.8
 			uses = 1
 			category = air_doctrine
-			add_ideas = "Quantity over Quality"
 		}
+		add_ideas = "Quantity over Quality"
 	}
 	
 	ai_will_do = {
@@ -2091,8 +2088,8 @@ shared_focus = {
 			bonus = 0.8
 			uses = 2
 			category = air_doctrine
-			add_ideas = "Quality over Quantity"
 		}
+		add_ideas = "Quality over Quantity"
 	}
 	
 	ai_will_do = {
@@ -2113,37 +2110,10 @@ shared_focus = {
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: focus SLV_Heros_in_the_cockpit"
 		add_ideas = SLV_HerosintheSky
-		}
 	}
 	
 	ai_will_do = {
 		factor = 60
-	}
-
-shared_focus = { 
-	id = SLV_As_the_Sky_falls
-	icon = GFX_goal_NEV_cloud_economy
-	x = 1
-	y = 2
-	relative_position_id = SLV_CauterizeWarning1
-		available = {    has_war_with = NEV	}
-		available = {    has_completed_focus = SLV_Heros_in_the_cockpit	}
-	cost = 5
-	prerequisite = { focus = SLV_CauterizeWarning1  }
-
-	completion_reward = {
-		log = "[GetDateText]: [Root.GetName]: focus SLV_As_the_Sky_falls"
-		swap_ideas = { remove_idea = SLV_HerosintheSky add_idea = SLV_HerosintheShatteredSky }
-		add_tech_bonus = {
-			name = air_doctrine
-			bonus = 0.8
-			uses = 2
-			category = air_doctrine
-		}
-	}
-	
-	ai_will_do = {
-		factor = 80
 	}
 }
 
@@ -2250,7 +2220,7 @@ shared_focus = {
 
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: focus SLV_Promote_Sand_Dog_inclusion_in_industry"
-		514 = { add_resource = { type = crystal amount = 4 } }
+		514 = { add_resource = { type = crystals amount = 4 } }
 		514 = { add_manpower = 500 }
 		add_political_power = -50
 	}
@@ -2813,6 +2783,33 @@ shared_focus = {
 
 }
 
+shared_focus = { 
+	id = SLV_As_the_Sky_falls
+	icon = GFX_goal_NEV_cloud_economy
+	x = 1
+	y = 2
+	relative_position_id = SLV_CauterizeWarning1
+		available = {    has_war_with = NEV	}
+		available = {    has_completed_focus = SLV_Heros_in_the_cockpit	}
+	cost = 5
+	prerequisite = { focus = SLV_CauterizeWarning1  }
+
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: focus SLV_As_the_Sky_falls"
+		swap_ideas = { remove_idea = SLV_HerosintheSky add_idea = SLV_HerosintheShatteredSky }
+		add_tech_bonus = {
+			name = air_doctrine
+			bonus = 0.8
+			uses = 2
+			category = air_doctrine
+		}
+	}
+	
+	ai_will_do = {
+		factor = 80
+	}
+}
+
 # Prepare Shelters and Air Defense - Has Event
 shared_focus = {
 	id = SLV_CauterizeWarning2
@@ -2843,7 +2840,7 @@ shared_focus = {
 
 # Recall all retired HECU to active duty - Spawn Divisions 2 Special Forces and 1 Pegasi Division - Add Martini Markerlight as a Unit Leader - Has Event - 
 shared_focus = {
-	id = SLV_CauterizeWarning2
+	id = SLV_CauterizeWarning4
 	icon = GFX_independant_army_command
 	x = -1
 	y = 2
@@ -3000,7 +2997,7 @@ shared_focus = {
 
 	available =  {	OR = { 819 = { is_controlled_by  = SUS }    819 = { is_controlled_by = SLV } } }
 	completion_reward = {
-		remove_idea = { SLV_ResearchersInSUS }	
+		remove_ideas = SLV_ResearchersInSUS
 		swap_ideas = { remove_idea = wasteland_research_base add_idea = advanced_research_base }
 		country_event = {
 			id = SLV_event.7
@@ -3235,7 +3232,7 @@ shared_focus = {
 
 ###### Export Water #####
 shared_focus = {
-	id = SLV_StablePhi5
+	id = SLV_StablePhi6
 	icon = GFX_goal_dig_wells_for_water
 	x = -3
 	y = 2
