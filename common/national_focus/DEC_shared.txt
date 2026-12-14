@@ -204,6 +204,8 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_army_of_mercs"
+		recruit_character = DEC_char_fiona_ironfeather
+		recruit_character = DEC_char_spit_shine
 		swap_ideas = {
 			remove_idea = DEC_DAFC_organization_idea
 			add_idea = DEC_mercenary_army_1_idea
@@ -236,6 +238,8 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_army_of_gangsters"
+		recruit_character = DEC_char_knuckles_padamo
+		recruit_character = DEC_char_brass_shoe
 		swap_ideas = {
 			remove_idea = DEC_DAFC_organization_idea
 			add_idea = DEC_gangster_army_1_idea
@@ -268,6 +272,8 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_army_of_citizens"
+		recruit_character = DEC_char_steady_hoof
+		recruit_character = DEC_char_common_cause
 		swap_ideas = {
 			remove_idea = DEC_DAFC_organization_idea
 			add_idea = DEC_citizen_army_1_idea
@@ -678,6 +684,8 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_detrot_blackops"
+		recruit_character = DEC_char_greta_nightclaw
+		recruit_character = DEC_char_quiet_fuse
 		swap_ideas = {
 			remove_idea = DEC_mercenary_army_2_idea
 			add_idea = DEC_mercenary_army_3_idea
@@ -702,6 +710,8 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_dark_hoof_of_detrot"
+		recruit_character = DEC_char_burnout
+		recruit_character = DEC_char_big_caliber
 		swap_ideas = {
 			remove_idea = DEC_gangster_army_2_idea
 			add_idea = DEC_gangster_army_3_idea
@@ -725,6 +735,8 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_detrot_peoples_army"
+		recruit_character = DEC_char_sandbag
+		recruit_character = DEC_char_tally_wagon
 		swap_ideas = {
 			remove_idea = DEC_citizen_army_2_idea
 			add_idea = DEC_citizen_army_3_idea
@@ -748,6 +760,7 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_invest_in_airforce"
+		recruit_character = DEC_char_canvas_wing
 		add_doctrine_cost_reduction = {
     		cost_reduction = 0.5
     		uses = 3
@@ -1068,6 +1081,13 @@ shared_focus = {
 			idea = DEC_the_consortium_contract
 			days = 90
 		}
+		IF = {
+			limit = { has_active_mission = DEC_deathbloom_countdown }
+			add_days_mission_timeout = {
+				mission = DEC_deathbloom_countdown
+				days = 90
+			}
+		}
 		add_war_support = 0.05
 	}
 }
@@ -1306,6 +1326,13 @@ shared_focus = {
 		modify_timed_idea = {
 			idea = DEC_the_consortium_contract
 			days = 90
+		}
+		IF = {
+			limit = { has_active_mission = DEC_deathbloom_countdown }
+			add_days_mission_timeout = {
+				mission = DEC_deathbloom_countdown
+				days = 90
+			}
 		}
 	}
 }
@@ -1600,6 +1627,51 @@ shared_focus = {
 				type = naval_base
 				level = 2
 				province = 8163
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = DEC_found_a_navy
+	icon = GFX_goal_our_first_ship
+	relative_position_id = DEC_post_commonwealth_economics
+	x = -6
+	y = 3
+	cost = 4.38
+
+	prerequisite = { focus = DEC_rebuild_harbor }
+	ai_will_do = {
+ 		factor = 30
+ 	}
+
+ 	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus DEC_found_a_navy"
+		navy_experience = 40
+		add_doctrine_cost_reduction = {
+			name = DEC_found_a_navy
+			cost_reduction = 0.5
+			uses = 3
+			category = naval_doctrine
+		}
+		set_technology = {
+			foe_nautics_tech_1 = 1
+			naval_weapons_module_lmg_tech = 1
+			naval_weapons_module_catapult_tech = 1
+		}
+		recruit_character = DEC_char_silt_runner
+		IF = {
+			limit = { has_dlc = "Man the Guns" }
+			create_equipment_variant = {
+				name = "Foal River Patrol Boat"
+				type = ship_hull_foe_light_1
+				modules = {
+					fixed_ship_engine_slot = light_ship_oars_module
+					fixed_ship_battery_slot = ship_lmg_module
+					fixed_ship_defense_slot = empty
+					fixed_ship_detection_slot = empty
+					front_1_custom_slot = ship_catapult_module
+				}
 			}
 		}
 	}
@@ -2897,14 +2969,9 @@ shared_focus = {
 	will_lead_to_war_with = AOS
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_finish_class_traitors"
-		IF = {
-			limit = {
-				KHA = { exists = yes }
-			}
-			KHA = {
-				ROOT = {
-					grant_wargoals_on_core_states_of_prev = yes
-				}
+		KHA = {
+			ROOT = {
+				grant_wargoals_on_core_states_of_prev = yes
 			}
 		}
 		AOS = {
@@ -3679,8 +3746,17 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_offer_to_our_master"
-		custom_effect_tooltip = DEC_request_master_tt
-		KHA = { country_event = detrotevent.42 }
+		IF = {
+			limit = {
+				KHA = { exists = yes }
+			}
+			custom_effect_tooltip = DEC_request_master_tt
+			KHA = { country_event = detrotevent.42 }
+		}
+		ELSE = {
+			custom_effect_tooltip = DEC_khan_is_dead_tt
+			set_country_flag = DEC_fuck_khanate_flag
+		}
 	}
 }
 
@@ -3925,6 +4001,7 @@ shared_focus = {
 		IF = {
 			limit = {
 				has_country_flag = DEC_fuck_khanate_flag
+				KHA = { exists = yes }
 			}
 			custom_trigger_tooltip = {
 				tooltip = KHA_min_loyalty_tt
@@ -3944,9 +4021,16 @@ shared_focus = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_most_loyal_servants"
 		IF = {
 			limit = {
-				has_country_flag = DEC_fuck_khanate_flag
+				OR = {
+					has_country_flag = DEC_fuck_khanate_flag
+					KHA = { exists = no }
+				}
 			}
-			leave_faction = yes
+			set_country_flag = DEC_fuck_khanate_flag
+			IF = {
+				limit = { is_in_faction_with = KHA }
+				leave_faction = yes
+			}
 			remove_ideas = KHA_lack_of_cohesion_idea
 			KHA = {
 				ROOT = {
@@ -4166,9 +4250,6 @@ shared_focus = {
 
 	prerequisite = { focus = DEC_lights_out } 
 	prerequisite = { focus = DEC_sterling_ascendant } 
-	bypass = {
-		KHA = { exists = yes }
-	}
 	ai_will_do = { 
  		factor = 30
  	}
@@ -4178,69 +4259,63 @@ shared_focus = {
 	will_lead_to_war_with = COL
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_peace_in_our_time"
+		# AI Detrot joins the Khanate for good, a player keeps the country
 		IF = {
 			limit = {
+				is_ai = yes
 				is_in_faction_with = KHA
 				NOT = { has_country_flag = DEC_fuck_khanate_flag }
+			}
+			every_state = {
+				limit = { is_core_of = DEC }
+				add_core_of = KHA
 			}
 			KHA = {
 				annex_country = {
 					target = DEC
+					transfer_troops = yes
 				}
 			}
 		}
+		# Loyal to a living Khan, or nothing of the Commonwealth is left to take
 		ELSE_IF = {
 			limit = {
-				is_in_faction_with = KHA
-				has_country_flag = DEC_fuck_khanate_flag
+				OR = {
+					AND = {
+						KHA = { exists = yes }
+						NOT = { has_country_flag = DEC_fuck_khanate_flag }
+					}
+					AND = {
+						COR = { all_core_land_owned_by_prev_sphere = yes }
+						COM = { all_core_land_owned_by_prev_sphere = yes }
+						COC = { all_core_land_owned_by_prev_sphere = yes }
+						COL = { all_core_land_owned_by_prev_sphere = yes }
+					}
+				}
 			}
 			add_stability = 0.20
 			two_random_arms_factory = yes
 			two_random_industrial_complex = yes
 		}
-		ELSE_IF = {
-			limit = {
-				has_country_flag = DEC_fuck_khanate_flag
-				KHA = { exists = no }
-			}
-			IF = {
-				limit = {
-					COR = { exists = yes }
-				}
-				COR = {
-					ROOT = {
-						grant_wargoals_on_core_states_of_prev = yes
-					}
+		ELSE = {
+			COR = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
 				}
 			}
-			IF = {
-				limit = {
-					COM = { exists = yes }
-				}
-				COM = {
-					ROOT = {
-						grant_wargoals_on_core_states_of_prev = yes
-					}
+			COM = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
 				}
 			}
-			IF = {
-				limit = {
-					COC = { exists = yes }
-				}
-				COC = {
-					ROOT = {
-						grant_wargoals_on_core_states_of_prev = yes
-					}
+			COC = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
 				}
 			}
-			IF = {
-				limit = {
-					COL = { exists = yes }
-				}
-				COL = {
-					ROOT = {
-						grant_wargoals_on_core_states_of_prev = yes
-					}
+			COL = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
 				}
 			}
 		}
@@ -4499,6 +4574,9 @@ shared_focus = {
 
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_show_united_strength"
+		recruit_character = DEC_char_velvet_whisper
+		recruit_character = DEC_char_low_tide
+		recruit_character = DEC_char_iron_collar
 		DEC_increase_influence_2 = yes
 		add_political_power = 50
 	}
@@ -4974,11 +5052,16 @@ shared_focus = {
 	cost = 4.38
 
 	available = {
-		custom_trigger_tooltip = {
-			tooltip = KHA_min_loyalty_tt
-			DEC = {
-				check_variable = {
-					DEC_khan_loyalty = 0
+		IF = {
+			limit = {
+				KHA = { exists = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = KHA_min_loyalty_tt
+				DEC = {
+					check_variable = {
+						DEC_khan_loyalty = 0
+					}
 				}
 			}
 		}
@@ -4994,7 +5077,10 @@ shared_focus = {
 	will_lead_to_war_with = AOS
  	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus DEC_break_the_khan"
-		leave_faction = yes
+		IF = {
+			limit = { is_in_faction_with = KHA }
+			leave_faction = yes
+		}
 		remove_ideas = KHA_lack_of_cohesion_idea
 		KHA = {
 			ROOT = {
