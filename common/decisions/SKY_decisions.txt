@@ -1,110 +1,659 @@
 SKY_spirit_of_sosa_cat = {
-	SKY_retaliation_strikes = {
-		icon = GFX_decision_pony_skull
+
+	######## Skyfreeze's side ########
+
+	SKY_counter_propaganda = {
+		icon = GFX_decision_generic_political_address
 		cost = 50
-		ai_will_do = {
-			base = 0
-		}
-		visible = {
-			always = yes
-		}
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
 		fire_only_once = no
-		days_remove = 10
-		days_re_enable = 40
+		days_remove = 30
+		days_re_enable = 30
 
 		complete_effect = {
-			log = "[GetDateText]: [Root.GetName]: Decision foe_stability_dec"
-			
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_counter_propaganda"
 		}
 		remove_effect = {
-		
+			# Only reaches the Earthbloods until they are won over
+			if = {
+				limit = { check_variable = { sosa_stage = 1 } }
+				custom_effect_tooltip = SKY_sosa_tt_earthbloods_minus
+				hidden_effect = { add_to_variable = { sosa_support_earthbloods = -3.5 } }
+			}
+			else = {
+				custom_effect_tooltip = SKY_sosa_tt_sosans_minus
+				hidden_effect = { add_to_variable = { sosa_support_sosans = -3.5 } }
+			}
+			hidden_effect = { SKY_sosa_update = yes }
 		}
 	}
-	SKY_counter_propaganda = {
-		icon = GFX_decision_press_censorship
-		cost = 50
-		ai_will_do = {
-			base = 0
-		}
-		visible = {
-			always = yes
-		}
-		fire_only_once = no
-		days_remove = 10
-		days_re_enable = 40
 
-		remove_effect = {
-		
-		}
-	}
-	SKY_sweep_countryside = {
-		icon = GFX_decision_vertibird
-		cost = 50
-		ai_will_do = {
-			base = 0
-		}
-		visible = {
-			always = yes
-		}
-		fire_only_once = no
-		days_remove = 10
-		days_re_enable = 40
-
-		remove_effect = {
-		
-		}
-	}
-	SKY_arrest_sympathisers = {
-		icon = GFX_decision_slavery
-		cost = 50
-		ai_will_do = {
-			base = 0
-		}
-		visible = {
-			always = yes
-		}
-		fire_only_once = no
-		days_remove = 10
-		days_re_enable = 40
-
-		remove_effect = {
-		
-		}
-	}
-	SKY_raid_hideout = {
-		icon = GFX_decision_rifles
-		cost = 50
-		ai_will_do = {
-			base = 0
-		}
-		visible = {
-			always = yes
-		}
-		fire_only_once = no
-		days_remove = 10
-		days_re_enable = 40
-
-		remove_effect = {
-		
-		}
-	}
 	SKY_reinforce_convoys = {
-		icon = GFX_decision_minigun
-		cost = 50
-		ai_will_do = {
-			base = 0
-		}
-		visible = {
-			always = yes
+		icon = GFX_decision_generic_protection
+		cost = 25
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_sosa_needs_capability_3_tt
+					check_variable = { sosa_capabilities > 2 }
+				}
+				custom_trigger_tooltip = {
+					tooltip = SKY_sosa_needs_boats_mission_tt
+					has_country_flag = SKY_sosa_mission_boats
+				}
+			}
 		}
 		fire_only_once = no
-		days_remove = 10
-		days_re_enable = 40
+		days_remove = 60
 
+		modifier = {
+			army_org_factor = -0.05
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_reinforce_convoys"
+			custom_effect_tooltip = SKY_sosa_tt_guards
+			set_country_flag = SKY_sosa_guards_posted
+		}
 		remove_effect = {
-		
+			clr_country_flag = SKY_sosa_guards_posted
 		}
 	}
-	
-	
+
+	SKY_sweep_countryside = {
+		icon = GFX_decision_generic_police_action
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		fire_only_once = no
+		days_remove = 10
+		days_re_enable = 60
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_sweep_countryside"
+		}
+		remove_effect = {
+			custom_effect_tooltip = SKY_sosa_tt_sweep
+			hidden_effect = {
+				set_variable = { sosa_capabilities_known = sosa_capabilities }
+				set_country_flag = { flag = SKY_sosa_recent_sweep days = 60 value = 1 }
+				set_country_flag = { flag = SKY_sosa_numbers_known days = 60 value = 1 }
+				add_to_variable = { sosa_support_sosans = 1 }
+				add_to_variable = { sosa_support_earthbloods = 1 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_raid_hideout = {
+		icon = GFX_decision_generic_operation
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		fire_only_once = no
+		days_re_enable = 45
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_raid_hideout"
+			if = {
+				limit = { has_country_flag = SKY_sosa_recent_sweep }
+				custom_effect_tooltip = SKY_sosa_tt_raid_hit
+				hidden_effect = {
+					add_to_variable = { sosa_members = -40 }
+					add_to_variable = { sosa_weapons_progress = -6 }
+					# Answers the mission Saboteurs at the Steelworks
+					if = {
+						limit = { has_country_flag = SKY_sosa_mission_saboteurs }
+						set_country_flag = SKY_sosa_answered_saboteurs
+					}
+					SKY_sosa_update = yes
+				}
+			}
+			else = {
+				custom_effect_tooltip = SKY_sosa_tt_raid_miss
+			}
+		}
+	}
+
+	SKY_arrest_sympathisers = {
+		icon = GFX_decision_generic_arrest
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		fire_only_once = no
+		days_re_enable = 45
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_arrest_sympathisers"
+			custom_effect_tooltip = SKY_sosa_tt_arrest
+			hidden_effect = {
+				add_to_variable = { sosa_members = -30 }
+				add_to_variable = { sosa_support_sosans = 2 }
+				# Answers the missions Rally in the Docks, and Cells in the Barracks after a sweep
+				if = {
+					limit = { has_country_flag = SKY_sosa_mission_rally }
+					set_country_flag = SKY_sosa_answered_rally
+				}
+				if = {
+					limit = {
+						has_country_flag = SKY_sosa_mission_cells
+						has_country_flag = SKY_sosa_recent_sweep
+					}
+					set_country_flag = SKY_sosa_answered_cells
+				}
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_retaliation_strikes = {
+		icon = GFX_decision_pony_skull
+		cost = 75
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		fire_only_once = no
+		days_re_enable = 90
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_retaliation_strikes"
+			custom_effect_tooltip = SKY_sosa_tt_retaliation
+			hidden_effect = {
+				multiply_variable = { sosa_members = 0.6 }
+				set_country_flag = { flag = SKY_sosa_capability_suppressed days = 90 value = 1 }
+				add_to_variable = { sosa_support_sosans = sosa_retaliation_backlash }
+				add_to_variable = { sosa_support_earthbloods = sosa_retaliation_backlash }
+				add_to_variable = { sosa_retaliation_backlash = 2 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_petition_of_the_earthbloods = {
+		icon = GFX_decision_generic_civil_support
+		cost = 25
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		fire_only_once = no
+		days_re_enable = 60
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_petition_of_the_earthbloods"
+			custom_effect_tooltip = SKY_sosa_tt_petition
+			hidden_effect = {
+				random_list = {
+					1 = { set_variable = { sosa_petition = 1 } }
+					1 = { set_variable = { sosa_petition = 2 } }
+					1 = { set_variable = { sosa_petition = 3 } }
+				}
+				country_event = { id = sky_sosa.2 }
+			}
+		}
+	}
+
+	SKY_sosan_reforms = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 75
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SKY_sosa_needs_earthbloods_tt
+				check_variable = { sosa_stage > 1 }
+			}
+		}
+		fire_only_once = no
+		days_re_enable = 60
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_sosan_reforms"
+			custom_effect_tooltip = SKY_sosa_tt_sosans_minus
+			hidden_effect = {
+				add_to_variable = { sosa_support_sosans = -3.5 }
+				add_to_variable = { sosa_reforms = 1 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	######## The Spirit's side ########
+
+	SKY_whisper_campaign = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_spirit }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SKY_sosa_needs_capability_1_tt
+				check_variable = { sosa_capabilities > 0 }
+			}
+		}
+		fire_only_once = no
+		days_re_enable = 30
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_whisper_campaign"
+			custom_effect_tooltip = SKY_sosa_tt_sosans_plus
+			hidden_effect = {
+				add_to_variable = { sosa_support_sosans = 6 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_recruit_in_the_docks = {
+		icon = GFX_decision_generic_political_rally
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_spirit }
+		fire_only_once = no
+		days_re_enable = 30
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_recruit_in_the_docks"
+			# Roofs for the Water District brings in more
+			if = {
+				limit = { has_country_flag = SKY_sosa_roofs_flag }
+				custom_effect_tooltip = SKY_sosa_tt_recruit_more
+				hidden_effect = { add_to_variable = { sosa_members = 60 } }
+			}
+			else = {
+				custom_effect_tooltip = SKY_sosa_tt_recruit
+				hidden_effect = { add_to_variable = { sosa_members = 40 } }
+			}
+			hidden_effect = { SKY_sosa_update = yes }
+		}
+	}
+
+	SKY_smuggle_arms = {
+		icon = GFX_decision_buy_guns
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_spirit }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SKY_sosa_needs_sosans_tt
+				check_variable = { sosa_stage > 1 }
+			}
+		}
+		fire_only_once = no
+		days_re_enable = 45
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_smuggle_arms"
+			# Reopen the Docks brings in more
+			if = {
+				limit = { has_country_flag = SKY_sosa_docks_flag }
+				custom_effect_tooltip = SKY_sosa_tt_smuggle_more
+				hidden_effect = { add_to_variable = { sosa_weapons_progress = 6 } }
+			}
+			else = {
+				custom_effect_tooltip = SKY_sosa_tt_smuggle
+				hidden_effect = { add_to_variable = { sosa_weapons_progress = 4 } }
+			}
+			hidden_effect = { SKY_sosa_update = yes }
+		}
+	}
+
+	SKY_rob_a_convoy = {
+		icon = GFX_decision_generic_trucks
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_spirit }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SKY_sosa_needs_capability_3_tt
+				check_variable = { sosa_capabilities > 2 }
+			}
+		}
+		fire_only_once = no
+		days_re_enable = 45
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_rob_a_convoy"
+			# A Road up the Mountain makes it succeed more often
+			if = {
+				limit = { has_country_flag = SKY_sosa_road_flag }
+				custom_effect_tooltip = SKY_sosa_tt_convoy_road
+			}
+			else = {
+				custom_effect_tooltip = SKY_sosa_tt_convoy
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = SKY_sosa_road_flag }
+					random_list = {
+						75 = { add_to_variable = { sosa_weapons_progress = 6 } }
+						25 = { add_to_variable = { sosa_members = -20 } }
+					}
+				}
+				else = {
+					random_list = {
+						60 = { add_to_variable = { sosa_weapons_progress = 6 } }
+						40 = { add_to_variable = { sosa_members = -20 } }
+					}
+				}
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_train_warmages = {
+		icon = GFX_decision_army_unicorn
+		cost = 50
+		ai_will_do = { base = 0 }
+		# Unlocked by the focus School for Warmages
+		visible = {
+			has_country_flag = SKY_sosa_side_spirit
+			has_country_flag = SKY_sosa_warmages_flag
+		}
+		fire_only_once = no
+		days_re_enable = 60
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_train_warmages"
+			custom_effect_tooltip = SKY_sosa_tt_warmages
+			hidden_effect = {
+				add_to_variable = { sosa_weapons_progress = 3 }
+				add_to_variable = { sosa_warmages = 1 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_provoke_a_reprisal = {
+		icon = GFX_decision_generic_ignite_civil_war
+		cost = 50
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_spirit }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SKY_sosa_needs_capability_2_tt
+				check_variable = { sosa_capabilities > 1 }
+			}
+		}
+		fire_only_once = no
+		days_re_enable = 60
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_provoke_a_reprisal"
+			# New Guard Posts give the reprisal more to hit
+			if = {
+				limit = { has_country_flag = SKY_sosa_guard_posts_flag }
+				custom_effect_tooltip = SKY_sosa_tt_reprisal_more
+				hidden_effect = { add_to_variable = { sosa_support_earthbloods = 8 } }
+			}
+			else = {
+				custom_effect_tooltip = SKY_sosa_tt_reprisal
+				hidden_effect = { add_to_variable = { sosa_support_earthbloods = 6 } }
+			}
+			hidden_effect = {
+				add_to_variable = { sosa_members = -15 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	SKY_speak_with_maple_leaf = {
+		icon = GFX_decision_generic_speech
+		cost = 75
+		ai_will_do = { base = 0 }
+		visible = { has_country_flag = SKY_sosa_side_spirit }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SKY_sosa_needs_arms_tt
+				check_variable = { sosa_stage > 2 }
+			}
+		}
+		fire_only_once = no
+		days_re_enable = 45
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision SKY_speak_with_maple_leaf"
+			custom_effect_tooltip = SKY_sosa_tt_earthbloods_plus
+			hidden_effect = {
+				add_to_variable = { sosa_support_earthbloods = 6 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+
+	######## The Spirit's missions against a Skyfreeze player ########
+	# Started by SKY_sosa_pick_mission every 30 to 60 days. Stopped by the cancel trigger, failed at the timeout.
+
+	SKY_mission_rally_in_the_docks = {
+		icon = GFX_decision_generic_political_rally
+		allowed = { always = no }
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 30
+		is_good = no
+
+		cancel_trigger = { #Stopped in time
+			custom_trigger_tooltip = {
+				tooltip = SKY_mission_rally_in_the_docks_goal_tt
+				has_country_flag = SKY_sosa_answered_rally
+			}
+		}
+		cancel_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_rally_in_the_docks stopped"
+			custom_effect_tooltip = SKY_sosa_tt_members_minus_20
+			hidden_effect = {
+				add_to_variable = { sosa_members = -20 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_rally
+			clr_country_flag = SKY_sosa_answered_rally
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_rally_in_the_docks failed"
+			custom_effect_tooltip = SKY_sosa_tt_rally_failed
+			hidden_effect = {
+				add_to_variable = { sosa_members = 60 }
+				add_to_variable = { sosa_support_sosans = 2 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_rally
+			clr_country_flag = SKY_sosa_answered_rally
+		}
+	}
+
+	SKY_mission_boats_without_lights = {
+		icon = GFX_decision_generic_naval
+		allowed = { always = no }
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 30
+		is_good = no
+
+		cancel_trigger = { #Stopped in time
+			custom_trigger_tooltip = {
+				tooltip = SKY_mission_boats_without_lights_goal_tt
+				has_country_flag = SKY_sosa_guards_posted
+			}
+		}
+		cancel_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_boats_without_lights stopped"
+			custom_effect_tooltip = SKY_sosa_tt_capabilities_revealed
+			hidden_effect = {
+				set_variable = { sosa_capabilities_known = sosa_capabilities }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_boats
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_boats_without_lights failed"
+			custom_effect_tooltip = SKY_sosa_tt_boats_failed
+			hidden_effect = {
+				add_to_variable = { sosa_weapons_progress = 5 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_boats
+		}
+	}
+
+	SKY_mission_saboteurs_at_the_steelworks = {
+		icon = GFX_decision_generic_wreckers
+		allowed = { always = no }
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 45
+		is_good = no
+
+		cancel_trigger = { #Stopped in time
+			custom_trigger_tooltip = {
+				tooltip = SKY_mission_saboteurs_at_the_steelworks_goal_tt
+				has_country_flag = SKY_sosa_answered_saboteurs
+			}
+		}
+		cancel_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_saboteurs_at_the_steelworks stopped"
+			custom_effect_tooltip = SKY_sosa_tt_members_minus_20
+			hidden_effect = {
+				add_to_variable = { sosa_members = -20 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_saboteurs
+			clr_country_flag = SKY_sosa_answered_saboteurs
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_saboteurs_at_the_steelworks failed"
+			hidden_effect = {
+				310 = {
+					if = {
+						limit = { is_owned_by = ROOT }
+						damage_building = {
+							type = arms_factory
+							damage = 1
+							repair_speed_modifier = -0.5
+						}
+					}
+				}
+			}
+			custom_effect_tooltip = SKY_sosa_tt_saboteurs_failed
+			hidden_effect = {
+				add_to_variable = { sosa_weapons_progress = 3 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_saboteurs
+			clr_country_flag = SKY_sosa_answered_saboteurs
+		}
+	}
+
+	SKY_mission_the_depot_is_next = {
+		icon = GFX_decision_generic_trucks
+		allowed = { always = no }
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 30
+		is_good = no
+
+		cancel_trigger = { #Stopped in time
+			custom_trigger_tooltip = {
+				tooltip = SKY_mission_the_depot_is_next_goal_tt
+				has_country_flag = SKY_sosa_guards_posted
+			}
+		}
+		cancel_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_the_depot_is_next stopped"
+			custom_effect_tooltip = SKY_sosa_tt_capabilities_revealed
+			hidden_effect = {
+				set_variable = { sosa_capabilities_known = sosa_capabilities }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_depot
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_the_depot_is_next failed"
+			add_equipment_to_stockpile = { type = infantry_equipment amount = -150 }
+			custom_effect_tooltip = SKY_sosa_tt_depot_failed
+			hidden_effect = {
+				add_to_variable = { sosa_weapons_progress = 6 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_depot
+		}
+	}
+
+	SKY_mission_braen_visits_maple_leaf = {
+		icon = GFX_decision_generic_civil_support
+		allowed = { always = no }
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 45
+		is_good = no
+
+		cancel_trigger = { #Stopped in time
+			custom_trigger_tooltip = {
+				tooltip = SKY_mission_braen_visits_maple_leaf_goal_tt
+				has_country_flag = SKY_sosa_answered_maple_leaf
+			}
+		}
+		cancel_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_braen_visits_maple_leaf stopped"
+			custom_effect_tooltip = SKY_sosa_tt_earthbloods_minus_2
+			hidden_effect = {
+				add_to_variable = { sosa_support_earthbloods = -2 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_maple_leaf
+			clr_country_flag = SKY_sosa_answered_maple_leaf
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_braen_visits_maple_leaf failed"
+			custom_effect_tooltip = SKY_sosa_tt_maple_leaf_failed
+			hidden_effect = {
+				add_to_variable = { sosa_support_earthbloods = 5 }
+				add_to_variable = { sosa_rest_earthbloods = 2 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_maple_leaf
+			clr_country_flag = SKY_sosa_answered_maple_leaf
+		}
+	}
+
+	SKY_mission_cells_in_the_barracks = {
+		icon = GFX_decision_generic_intelligence_operation
+		allowed = { always = no }
+		available = {
+			hidden_trigger = { always = no }
+		}
+		days_mission_timeout = 60
+		is_good = no
+
+		cancel_trigger = { #Stopped in time
+			custom_trigger_tooltip = {
+				tooltip = SKY_mission_cells_in_the_barracks_goal_tt
+				has_country_flag = SKY_sosa_answered_cells
+			}
+		}
+		cancel_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_cells_in_the_barracks stopped"
+			custom_effect_tooltip = SKY_sosa_tt_members_minus_30
+			hidden_effect = {
+				add_to_variable = { sosa_members = -30 }
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_cells
+			clr_country_flag = SKY_sosa_answered_cells
+		}
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission SKY_mission_cells_in_the_barracks failed"
+			add_stability = -0.05
+			custom_effect_tooltip = SKY_sosa_tt_cells_failed
+			hidden_effect = {
+				set_country_flag = SKY_sosa_collaborators_turned
+				SKY_sosa_update = yes
+			}
+			clr_country_flag = SKY_sosa_mission_cells
+			clr_country_flag = SKY_sosa_answered_cells
+		}
+	}
 }

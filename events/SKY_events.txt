@@ -1,0 +1,93 @@
+###Skyfreeze
+
+add_namespace = sky_sosa
+
+# The player chooses a side in the struggle for the mountain
+country_event = {
+	id = sky_sosa.1
+	title = sky_sosa.1.t
+	desc = sky_sosa.1.d
+	picture = GFX_event_pony_soldiers_sunset
+	is_triggered_only = yes
+
+	option = {
+		name = sky_sosa.1.a
+		custom_effect_tooltip = SKY_sosa_side_skyfreeze_tt
+		set_country_flag = SKY_sosa_side_skyfreeze
+		SKY_sosa_start = yes
+	}
+	option = {
+		name = sky_sosa.1.b
+		custom_effect_tooltip = SKY_sosa_side_spirit_tt
+		set_country_flag = SKY_sosa_side_spirit
+		SKY_sosa_start = yes
+	}
+}
+
+# Petition of the Earthbloods: Maple Leaf makes one of three requests
+country_event = {
+	id = sky_sosa.2
+	title = sky_sosa.2.t
+	desc = {
+		text = sky_sosa.2.d1
+		trigger = { check_variable = { sosa_petition = 1 } }
+	}
+	desc = {
+		text = sky_sosa.2.d2
+		trigger = { check_variable = { sosa_petition = 2 } }
+	}
+	desc = {
+		text = sky_sosa.2.d3
+		trigger = { check_variable = { sosa_petition = 3 } }
+	}
+	picture = GFX_event_medieval_city_3
+	is_triggered_only = yes
+
+	# Tax relief for the fields
+	option = {
+		name = sky_sosa.2.a
+		trigger = { check_variable = { sosa_petition = 1 } }
+		add_political_power = -50
+		SKY_sosa_petition_granted = yes
+	}
+	# Release the Earthbloods drafted into the garrison
+	option = {
+		name = sky_sosa.2.b
+		trigger = { check_variable = { sosa_petition = 2 } }
+		add_manpower = -500
+		SKY_sosa_petition_granted = yes
+	}
+	# Tools from the steelworks instead of guns
+	option = {
+		name = sky_sosa.2.c
+		trigger = { check_variable = { sosa_petition = 3 } }
+		add_equipment_to_stockpile = { type = infantry_equipment amount = -100 }
+		SKY_sosa_petition_granted = yes
+	}
+	# Refuse
+	option = {
+		name = sky_sosa.2.e
+		custom_effect_tooltip = SKY_sosa_tt_earthbloods_refused
+		hidden_effect = {
+			add_to_variable = { sosa_support_earthbloods = 1 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+# The Spirit's next mission against a Skyfreeze player, then the timer for the one after it
+country_event = {
+	id = sky_sosa.10
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		has_country_flag = SKY_sosa_active
+		has_country_flag = SKY_sosa_side_skyfreeze
+	}
+
+	immediate = {
+		log = "[GetDateText]: [Root.GetName]: event sky_sosa.10 picks the Spirit's next mission"
+		SKY_sosa_pick_mission = yes
+		country_event = { id = sky_sosa.10 days = 30 random_days = 30 }
+	}
+}
