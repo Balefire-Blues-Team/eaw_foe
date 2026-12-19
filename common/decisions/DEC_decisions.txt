@@ -30,15 +30,14 @@ DEC_loyalty_influence_cat = {
 			base = 100
 		}
 		visible = {
-			AOS = { exists = yes }
 			is_in_faction_with = KHA
 		}
 		available = {
 			custom_trigger_tooltip = {
                 tooltip = KHA_over_min_loyalty_tt
-                AOS = {
+                DEC = {
 					check_variable = {
-						AOS_khan_loyalty > 0
+						DEC_khan_loyalty > 0
 					}
 				}
             }
@@ -55,7 +54,7 @@ DEC_loyalty_influence_cat = {
 		}
 		complete_effect = {
 			subtract_from_variable = {
-				var = KHA_khan_influence
+				var = DEC_khan_influence
 				value = 2
 			}
 		}
@@ -71,15 +70,14 @@ DEC_loyalty_influence_cat = {
 			base = 1000
 		}
 		visible = {
-			AOS = { exists = yes }
 			is_in_faction_with = KHA
 		}
 		available = {
 			custom_trigger_tooltip = {
                 tooltip = KHA_over_min_loyalty_tt
-                AOS = {
+                DEC = {
 					check_variable = {
-						AOS_khan_loyalty > 0
+						DEC_khan_loyalty > 0
 					}
 				}
             }
@@ -100,7 +98,7 @@ DEC_loyalty_influence_cat = {
 		}
 		complete_effect = {
 			subtract_from_variable = {
-				var = KHA_khan_influence
+				var = DEC_khan_influence
 				value = 1
 			}
 		}
@@ -422,4 +420,51 @@ DEC_operation_starswirl_cat = {
 	}
 
 
+}
+
+DEC_deathbloom_cat = {
+	# Runs as long as DEC_the_consortium_contract, days added to or taken from the contract count here too
+	DEC_deathbloom_countdown = {
+		icon = GFX_decision_pony_skull
+		allowed = {
+			tag = DEC
+		}
+		activation = {
+			has_idea = DEC_the_consortium_contract
+			has_idea = DEC_deathbloom_raiders_1
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DEC_deathbloom_countdown_tt
+				NOT = {
+					OR = {
+						has_idea = DEC_deathbloom_raiders_1
+						has_idea = DEC_deathbloom_raiders_3
+					}
+				}
+			}
+		}
+		cancel_trigger = {
+			has_war_with = DBB
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				OR = {
+					state = 359
+					state = 68
+				}
+			}
+		}
+		days_mission_timeout = 200
+		fire_only_once = yes
+		is_good = no
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission DEC_deathbloom_countdown timed out"
+			custom_effect_tooltip = DEC_deathbloom_civil_war_tt
+			hidden_effect = {
+				remove_ideas = DEC_the_consortium_contract
+				country_event = detrotevent.17
+			}
+		}
+	}
 }

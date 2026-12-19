@@ -1,0 +1,277 @@
+############################################
+### Phase 1: The Spirit of Sosa
+############################################
+
+# Variables on SKY (starting values in history/countries/SKY - Skyfreeze Enclave.txt):
+#   sosa_support_sosans, sosa_support_earthbloods   Support in each tribe, 0-100
+#   sosa_rest_sosans, sosa_rest_earthbloods         resting points; Support drifts towards them every month. Foci move these.
+#   sosa_support                                    Support on the whole surface: Sosans 66%, Earthbloods 34%
+#   sosa_members                                    members of the Spirit
+#   sosa_weapons, sosa_weapons_progress             armament level 1-5, and progress towards the next level (10 per level)
+#   sosa_capabilities, sosa_capabilities_known      capabilities the Spirit has (0-4) and how many of them Skyfreeze has found out
+#   sosa_stage                                      stage 1-3 of the player's side
+#   sosa_month                                      months since the game started
+#   sosa_reforms, sosa_warmages                     Sosan Reforms granted, warmages trained
+# Flags: SKY_sosa_active, SKY_sosa_side_skyfreeze or SKY_sosa_side_spirit.
+# Flags set by foci of the opening tree: SKY_sosa_docks_flag, SKY_sosa_roofs_flag, SKY_sosa_road_flag,
+# SKY_sosa_guard_posts_flag, SKY_sosa_warmages_flag.
+
+# Called by the event in which the player chooses a side
+SKY_sosa_start = {
+	set_country_flag = SKY_sosa_active
+	SKY_sosa_update = yes
+	if = {
+		limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+		country_event = { id = sky_sosa.10 days = 30 random_days = 30 }
+	}
+}
+
+# Called by on_monthly_SKY while the struggle runs
+SKY_sosa_monthly = {
+	# Support drifts 8% of the way towards each resting point
+	set_temp_variable = { drift = sosa_rest_sosans }
+	subtract_from_temp_variable = { drift = sosa_support_sosans }
+	multiply_temp_variable = { drift = 0.08 }
+	add_to_variable = { sosa_support_sosans = drift }
+
+	set_temp_variable = { drift = sosa_rest_earthbloods }
+	subtract_from_temp_variable = { drift = sosa_support_earthbloods }
+	multiply_temp_variable = { drift = 0.08 }
+	add_to_variable = { sosa_support_earthbloods = drift }
+
+	# Support refills the ranks: a quarter of a member per point of Support
+	set_temp_variable = { recruits = sosa_support }
+	divide_temp_variable = { recruits = 4 }
+	add_to_variable = { sosa_members = recruits }
+
+	# Weapons trickle in, and once it can raid, the Spirit steals from unguarded convoys.
+	# A Spirit player arms through decisions instead.
+	add_to_variable = { sosa_weapons_progress = 0.5 }
+	if = {
+		limit = {
+			has_country_flag = SKY_sosa_side_skyfreeze
+			check_variable = { sosa_capabilities > 2 }
+			NOT = { has_country_flag = SKY_sosa_guards_posted }
+		}
+		add_to_variable = { sosa_weapons_progress = 2 }
+	}
+
+	SKY_sosa_update = yes
+}
+
+# The Spirit's next move against a Skyfreeze player: one mission every 30 to 60 days.
+# Never one that is running, never the same one twice in a row, and only those the Spirit can carry out.
+SKY_sosa_pick_mission = {
+	random_list = {
+		10 = {
+			modifier = {
+				factor = 0
+				has_country_flag = SKY_sosa_mission_rally
+			}
+			modifier = {
+				factor = 0
+				check_variable = { sosa_last_mission = 1 }
+			}
+			set_country_flag = SKY_sosa_mission_rally
+			set_variable = { sosa_last_mission = 1 }
+			activate_mission = SKY_mission_rally_in_the_docks
+		}
+		10 = {
+			modifier = {
+				factor = 0
+				has_country_flag = SKY_sosa_mission_boats
+			}
+			modifier = {
+				factor = 0
+				check_variable = { sosa_last_mission = 2 }
+			}
+			set_country_flag = SKY_sosa_mission_boats
+			set_variable = { sosa_last_mission = 2 }
+			activate_mission = SKY_mission_boats_without_lights
+		}
+		10 = {
+			modifier = {
+				factor = 0
+				has_country_flag = SKY_sosa_mission_saboteurs
+			}
+			modifier = {
+				factor = 0
+				check_variable = { sosa_last_mission = 3 }
+			}
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { sosa_capabilities > 1 } }
+			}
+			set_country_flag = SKY_sosa_mission_saboteurs
+			set_variable = { sosa_last_mission = 3 }
+			activate_mission = SKY_mission_saboteurs_at_the_steelworks
+		}
+		10 = {
+			modifier = {
+				factor = 0
+				has_country_flag = SKY_sosa_mission_depot
+			}
+			modifier = {
+				factor = 0
+				check_variable = { sosa_last_mission = 4 }
+			}
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { sosa_capabilities > 2 } }
+			}
+			set_country_flag = SKY_sosa_mission_depot
+			set_variable = { sosa_last_mission = 4 }
+			activate_mission = SKY_mission_the_depot_is_next
+		}
+		10 = {
+			modifier = {
+				factor = 0
+				has_country_flag = SKY_sosa_mission_maple_leaf
+			}
+			modifier = {
+				factor = 0
+				check_variable = { sosa_last_mission = 5 }
+			}
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { sosa_support_sosans > 49.99 } }
+			}
+			set_country_flag = SKY_sosa_mission_maple_leaf
+			set_variable = { sosa_last_mission = 5 }
+			activate_mission = SKY_mission_braen_visits_maple_leaf
+		}
+		10 = {
+			modifier = {
+				factor = 0
+				has_country_flag = SKY_sosa_mission_cells
+			}
+			modifier = {
+				factor = 0
+				check_variable = { sosa_last_mission = 6 }
+			}
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { sosa_capabilities > 3 } }
+			}
+			set_country_flag = SKY_sosa_mission_cells
+			set_variable = { sosa_last_mission = 6 }
+			activate_mission = SKY_mission_cells_in_the_barracks
+		}
+	}
+}
+
+# Granting any request in the Petition of the Earthbloods
+SKY_sosa_petition_granted = {
+	custom_effect_tooltip = SKY_sosa_tt_earthbloods_minus
+	hidden_effect = {
+		add_to_variable = { sosa_support_earthbloods = -3.5 }
+		if = {
+			limit = { has_country_flag = SKY_sosa_mission_maple_leaf }
+			set_country_flag = SKY_sosa_answered_maple_leaf
+		}
+		SKY_sosa_update = yes
+	}
+}
+
+# Keeps every value in range and works out what follows from it. Call after every change.
+SKY_sosa_update = {
+	clamp_variable = { var = sosa_rest_sosans min = 0 max = 100 }
+	clamp_variable = { var = sosa_rest_earthbloods min = 0 max = 100 }
+	clamp_variable = { var = sosa_support_sosans min = 0 max = 100 }
+	clamp_variable = { var = sosa_support_earthbloods min = 0 max = 100 }
+	clamp_variable = { var = sosa_members min = 0 }
+
+	# Support on the whole surface: the Sosans are two thirds of it
+	set_variable = { sosa_support = sosa_support_sosans }
+	multiply_variable = { sosa_support = 0.66 }
+	set_temp_variable = { earthblood_part = sosa_support_earthbloods }
+	multiply_temp_variable = { earthblood_part = 0.34 }
+	add_to_variable = { sosa_support = earthblood_part }
+
+	# Armaments: 10 points of progress make a level, and a loss below zero costs one
+	if = {
+		limit = {
+			check_variable = { sosa_weapons_progress < 0 }
+			check_variable = { sosa_weapons > 1 }
+		}
+		add_to_variable = { sosa_weapons = -1 }
+		add_to_variable = { sosa_weapons_progress = 10 }
+	}
+	if = {
+		limit = {
+			check_variable = { sosa_weapons_progress > 9.99 }
+			check_variable = { sosa_weapons < 5 }
+		}
+		add_to_variable = { sosa_weapons = 1 }
+		add_to_variable = { sosa_weapons_progress = -10 }
+	}
+	clamp_variable = { var = sosa_weapons_progress min = 0 max = 10 }
+
+	# Capabilities come with members: propaganda, targeted sabotage, raids, patrols in the streets
+	if = {
+		limit = { check_variable = { sosa_members > 399 } }
+		set_variable = { sosa_capabilities = 4 }
+	}
+	else_if = {
+		limit = { check_variable = { sosa_members > 249 } }
+		set_variable = { sosa_capabilities = 3 }
+	}
+	else_if = {
+		limit = { check_variable = { sosa_members > 149 } }
+		set_variable = { sosa_capabilities = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { sosa_members > 74 } }
+		set_variable = { sosa_capabilities = 1 }
+	}
+	else = {
+		set_variable = { sosa_capabilities = 0 }
+	}
+	# Retaliatory Strikes take out the most advanced one for a while
+	if = {
+		limit = { has_country_flag = SKY_sosa_capability_suppressed }
+		add_to_variable = { sosa_capabilities = -1 }
+	}
+	clamp_variable = { var = sosa_capabilities min = 0 }
+	clamp_variable = { var = sosa_capabilities_known max = sosa_capabilities }
+
+	# Stages never go back
+	if = {
+		limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+		# 2: the Earthbloods are won over
+		if = {
+			limit = {
+				check_variable = { sosa_stage = 1 }
+				check_variable = { sosa_rest_earthbloods < 5.01 }
+				check_variable = { sosa_support_earthbloods < 10.01 }
+			}
+			set_variable = { sosa_stage = 2 }
+		}
+		# 3: the Sosans have begun to believe in the reforms
+		if = {
+			limit = {
+				check_variable = { sosa_stage = 2 }
+				check_variable = { sosa_support_sosans < 40.01 }
+			}
+			set_variable = { sosa_stage = 3 }
+		}
+	}
+	else = {
+		# 2: the Sosans are united
+		if = {
+			limit = {
+				check_variable = { sosa_stage = 1 }
+				check_variable = { sosa_support_sosans > 49.99 }
+			}
+			set_variable = { sosa_stage = 2 }
+		}
+		# 3: the Spirit is armed
+		if = {
+			limit = {
+				check_variable = { sosa_stage = 2 }
+				check_variable = { sosa_weapons > 2 }
+			}
+			set_variable = { sosa_stage = 3 }
+		}
+	}
+}
