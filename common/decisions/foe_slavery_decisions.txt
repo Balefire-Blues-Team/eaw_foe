@@ -1224,7 +1224,7 @@ foe_slaving_cat = {
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = foe_1_cost_slave_tt
-				check_variable = { foe_slaves_var > 0.99 }
+				GSL_can_sell_surplus = yes
 			}
 		}
 		complete_effect = {
@@ -1263,7 +1263,7 @@ foe_slaving_cat = {
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = foe_1_cost_slave_tt
-				check_variable = { foe_slaves_var > 0.99 }
+				GSL_can_sell_pp = yes
 			}
 		}
 		complete_effect = {
@@ -1303,7 +1303,7 @@ foe_slaving_cat = {
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = foe_1_cost_slave_tt
-				check_variable = { foe_slaves_var > 0.99 }
+				GSL_can_sell_guns = yes
 			}
 		}
 		complete_effect = {
@@ -1385,7 +1385,7 @@ foe_slaving_cat = {
 			}
 			custom_trigger_tooltip = {
 				tooltip = GSL_market_buy_pp_trigger_tt
-				check_variable = { has_political_power > global.GSL_buy_pp }
+				GSL_can_buy_pp = yes
 			}
 		}
 		complete_effect = {
@@ -1421,7 +1421,7 @@ foe_slaving_cat = {
 			}
 			custom_trigger_tooltip = {
 				tooltip = GSL_market_buy_guns_trigger_tt
-				check_variable = { num_equipment@infantry_equipment > global.GSL_buy_guns }
+				GSL_can_buy_guns = yes
 			}
 		}
 		complete_effect = {
@@ -1496,6 +1496,10 @@ foe_slaving_cat = {
 				tooltip = foe_1_cost_slave_tt
 				check_variable = { foe_slaves_var > 0.99 }
 			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_has_batch_to_sell_tt
+				GSL_has_batch_to_sell = yes
+			}
 		}
 		days_re_enable = 90
 		complete_effect = {
@@ -1504,7 +1508,9 @@ foe_slaving_cat = {
 			custom_effect_tooltip = GSL_market_broker_tt
 			hidden_effect = {
 				GSL_init_market = yes
+				GSL_count_bought = yes
 				subtract_from_variable = { foe_slaves_var = 1 }
+				subtract_from_variable = { GSL_last_total = 1 }
 				set_temp_variable = { surplus = global.GSL_price }
 				multiply_temp_variable = { surplus = GSL_sell_mult }
 				multiply_temp_variable = { surplus = 1.25 }
@@ -1686,17 +1692,23 @@ GSL_pens_cat = {
 		}
 		available = {
 			NOT = { has_country_flag = GSL_gang_trade_cooldown_flag }
-			has_equipment = { infantry_equipment > 99 }
+			custom_trigger_tooltip = {
+				tooltip = GSL_gang_guns_trigger_tt
+				check_variable = { num_equipment@infantry_equipment > global.GSL_gang_guns }
+			}
 		}
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision GSL_gang_slave_trade with [From.GetName]"
 			set_country_flag = { flag = GSL_gang_trade_cooldown_flag days = 60 value = 1 }
-			add_equipment_to_stockpile = { type = infantry_equipment amount = -100 }
-			FROM = {
-				add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 100 producer = OWE }
-			}
+			custom_effect_tooltip = GSL_gang_guns_tt
 			custom_effect_tooltip = foe_1_gain_slave_tt
 			hidden_effect = {
+				set_temp_variable = { guns = global.GSL_gang_guns }
+				FROM = {
+					add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = var:guns producer = OWE }
+				}
+				multiply_temp_variable = { guns = -1 }
+				add_equipment_to_stockpile = { type = infantry_equipment amount = var:guns }
 				add_to_variable = { foe_slaves_var = 1 }
 			}
 		}

@@ -13,18 +13,29 @@ GSL_market_open = {
 GSL_can_sell_surplus = {
 	NOT = { original_tag = EYE }
 	check_variable = { foe_slaves_var > 0.99 }
+	GSL_has_batch_to_sell = yes
+}
+
+# Country scope: at least 1 thousand of our slaves, free or in gangs, were not bought with guns or political power
+GSL_has_batch_to_sell = {
+	set_temp_variable = { own = foe_slaves_var }
+	add_to_temp_variable = { own = GSL_held }
+	subtract_from_temp_variable = { own = GSL_bought }
+	check_variable = { own > 0.99 }
 }
 
 # Country scope
 GSL_can_sell_pp = {
 	NOT = { original_tag = EYE }
 	check_variable = { foe_slaves_var > 0.99 }
+	GSL_has_batch_to_sell = yes
 }
 
 # Country scope
 GSL_can_sell_guns = {
 	NOT = { original_tag = EYE }
 	check_variable = { foe_slaves_var > 0.99 }
+	GSL_has_batch_to_sell = yes
 }
 
 # Country scope
@@ -37,13 +48,27 @@ GSL_can_buy_factories = {
 # Country scope
 GSL_can_buy_pp = {
 	check_variable = { global.GSL_pool > 0.99 }
-	check_variable = { has_political_power > global.GSL_buy_pp }
+	# what we pay is the price times our buying rate (not set before our first month on the market)
+	set_temp_variable = { need = global.GSL_buy_pp }
+	multiply_temp_variable = { need = GSL_buy_mult }
+	check_variable = { has_political_power > need }
+	OR = {
+		has_variable = GSL_buy_mult
+		check_variable = { has_political_power > global.GSL_buy_pp }
+	}
 }
 
 # Country scope
 GSL_can_buy_guns = {
 	check_variable = { global.GSL_pool > 0.99 }
-	check_variable = { num_equipment@infantry_equipment > global.GSL_buy_guns }
+	# what we pay is the price times our buying rate (not set before our first month on the market)
+	set_temp_variable = { need = global.GSL_buy_guns }
+	multiply_temp_variable = { need = GSL_buy_mult }
+	check_variable = { num_equipment@infantry_equipment > need }
+	OR = {
+		has_variable = GSL_buy_mult
+		check_variable = { num_equipment@infantry_equipment > global.GSL_buy_guns }
+	}
 }
 
 ### Gangs ###

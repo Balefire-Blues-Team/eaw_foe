@@ -49,15 +49,14 @@ SKY_spirit_of_sosa_cat = {
 		fire_only_once = no
 		days_remove = 60
 
-		modifier = {
-			army_org_factor = -0.05
-		}
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision SKY_reinforce_convoys"
 			custom_effect_tooltip = SKY_sosa_tt_guards
+			add_dynamic_modifier = { modifier = SKY_sosa_guards }
 			set_country_flag = SKY_sosa_guards_posted
 		}
 		remove_effect = {
+			remove_dynamic_modifier = { modifier = SKY_sosa_guards }
 			clr_country_flag = SKY_sosa_guards_posted
 		}
 	}
@@ -99,10 +98,23 @@ SKY_spirit_of_sosa_cat = {
 			log = "[GetDateText]: [Root.GetName]: Decision SKY_raid_hideout"
 			if = {
 				limit = { has_country_flag = SKY_sosa_recent_sweep }
-				custom_effect_tooltip = SKY_sosa_tt_raid_hit
+				# New Guard Posts make raids hit harder
+				if = {
+					limit = { has_country_flag = SKY_sosa_guard_posts_flag }
+					custom_effect_tooltip = SKY_sosa_tt_raid_hit_more
+					hidden_effect = {
+						add_to_variable = { sosa_members = -60 }
+						add_to_variable = { sosa_weapons_progress = -8 }
+					}
+				}
+				else = {
+					custom_effect_tooltip = SKY_sosa_tt_raid_hit
+					hidden_effect = {
+						add_to_variable = { sosa_members = -40 }
+						add_to_variable = { sosa_weapons_progress = -6 }
+					}
+				}
 				hidden_effect = {
-					add_to_variable = { sosa_members = -40 }
-					add_to_variable = { sosa_weapons_progress = -6 }
 					# Answers the mission Saboteurs at the Steelworks
 					if = {
 						limit = { has_country_flag = SKY_sosa_mission_saboteurs }
@@ -196,7 +208,10 @@ SKY_spirit_of_sosa_cat = {
 		icon = GFX_decision_generic_political_discourse
 		cost = 75
 		ai_will_do = { base = 0 }
-		visible = { has_country_flag = SKY_sosa_side_skyfreeze }
+		visible = {
+			has_country_flag = SKY_sosa_side_skyfreeze
+			has_completed_focus = SKY_a_seat_at_the_table
+		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = SKY_sosa_needs_earthbloods_tt
@@ -398,7 +413,7 @@ SKY_spirit_of_sosa_cat = {
 
 	SKY_speak_with_maple_leaf = {
 		icon = GFX_decision_generic_speech
-		cost = 75
+		cost = var:sosa_maple_leaf_cost # 75, 40 after Heal the Fields
 		ai_will_do = { base = 0 }
 		visible = { has_country_flag = SKY_sosa_side_spirit }
 		available = {
@@ -432,10 +447,13 @@ SKY_spirit_of_sosa_cat = {
 		days_mission_timeout = 30
 		is_good = no
 
-		cancel_trigger = { #Stopped in time
-			custom_trigger_tooltip = {
-				tooltip = SKY_mission_rally_in_the_docks_goal_tt
-				has_country_flag = SKY_sosa_answered_rally
+		cancel_trigger = { #Stopped in time, or the struggle is over
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_mission_rally_in_the_docks_goal_tt
+					has_country_flag = SKY_sosa_answered_rally
+				}
+				hidden_trigger = { NOT = { has_country_flag = SKY_sosa_active } }
 			}
 		}
 		cancel_effect = {
@@ -470,10 +488,13 @@ SKY_spirit_of_sosa_cat = {
 		days_mission_timeout = 30
 		is_good = no
 
-		cancel_trigger = { #Stopped in time
-			custom_trigger_tooltip = {
-				tooltip = SKY_mission_boats_without_lights_goal_tt
-				has_country_flag = SKY_sosa_guards_posted
+		cancel_trigger = { #Stopped in time, or the struggle is over
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_mission_boats_without_lights_goal_tt
+					has_country_flag = SKY_sosa_guards_posted
+				}
+				hidden_trigger = { NOT = { has_country_flag = SKY_sosa_active } }
 			}
 		}
 		cancel_effect = {
@@ -505,10 +526,13 @@ SKY_spirit_of_sosa_cat = {
 		days_mission_timeout = 45
 		is_good = no
 
-		cancel_trigger = { #Stopped in time
-			custom_trigger_tooltip = {
-				tooltip = SKY_mission_saboteurs_at_the_steelworks_goal_tt
-				has_country_flag = SKY_sosa_answered_saboteurs
+		cancel_trigger = { #Stopped in time, or the struggle is over
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_mission_saboteurs_at_the_steelworks_goal_tt
+					has_country_flag = SKY_sosa_answered_saboteurs
+				}
+				hidden_trigger = { NOT = { has_country_flag = SKY_sosa_active } }
 			}
 		}
 		cancel_effect = {
@@ -554,10 +578,13 @@ SKY_spirit_of_sosa_cat = {
 		days_mission_timeout = 30
 		is_good = no
 
-		cancel_trigger = { #Stopped in time
-			custom_trigger_tooltip = {
-				tooltip = SKY_mission_the_depot_is_next_goal_tt
-				has_country_flag = SKY_sosa_guards_posted
+		cancel_trigger = { #Stopped in time, or the struggle is over
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_mission_the_depot_is_next_goal_tt
+					has_country_flag = SKY_sosa_guards_posted
+				}
+				hidden_trigger = { NOT = { has_country_flag = SKY_sosa_active } }
 			}
 		}
 		cancel_effect = {
@@ -590,10 +617,13 @@ SKY_spirit_of_sosa_cat = {
 		days_mission_timeout = 45
 		is_good = no
 
-		cancel_trigger = { #Stopped in time
-			custom_trigger_tooltip = {
-				tooltip = SKY_mission_braen_visits_maple_leaf_goal_tt
-				has_country_flag = SKY_sosa_answered_maple_leaf
+		cancel_trigger = { #Stopped in time, or the struggle is over
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_mission_braen_visits_maple_leaf_goal_tt
+					has_country_flag = SKY_sosa_answered_maple_leaf
+				}
+				hidden_trigger = { NOT = { has_country_flag = SKY_sosa_active } }
 			}
 		}
 		cancel_effect = {
@@ -628,10 +658,13 @@ SKY_spirit_of_sosa_cat = {
 		days_mission_timeout = 60
 		is_good = no
 
-		cancel_trigger = { #Stopped in time
-			custom_trigger_tooltip = {
-				tooltip = SKY_mission_cells_in_the_barracks_goal_tt
-				has_country_flag = SKY_sosa_answered_cells
+		cancel_trigger = { #Stopped in time, or the struggle is over
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = SKY_mission_cells_in_the_barracks_goal_tt
+					has_country_flag = SKY_sosa_answered_cells
+				}
+				hidden_trigger = { NOT = { has_country_flag = SKY_sosa_active } }
 			}
 		}
 		cancel_effect = {

@@ -211,6 +211,7 @@ GSL_init_global_market = {
 		set_variable = { global.GSL_price = 600 }
 		set_variable = { global.GSL_pool = 10 }
 		set_variable = { global.GSL_base_price = 600 }
+		set_variable = { global.GSL_gun_rate = 1 }
 		GSL_reprice = yes
 	}
 }
@@ -223,6 +224,13 @@ GSL_reprice = {
 			check_variable = { global.GSL_base_price < 1 }
 		}
 		set_variable = { global.GSL_base_price = 600 }
+	}
+	# saves from before the gun rate existed
+	if = {
+		limit = {
+			check_variable = { global.GSL_gun_rate < 1 }
+		}
+		set_variable = { global.GSL_gun_rate = 1 }
 	}
 	# the price stays between half and double the normal price
 	set_temp_variable = { low = global.GSL_base_price }
@@ -237,21 +245,47 @@ GSL_reprice = {
 	multiply_variable = { global.GSL_sell_pp = 0.0417 }
 	set_variable = { global.GSL_sell_guns = global.GSL_price }
 	multiply_variable = { global.GSL_sell_guns = 0.1667 }
+	multiply_variable = { global.GSL_sell_guns = global.GSL_gun_rate }
 	set_variable = { global.GSL_buy_pp = global.GSL_price }
 	multiply_variable = { global.GSL_buy_pp = 0.0667 }
 	set_variable = { global.GSL_buy_guns = global.GSL_price }
 	multiply_variable = { global.GSL_buy_guns = 0.2083 }
+	multiply_variable = { global.GSL_buy_guns = global.GSL_gun_rate }
+	# what a raider gang asks for a batch: 100 guns at the start
+	set_variable = { global.GSL_gang_guns = 100 }
+	multiply_variable = { global.GSL_gang_guns = global.GSL_gun_rate }
 	set_variable = { global.GSL_buy_days = global.GSL_price }
 	multiply_variable = { global.GSL_buy_days = 0.24 }
 	round_variable = global.GSL_sell_pp
 	round_variable = global.GSL_sell_guns
 	round_variable = global.GSL_buy_pp
 	round_variable = global.GSL_buy_guns
+	round_variable = global.GSL_gang_guns
 	round_variable = global.GSL_buy_days
+}
+
+# Country scope: slaves bought with guns or political power cannot be resold, or the buying and selling rates of a
+# trading nation would make a free profit. GSL_bought counts the thousands we still have. Slaves used up since the last
+# count (total lower than GSL_last_total) come off the bought ones first. Call before a trade changes foe_slaves_var.
+GSL_count_bought = {
+	set_temp_variable = { total = foe_slaves_var }
+	add_to_temp_variable = { total = GSL_held }
+	clamp_temp_variable = { var = total min = 0 }
+	if = {
+		limit = {
+			check_variable = { total < GSL_last_total }
+		}
+		set_temp_variable = { used = GSL_last_total }
+		subtract_from_temp_variable = { used = total }
+		subtract_from_variable = { GSL_bought = used }
+	}
+	clamp_variable = { var = GSL_bought min = 0 max = total }
+	set_variable = { GSL_last_total = total }
 }
 
 # Country scope: a batch was sold to the market (the slaves are already taken off the seller)
 GSL_market_sold = {
+	subtract_from_variable = { GSL_last_total = 1 }
 	add_to_variable = { global.GSL_pool = 1 }
 	multiply_variable = { global.GSL_price = 0.95 }
 	GSL_reprice = yes
@@ -322,6 +356,8 @@ GSL_market_monthly = {
 			}
 			add_to_variable = { global.GSL_pool = 0.5 }
 		}
+		# guns get easier to make every year, so the market asks for more of them: +5% of the starting price a month
+		add_to_variable = { global.GSL_gun_rate = 0.05 }
 		GSL_reprice = yes
 		GSL_market_watch = yes
 	}
@@ -428,6 +464,7 @@ GSL_autorenew_monthly = {
 
 # Country scope, monthly: contracts, standing orders, debts, tribute
 GSL_country_monthly = {
+	GSL_count_bought = yes
 	if = {
 		limit = {
 			has_dynamic_modifier = { modifier = GSL_market_debt_modifier }
@@ -585,6 +622,7 @@ GSL_prepare_catchers = {
 # Country scope
 GSL_trade_sell_surplus = {
 	GSL_init_market = yes
+	GSL_count_bought = yes
 	subtract_from_variable = { foe_slaves_var = 1 }
 	set_temp_variable = { surplus = global.GSL_price }
 	multiply_temp_variable = { surplus = GSL_sell_mult }
@@ -595,6 +633,7 @@ GSL_trade_sell_surplus = {
 # Country scope
 GSL_trade_sell_pp = {
 	GSL_init_market = yes
+	GSL_count_bought = yes
 	subtract_from_variable = { foe_slaves_var = 1 }
 	set_temp_variable = { pay = global.GSL_sell_pp }
 	multiply_temp_variable = { pay = GSL_sell_mult }
@@ -605,6 +644,7 @@ GSL_trade_sell_pp = {
 # Country scope
 GSL_trade_sell_guns = {
 	GSL_init_market = yes
+	GSL_count_bought = yes
 	subtract_from_variable = { foe_slaves_var = 1 }
 	set_temp_variable = { pay = global.GSL_sell_guns }
 	multiply_temp_variable = { pay = GSL_sell_mult }
@@ -635,7 +675,10 @@ GSL_trade_buy_factories = {
 # Country scope
 GSL_trade_buy_pp = {
 	GSL_init_market = yes
+	GSL_count_bought = yes
 	add_to_variable = { foe_slaves_var = 1 }
+	add_to_variable = { GSL_bought = 1 }
+	add_to_variable = { GSL_last_total = 1 }
 	set_temp_variable = { pay = global.GSL_buy_pp }
 	multiply_temp_variable = { pay = GSL_buy_mult }
 	multiply_temp_variable = { pay = -1 }
@@ -646,7 +689,10 @@ GSL_trade_buy_pp = {
 # Country scope
 GSL_trade_buy_guns = {
 	GSL_init_market = yes
+	GSL_count_bought = yes
 	add_to_variable = { foe_slaves_var = 1 }
+	add_to_variable = { GSL_bought = 1 }
+	add_to_variable = { GSL_last_total = 1 }
 	set_temp_variable = { pay = global.GSL_buy_guns }
 	multiply_temp_variable = { pay = GSL_buy_mult }
 	multiply_temp_variable = { pay = -1 }

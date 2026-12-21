@@ -12,13 +12,21 @@
 #   sosa_stage                                      stage 1-3 of the player's side
 #   sosa_month                                      months since the game started
 #   sosa_reforms, sosa_warmages                     Sosan Reforms granted, warmages trained
+#   sosa_retaliation_backlash                       Support both tribes gain from the next Retaliatory Strike (+2 per use)
+#   sosa_maple_leaf_cost, sosa_guards_org           cost of Speak with Maple Leaf, organisation cost of the guards (both lowered by foci)
+#   sosa_occupation_stability, sosa_occupation_output   the part of The Occupation that grows with Support (also on the surface states)
 # Flags: SKY_sosa_active, SKY_sosa_side_skyfreeze or SKY_sosa_side_spirit.
 # Flags set by foci of the opening tree: SKY_sosa_docks_flag, SKY_sosa_roofs_flag, SKY_sosa_road_flag,
-# SKY_sosa_guard_posts_flag, SKY_sosa_warmages_flag.
+# SKY_sosa_guard_posts_flag, SKY_sosa_warmages_flag, SKY_sosa_drill_flag.
+# Outcome flags set by the winning foci: SKY_sosa_outcome_skyfreeze, SKY_sosa_outcome_spirit.
+# Read by the revolt (not built yet): SKY_sosa_collaborators_turned, SKY_collaborators_loyal, SKY_sosa_revolt_crates,
+# SKY_sosa_revolt_officers, SKY_sosa_revolt_boats, SKY_sosa_revolt_limua. For SOS: SKY_research_works_reopened.
 
 # Called by the event in which the player chooses a side
 SKY_sosa_start = {
 	set_country_flag = SKY_sosa_active
+	# Shows this side's version of the story branches in the focus tree
+	mark_focus_tree_layout_dirty = yes
 	SKY_sosa_update = yes
 	if = {
 		limit = { has_country_flag = SKY_sosa_side_skyfreeze }
@@ -274,4 +282,52 @@ SKY_sosa_update = {
 			set_variable = { sosa_stage = 3 }
 		}
 	}
+
+	# The Occupation grows with Support
+	SKY_occupation_update = yes
+}
+
+# The Occupation: stability across the nation, output and resources in the surface districts,
+# all growing with Support for the Spirit. At 50% Support: stability -10%, output and resources -25%.
+SKY_occupation_update = {
+	set_variable = { sosa_occupation_stability = sosa_support }
+	multiply_variable = { sosa_occupation_stability = -0.002 }
+	set_variable = { sosa_occupation_output = sosa_support }
+	multiply_variable = { sosa_occupation_output = -0.005 }
+	every_owned_state = {
+		limit = {
+			OR = {
+				state = 28
+				state = 353
+				state = 299
+				state = 310
+				state = 878
+			}
+		}
+		set_variable = { sosa_occupation_output = PREV.sosa_occupation_output }
+	}
+}
+# Once at game start, for the AI as well
+SKY_occupation_setup = {
+	SKY_occupation_update = yes
+	add_dynamic_modifier = { modifier = SKY_occupation_unrest }
+	every_owned_state = {
+		limit = {
+			OR = {
+				state = 28
+				state = 353
+				state = 299
+				state = 310
+				state = 878
+			}
+		}
+		add_dynamic_modifier = { modifier = SKY_occupation_district }
+	}
+}
+
+# A winning focus ends the struggle; it sets the outcome flag itself (SKY_sosa_outcome_skyfreeze or _spirit).
+# Missions still running are called off by their cancel_trigger.
+SKY_sosa_end = {
+	log = "[GetDateText]: [Root.GetName]: the Spirit of Sosa ends"
+	clr_country_flag = SKY_sosa_active
 }

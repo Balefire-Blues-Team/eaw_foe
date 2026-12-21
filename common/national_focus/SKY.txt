@@ -1,0 +1,1597 @@
+###Skyfreeze: the opening tree (Phase 1, the Spirit of Sosa)
+# Foci of a branch are positioned relative to the branch's first focus. The two story branches
+# (The Spirit of Sosa, Preparing for the worst) have one version per side in the same slot, shown by
+# allow_branch; SKY_sosa_start refreshes the layout when the side is chosen.
+
+focus_tree = {
+	id = sky_focus
+	country = {
+		factor = 0
+		modifier = {
+			add = 10
+			tag = SKY
+		}
+	}
+	default = no
+	initial_show_position = {
+		focus = SKY_above_the_clouds
+	}
+	continuous_focus_position = { x = 4 y = 2 }
+
+	shared_focus = SKY_above_the_clouds
+}
+
+shared_focus = {
+	id = SKY_above_the_clouds
+	icon = GFX_goal_NEV_cloud_economy
+	x = 13
+	y = 0
+	cost = 1
+	available_if_capitulated = yes
+	ai_will_do = {
+		factor = 300
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_above_the_clouds"
+		country_event = sky.1
+	}
+}
+
+shared_focus = {
+	id = SKY_the_war_of_1232
+	icon = GFX_goal_NEV_burning_building
+	relative_position_id = SKY_above_the_clouds
+	x = 0
+	y = 1
+	cost = 1
+	prerequisite = { focus = SKY_above_the_clouds }
+	available_if_capitulated = yes
+	ai_will_do = {
+		factor = 300
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_war_of_1232"
+		country_event = sky.2
+	}
+}
+
+shared_focus = {
+	id = SKY_the_spirit_of_sosa
+	icon = GFX_goal_generic_propaganda
+	relative_position_id = SKY_above_the_clouds
+	x = 0
+	y = 2
+	cost = 1
+	prerequisite = { focus = SKY_the_war_of_1232 }
+	available_if_capitulated = yes
+	ai_will_do = {
+		factor = 300
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_spirit_of_sosa"
+		if = {
+			limit = { is_ai = no }
+			custom_effect_tooltip = SKY_tt_choose_a_side
+			country_event = { id = sky_sosa.1 days = 1 }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_reopen_the_docks
+	icon = GFX_goal_generic_construct_naval_dockyard
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = -4
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_the_spirit_of_sosa }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_reopen_the_docks"
+		28 = {
+			add_building_construction = {
+				type = dockyard
+				level = 2
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_rest_sosans_minus_4
+			hidden_effect = {
+				add_to_variable = { sosa_rest_sosans = -4 }
+				SKY_sosa_update = yes
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_docks_spirit
+			hidden_effect = { set_country_flag = SKY_sosa_docks_flag }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_heal_the_fields
+	icon = GFX_goal_NEV_new_farms
+	relative_position_id = SKY_reopen_the_docks
+	x = 4
+	y = 0
+	cost = 4.29
+	prerequisite = { focus = SKY_the_spirit_of_sosa }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_heal_the_fields"
+		299 = {
+			add_dynamic_modifier = { modifier = SKY_healed_fields }
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_rest_earthbloods_minus_4
+			hidden_effect = {
+				add_to_variable = { sosa_rest_earthbloods = -4 }
+				SKY_sosa_update = yes
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_fields_spirit
+			hidden_effect = {
+				set_variable = { sosa_maple_leaf_cost = 40 }
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_roofs_for_the_water_district
+	icon = GFX_goal_MWY_redevelop_the_city
+	relative_position_id = SKY_reopen_the_docks
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_reopen_the_docks }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_roofs_for_the_water_district"
+		353 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_rest_sosans_minus_4
+			hidden_effect = {
+				add_to_variable = { sosa_rest_sosans = -4 }
+				SKY_sosa_update = yes
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_roofs_spirit
+			hidden_effect = { set_country_flag = SKY_sosa_roofs_flag }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_road_up_the_mountain
+	icon = GFX_goal_generic_construct_infrastructure
+	relative_position_id = SKY_reopen_the_docks
+	x = 2
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_reopen_the_docks focus = SKY_heal_the_fields }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_road_up_the_mountain"
+		28 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		299 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_road_skyfreeze
+			hidden_effect = {
+				set_variable = { sosa_guards_org = -0.02 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_road_spirit
+			hidden_effect = { set_country_flag = SKY_sosa_road_flag }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_granaries_for_the_winter
+	icon = GFX_goal_MWY_winter_preparations
+	relative_position_id = SKY_reopen_the_docks
+	x = 4
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_heal_the_fields }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_granaries_for_the_winter"
+		299 = {
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_stability = 0.03
+	}
+}
+
+shared_focus = {
+	id = SKY_expand_the_steelworks
+	icon = GFX_goal_generic_construct_mil_factory
+	relative_position_id = SKY_reopen_the_docks
+	x = 6
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_heal_the_fields }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_expand_the_steelworks"
+		310 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = arms_factory
+				level = 2
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_rest_earthbloods_minus_4
+			hidden_effect = {
+				add_to_variable = { sosa_rest_earthbloods = -4 }
+				SKY_sosa_update = yes
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_steelworks_spirit
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { sosa_weapons < 5 } }
+					add_to_variable = { sosa_weapons = 1 }
+				}
+				SKY_sosa_update = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_old_shafts
+	icon = GFX_goal_NCR_mine_gorges
+	relative_position_id = SKY_reopen_the_docks
+	x = -2
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_roofs_for_the_water_district }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_old_shafts"
+		add_resource = {
+			type = metal
+			amount = 4
+			state = 28
+		}
+		add_resource = {
+			type = composites
+			amount = 4
+			state = 28
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_workshops_by_the_river
+	icon = GFX_goal_ERA_improve_belle_groves_workshops
+	relative_position_id = SKY_reopen_the_docks
+	x = 0
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_roofs_for_the_water_district }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_workshops_by_the_river"
+		353 = {
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_new_guard_posts
+	icon = GFX_goal_ERA_fort_buildup
+	relative_position_id = SKY_reopen_the_docks
+	x = 2
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_a_road_up_the_mountain }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_new_guard_posts"
+		28 = {
+			add_building_construction = {
+				type = bunker
+				level = 1
+				province = 1888
+				instant_build = yes
+			}
+		}
+		353 = {
+			add_building_construction = {
+				type = bunker
+				level = 1
+				province = 12068
+				instant_build = yes
+			}
+		}
+		299 = {
+			add_building_construction = {
+				type = bunker
+				level = 1
+				province = 6427
+				instant_build = yes
+			}
+		}
+		310 = {
+			add_building_construction = {
+				type = bunker
+				level = 1
+				province = 1631
+				instant_build = yes
+			}
+		}
+		878 = {
+			add_building_construction = {
+				type = bunker
+				level = 1
+				province = 981
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_guard_posts_skyfreeze
+			custom_effect_tooltip = SKY_tt_rest_sosans_plus_2
+			hidden_effect = {
+				set_country_flag = SKY_sosa_guard_posts_flag
+				add_to_variable = { sosa_rest_sosans = 2 }
+				SKY_sosa_update = yes
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_guard_posts_spirit
+			hidden_effect = { set_country_flag = SKY_sosa_guard_posts_flag }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_earth_district_market
+	icon = GFX_goal_generic_trade
+	relative_position_id = SKY_reopen_the_docks
+	x = 4
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_a_road_up_the_mountain }
+	prerequisite = { focus = SKY_granaries_for_the_winter }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_earth_district_market"
+		299 = {
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_political_power = 60
+	}
+}
+
+shared_focus = {
+	id = SKY_the_great_drill
+	icon = GFX_goal_MWY_deepen_amethyst_mines
+	relative_position_id = SKY_reopen_the_docks
+	x = 6
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_expand_the_steelworks }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_great_drill"
+		add_resource = {
+			type = metal
+			amount = 6
+			state = 878
+		}
+		add_resource = {
+			type = crystals
+			amount = 4
+			state = 878
+		}
+		if = {
+			limit = { has_country_flag = SKY_sosa_side_skyfreeze }
+			custom_effect_tooltip = SKY_tt_drill_skyfreeze
+			hidden_effect = { set_country_flag = SKY_sosa_drill_flag }
+		}
+		else_if = {
+			limit = { has_country_flag = SKY_sosa_side_spirit }
+			custom_effect_tooltip = SKY_tt_drill_spirit
+			custom_effect_tooltip = SKY_tt_rest_earthbloods_plus_8
+			hidden_effect = {
+				add_to_variable = { sosa_rest_earthbloods = 8 }
+				SKY_sosa_update = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_clean_water
+	icon = GFX_goal_AJR_water
+	relative_position_id = SKY_reopen_the_docks
+	x = -1
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_the_old_shafts }
+	prerequisite = { focus = SKY_workshops_by_the_river }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_clean_water"
+		add_resource = {
+			type = water
+			amount = 6
+			state = 353
+		}
+		353 = {
+			add_dynamic_modifier = { modifier = SKY_clean_water_supply }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_open_the_polga
+	icon = GFX_goal_NEV_naval_port
+	relative_position_id = SKY_reopen_the_docks
+	x = 2
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_workshops_by_the_river focus = SKY_the_earth_district_market }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_open_the_polga"
+		28 = {
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_equipment_to_stockpile = {
+			type = convoy_1
+			amount = 10
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_crystal_cutters
+	icon = GFX_goal_AJR_crystal
+	relative_position_id = SKY_reopen_the_docks
+	x = 5
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_the_great_drill }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_crystal_cutters"
+		add_tech_bonus = {
+			name = SKY_crystal_cutters
+			bonus = 0.5
+			uses = 1
+			category = energy_weapon_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_rolling_mills
+	icon = GFX_goal_MWY_bring_back_heavy_industry
+	relative_position_id = SKY_reopen_the_docks
+	x = 7
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_the_great_drill }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_rolling_mills"
+		add_resource = {
+			type = composites
+			amount = 4
+			state = 310
+		}
+		add_resource = {
+			type = circuitry
+			amount = 4
+			state = 310
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_power_lines_down_the_mountain
+	icon = GFX_goal_FSR_rebuild_key_infrastructure
+	relative_position_id = SKY_reopen_the_docks
+	x = 5
+	y = 4
+	cost = 4.29
+	prerequisite = { focus = SKY_crystal_cutters focus = SKY_the_rolling_mills }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_power_lines_down_the_mountain"
+		add_resource = {
+			type = energy
+			amount = 4
+			state = 310
+		}
+		add_resource = {
+			type = energy
+			amount = 4
+			state = 878
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_steel_for_the_army
+	icon = GFX_goal_AJR_arms_factory
+	relative_position_id = SKY_reopen_the_docks
+	x = 7
+	y = 4
+	cost = 4.29
+	prerequisite = { focus = SKY_the_rolling_mills }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_steel_for_the_army"
+		310 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_equipment_to_stockpile = {
+			type = support_equipment_1
+			amount = 100
+			producer = OWE
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_town_around_the_drill
+	icon = GFX_goal_MWY_the_third_city
+	relative_position_id = SKY_reopen_the_docks
+	x = 6
+	y = 5
+	cost = 4.29
+	prerequisite = { focus = SKY_power_lines_down_the_mountain focus = SKY_steel_for_the_army }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_town_around_the_drill"
+		878 = {
+			set_state_category = town
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_ministry_blueprints
+	icon = GFX_goal_SEZ_blueprint_exchange
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = -10
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_the_spirit_of_sosa }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_ministry_blueprints"
+		add_tech_bonus = {
+			name = SKY_ministry_blueprints
+			bonus = 0.5
+			uses = 2
+			category = tool_tech
+			category = production_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_cores_and_circuits
+	icon = GFX_goal_AJR_circuits_and_electronics
+	relative_position_id = SKY_ministry_blueprints
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_ministry_blueprints }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_cores_and_circuits"
+		add_tech_bonus = {
+			name = SKY_cores_and_circuits
+			bonus = 0.5
+			uses = 2
+			category = electronics
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_hospital_for_both_cities
+	icon = GFX_goal_NCR_medic_school
+	relative_position_id = SKY_ministry_blueprints
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_ministry_blueprints }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_hospital_for_both_cities"
+		add_tech_bonus = {
+			name = SKY_a_hospital_for_both_cities
+			bonus = 0.5
+			uses = 2
+			category = medical_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_reopen_the_research_works
+	icon = GFX_goal_NCR_research_center
+	relative_position_id = SKY_ministry_blueprints
+	x = 0
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_cores_and_circuits }
+	prerequisite = { focus = SKY_a_hospital_for_both_cities }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_reopen_the_research_works"
+		add_research_slot = 1
+		custom_effect_tooltip = SKY_tt_research_works
+		hidden_effect = { set_country_flag = SKY_research_works_reopened }
+	}
+}
+
+shared_focus = {
+	id = SKY_soil_and_seed
+	icon = GFX_goal_MWY_old_equestrian_farms
+	relative_position_id = SKY_ministry_blueprints
+	x = 2
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_a_hospital_for_both_cities }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_soil_and_seed"
+		add_tech_bonus = {
+			name = SKY_soil_and_seed
+			bonus = 0.5
+			uses = 2
+			category = agriculture_tech
+			category = habitation_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_humming_behind_the_door
+	icon = GFX_goal_generic_radar
+	relative_position_id = SKY_ministry_blueprints
+	x = 1
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_reopen_the_research_works }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_humming_behind_the_door"
+		country_event = sky.3
+	}
+}
+
+shared_focus = {
+	id = SKY_more_cloud_more_ponies
+	icon = GFX_goal_NEV_pegasi_settlement
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = -12
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_cores_and_circuits }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_more_cloud_more_ponies"
+		877 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_first_full_generation
+	icon = GFX_goal_Resettle_Cloudsdale
+	relative_position_id = SKY_more_cloud_more_ponies
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_more_cloud_more_ponies }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_first_full_generation"
+		877 = {
+			add_manpower = 1500
+		}
+		swap_ideas = {
+			remove_idea = SKY_least_of_the_cities
+			add_idea = SKY_least_of_the_cities_2
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_lightning_foundry
+	icon = GFX_goal_Integrated_War_Industries
+	relative_position_id = SKY_more_cloud_more_ponies
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_more_cloud_more_ponies }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_lightning_foundry"
+		877 = {
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_resource = {
+			type = energy
+			amount = 4
+			state = 877
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_skyfreeze_flight_school
+	icon = GFX_goal_AJR_pegasus_knights
+	relative_position_id = SKY_more_cloud_more_ponies
+	x = -1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_the_first_full_generation }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_skyfreeze_flight_school"
+		air_experience = 25
+		add_tech_bonus = {
+			name = SKY_skyfreeze_flight_school
+			bonus = 0.5
+			uses = 2
+			category = pegasi_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_wind_over_the_peak
+	icon = GFX_goal_generic_airbases_focus
+	relative_position_id = SKY_more_cloud_more_ponies
+	x = 1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_the_lightning_foundry }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_wind_over_the_peak"
+		877 = {
+			add_building_construction = {
+				type = air_base
+				level = 2
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = anti_air_building
+				level = 2
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_raptor_yards
+	icon = GFX_goal_generic_air_production
+	relative_position_id = SKY_more_cloud_more_ponies
+	x = 0
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_skyfreeze_flight_school }
+	prerequisite = { focus = SKY_wind_over_the_peak }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_raptor_yards"
+		877 = {
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_equipment_to_stockpile = {
+			type = raptor_equipment
+			amount = 10
+			producer = SKY
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_lessons_of_1232
+	icon = GFX_goal_Mandatory_drills
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = 12
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_the_spirit_of_sosa }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_lessons_of_1232"
+		army_experience = 15
+		add_tech_bonus = {
+			name = SKY_lessons_of_1232
+			bonus = 0.5
+			uses = 1
+			category = infantry_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_energy_weapons_for_every_company
+	icon = GFX_goal_NCR_energy_weapons
+	relative_position_id = SKY_lessons_of_1232
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_lessons_of_1232 }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_energy_weapons_for_every_company"
+		add_tech_bonus = {
+			name = SKY_energy_weapons_for_every_company
+			bonus = 0.5
+			uses = 2
+			category = energy_weapon_tech
+		}
+		add_equipment_to_stockpile = {
+			type = energy_equipment_2
+			amount = 150
+			producer = SKY
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_field_workshops
+	icon = GFX_goal_generic_production
+	relative_position_id = SKY_lessons_of_1232
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_lessons_of_1232 }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_field_workshops"
+		add_tech_bonus = {
+			name = SKY_field_workshops
+			bonus = 0.5
+			uses = 2
+			category = maintenance_tech
+			category = engineer_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_salvaged_suits
+	icon = GFX_goal_NCR_enclave_PA
+	relative_position_id = SKY_lessons_of_1232
+	x = -1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_energy_weapons_for_every_company }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_salvaged_suits"
+		add_tech_bonus = {
+			name = SKY_salvaged_suits
+			bonus = 0.5
+			uses = 2
+			category = power_armor_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_supply_drops
+	icon = GFX_goal_Aerial_Supply_Lines
+	relative_position_id = SKY_lessons_of_1232
+	x = 1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_field_workshops }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_supply_drops"
+		add_tech_bonus = {
+			name = SKY_supply_drops
+			bonus = 0.5
+			uses = 2
+			category = logistics_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_street_by_street
+	icon = GFX_goal_generic_fortify_city
+	relative_position_id = SKY_lessons_of_1232
+	x = 0
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_salvaged_suits focus = SKY_supply_drops }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_street_by_street"
+		add_tech_bonus = {
+			name = SKY_street_by_street
+			bonus = 0.5
+			uses = 2
+			category = fireteam_tech
+			category = demolition_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_modern_staff
+	icon = GFX_goal_generic_army_doctrines
+	relative_position_id = SKY_lessons_of_1232
+	x = -1
+	y = 4
+	cost = 4.29
+	prerequisite = { focus = SKY_street_by_street }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_modern_staff"
+		add_doctrine_cost_reduction = {
+			name = SKY_a_modern_staff
+			cost_reduction = 0.5
+			uses = 2
+			category = land_doctrine
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_mountain_companies
+	icon = GFX_goal_generic_special_forces
+	relative_position_id = SKY_lessons_of_1232
+	x = 1
+	y = 4
+	cost = 4.29
+	prerequisite = { focus = SKY_street_by_street }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_mountain_companies"
+		add_tech_bonus = {
+			name = SKY_mountain_companies
+			bonus = 0.5
+			uses = 2
+			category = special_forces_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_promise_kept
+	icon = GFX_goal_OTT_Land_Reform
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = 6
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_the_spirit_of_sosa }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_promise_kept"
+		custom_effect_tooltip = SKY_tt_rest_earthbloods_minus_6
+		hidden_effect = {
+			add_to_variable = { sosa_rest_earthbloods = -6 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_seat_at_the_table
+	icon = GFX_goal_NEV_council_senate_merge
+	relative_position_id = SKY_a_promise_kept
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_a_promise_kept }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_seat_at_the_table"
+		custom_effect_tooltip = SKY_tt_seat_at_the_table
+	}
+}
+
+shared_focus = {
+	id = SKY_wages_for_the_docks
+	icon = GFX_goal_NEV_guilds_buyout
+	relative_position_id = SKY_a_promise_kept
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_a_promise_kept }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_wages_for_the_docks"
+		custom_effect_tooltip = SKY_tt_rest_sosans_minus_6
+		hidden_effect = {
+			add_to_variable = { sosa_rest_sosans = -6 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_citizenship_through_service
+	icon = GFX_goal_NCR_citizenship_act
+	relative_position_id = SKY_a_promise_kept
+	x = -1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_a_seat_at_the_table focus = SKY_wages_for_the_docks }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_citizenship_through_service"
+		custom_effect_tooltip = SKY_tt_rest_sosans_minus_6
+		hidden_effect = {
+			add_to_variable = { sosa_rest_sosans = -6 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_terms_for_braen
+	icon = GFX_goal_generic_forceful_treaty
+	relative_position_id = SKY_a_promise_kept
+	x = -1
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_citizenship_through_service }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	available = {
+		has_country_flag = SKY_sosa_active
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_month_23_tt
+			check_variable = { sosa_month > 22 }
+		}
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_support_20_tt
+			check_variable = { sosa_support < 20.01 }
+		}
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_reforms_3_tt
+			check_variable = { sosa_reforms > 2 }
+		}
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_members_below_100_tt
+			check_variable = { sosa_members < 100 }
+		}
+	}
+	# Checked when the focus is started, not again while it runs
+	cancel_if_invalid = no
+	continue_if_invalid = yes
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_terms_for_braen"
+		custom_effect_tooltip = SKY_tt_skyfreeze_wins
+		hidden_effect = {
+			set_country_flag = SKY_sosa_outcome_skyfreeze
+			SKY_sosa_end = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_unite_the_old_families
+	icon = GFX_goal_generic_national_unity
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = 6
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_the_spirit_of_sosa }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_unite_the_old_families"
+		custom_effect_tooltip = SKY_tt_rest_sosans_plus_10
+		hidden_effect = {
+			add_to_variable = { sosa_rest_sosans = 10 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_the_founder_returns
+	icon = GFX_goal_ERA_free_spirit_army
+	relative_position_id = SKY_unite_the_old_families
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_unite_the_old_families }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_founder_returns"
+		custom_effect_tooltip = SKY_tt_rest_sosans_plus_10
+		hidden_effect = {
+			add_to_variable = { sosa_rest_sosans = 10 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_school_for_warmages
+	icon = GFX_goal_AJR_schooling
+	relative_position_id = SKY_unite_the_old_families
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_unite_the_old_families }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_school_for_warmages"
+		custom_effect_tooltip = SKY_tt_school_for_warmages
+		hidden_effect = { set_country_flag = SKY_sosa_warmages_flag }
+	}
+}
+
+shared_focus = {
+	id = SKY_the_same_winter
+	icon = GFX_goal_MWY_fighting_famine
+	relative_position_id = SKY_unite_the_old_families
+	x = -1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_the_founder_returns focus = SKY_school_for_warmages }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_the_same_winter"
+		custom_effect_tooltip = SKY_tt_rest_earthbloods_plus_10
+		hidden_effect = {
+			add_to_variable = { sosa_rest_earthbloods = 10 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_one_mountain_one_bell
+	icon = GFX_goal_ERA_build_popular_support
+	relative_position_id = SKY_unite_the_old_families
+	x = -1
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_the_same_winter }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	available = {
+		has_country_flag = SKY_sosa_active
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_month_23_tt
+			check_variable = { sosa_month > 22 }
+		}
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_support_70_tt
+			check_variable = { sosa_support > 69.99 }
+		}
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_members_250_tt
+			check_variable = { sosa_members > 249 }
+		}
+		custom_trigger_tooltip = {
+			tooltip = SKY_sosa_needs_arms_3_tt
+			check_variable = { sosa_weapons > 2 }
+		}
+	}
+	# Checked when the focus is started, not again while it runs
+	cancel_if_invalid = no
+	continue_if_invalid = yes
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_one_mountain_one_bell"
+		custom_effect_tooltip = SKY_tt_spirit_wins
+		hidden_effect = {
+			set_country_flag = SKY_sosa_outcome_spirit
+			SKY_sosa_end = yes
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_fresh_suits_from_neighvarro
+	icon = GFX_goal_NCR_EQS_PA
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = 8
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_wages_for_the_docks focus = SKY_energy_weapons_for_every_company }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_fresh_suits_from_neighvarro"
+		add_equipment_to_stockpile = {
+			type = power_armor_equipment_x02
+			amount = 20
+			producer = SKY
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_second_garrison
+	icon = GFX_goal_MWY_royal_guard
+	relative_position_id = SKY_fresh_suits_from_neighvarro
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_fresh_suits_from_neighvarro }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_second_garrison"
+		create_unit = {
+			division = "name = \"Enclave Company\" division_template = \"Enclave Company\" start_experience_factor = 0.5 start_equipment_factor = 1"
+			owner = SKY
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_teach_the_collaborators
+	icon = GFX_goal_generic_allies_build_infantry
+	relative_position_id = SKY_fresh_suits_from_neighvarro
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_fresh_suits_from_neighvarro }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_teach_the_collaborators"
+		add_units_to_division_template = {
+			template_name = "Collaborator Company"
+			regiments = {
+				infantry = 0
+			}
+		}
+		custom_effect_tooltip = SKY_tt_collaborators_loyal
+		hidden_effect = { set_country_flag = SKY_collaborators_loyal }
+	}
+}
+
+shared_focus = {
+	id = SKY_pegasus_patrols
+	icon = GFX_goal_MWY_the_pegasus_threat
+	relative_position_id = SKY_fresh_suits_from_neighvarro
+	x = -1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_a_second_garrison }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_pegasus_patrols"
+		create_unit = {
+			division = "name = \"Pegasi division\" division_template = \"Pegasi division\" start_experience_factor = 0.5 start_equipment_factor = 1"
+			owner = SKY
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_a_hoof_for_swift_storm
+	icon = GFX_goal_generic_dangerous_deal
+	relative_position_id = SKY_fresh_suits_from_neighvarro
+	x = 1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_a_second_garrison focus = SKY_teach_the_collaborators }
+	allow_branch = { has_country_flag = SKY_sosa_side_skyfreeze }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_hoof_for_swift_storm"
+		swap_ideas = {
+			remove_idea = SKY_friends_in_low_places
+			add_idea = SKY_friends_in_low_places_2
+		}
+		if = {
+			limit = { country_exists = LIT }
+			add_opinion_modifier = { target = LIT modifier = medium_increase }
+			reverse_add_opinion_modifier = { target = LIT modifier = medium_increase }
+			LIT = { add_manpower = 1000 }
+		}
+	}
+}
+
+shared_focus = {
+	id = SKY_crates_in_the_cellar
+	icon = GFX_goal_generic_small_arms
+	relative_position_id = SKY_the_spirit_of_sosa
+	x = 8
+	y = 3
+	cost = 4.29
+	prerequisite = { focus = SKY_school_for_warmages focus = SKY_energy_weapons_for_every_company }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_crates_in_the_cellar"
+		custom_effect_tooltip = SKY_tt_revolt_crates
+		hidden_effect = { set_country_flag = SKY_sosa_revolt_crates }
+	}
+}
+
+shared_focus = {
+	id = SKY_officers_of_the_old_fleet
+	icon = GFX_goal_MWY_royal_naval_academy
+	relative_position_id = SKY_crates_in_the_cellar
+	x = -1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_crates_in_the_cellar }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_officers_of_the_old_fleet"
+		custom_effect_tooltip = SKY_tt_revolt_officers
+		hidden_effect = { set_country_flag = SKY_sosa_revolt_officers }
+	}
+}
+
+shared_focus = {
+	id = SKY_friends_in_the_company
+	icon = GFX_goal_generic_intelligence_exchange_pony
+	relative_position_id = SKY_crates_in_the_cellar
+	x = 1
+	y = 1
+	cost = 4.29
+	prerequisite = { focus = SKY_crates_in_the_cellar }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_friends_in_the_company"
+		custom_effect_tooltip = SKY_tt_revolt_collaborators
+		hidden_effect = { set_country_flag = SKY_sosa_collaborators_turned }
+	}
+}
+
+shared_focus = {
+	id = SKY_boats_without_lights
+	icon = GFX_goal_Azuria_River_Patrol
+	relative_position_id = SKY_crates_in_the_cellar
+	x = -1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_officers_of_the_old_fleet }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_boats_without_lights"
+		custom_effect_tooltip = SKY_tt_revolt_boats
+		hidden_effect = { set_country_flag = SKY_sosa_revolt_boats }
+	}
+}
+
+shared_focus = {
+	id = SKY_a_letter_to_limua
+	icon = GFX_goal_Arms_Export
+	relative_position_id = SKY_crates_in_the_cellar
+	x = 1
+	y = 2
+	cost = 4.29
+	prerequisite = { focus = SKY_officers_of_the_old_fleet focus = SKY_friends_in_the_company }
+	allow_branch = { has_country_flag = SKY_sosa_side_spirit }
+	ai_will_do = {
+		factor = 1
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SKY_a_letter_to_limua"
+		custom_effect_tooltip = SKY_tt_revolt_limua
+		hidden_effect = { set_country_flag = SKY_sosa_revolt_limua }
+	}
+}

@@ -47,21 +47,40 @@ country_event = {
 	option = {
 		name = sky_sosa.2.a
 		trigger = { check_variable = { sosa_petition = 1 } }
-		add_political_power = -50
+		# The Great Drill halves the cost
+		if = {
+			limit = { has_country_flag = SKY_sosa_drill_flag }
+			add_political_power = -25
+		}
+		else = {
+			add_political_power = -50
+		}
 		SKY_sosa_petition_granted = yes
 	}
 	# Release the Earthbloods drafted into the garrison
 	option = {
 		name = sky_sosa.2.b
 		trigger = { check_variable = { sosa_petition = 2 } }
-		add_manpower = -500
+		if = {
+			limit = { has_country_flag = SKY_sosa_drill_flag }
+			add_manpower = -250
+		}
+		else = {
+			add_manpower = -500
+		}
 		SKY_sosa_petition_granted = yes
 	}
 	# Tools from the steelworks instead of guns
 	option = {
 		name = sky_sosa.2.c
 		trigger = { check_variable = { sosa_petition = 3 } }
-		add_equipment_to_stockpile = { type = infantry_equipment amount = -100 }
+		if = {
+			limit = { has_country_flag = SKY_sosa_drill_flag }
+			add_equipment_to_stockpile = { type = infantry_equipment amount = -50 }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = infantry_equipment amount = -100 }
+		}
 		SKY_sosa_petition_granted = yes
 	}
 	# Refuse
@@ -89,5 +108,80 @@ country_event = {
 		log = "[GetDateText]: [Root.GetName]: event sky_sosa.10 picks the Spirit's next mission"
 		SKY_sosa_pick_mission = yes
 		country_event = { id = sky_sosa.10 days = 30 random_days = 30 }
+	}
+}
+
+add_namespace = sky
+
+# Above the Clouds: the Arrangement, and what made Skyfreeze grow
+country_event = {
+	id = sky.1
+	title = sky.1.t
+	desc = sky.1.d
+	picture = GFX_event_space_cloud
+	is_triggered_only = yes
+
+	# The harvest made us
+	option = {
+		name = sky.1.a
+		add_tech_bonus = {
+			name = SKY_above_the_clouds
+			bonus = 0.5
+			uses = 1
+			category = production_tech
+			category = construction_tech
+		}
+	}
+	# Our wings made us
+	option = {
+		name = sky.1.b
+		army_experience = 25
+	}
+}
+
+# The War of 1232: how the conquest is remembered sets where the Spirit starts
+country_event = {
+	id = sky.2
+	title = sky.2.t
+	desc = sky.2.d
+	picture = GFX_event_foe_enclave_attack
+	is_triggered_only = yes
+
+	# The official version
+	option = {
+		name = sky.2.a
+		add_stability = 0.05
+		custom_effect_tooltip = SKY_tt_1232_official
+		hidden_effect = {
+			add_to_variable = { sosa_support_sosans = 5 }
+			add_to_variable = { sosa_members = 16 }
+			SKY_sosa_update = yes
+		}
+	}
+	# Admit to the mistakes
+	option = {
+		name = sky.2.b
+		add_stability = -0.05
+		custom_effect_tooltip = SKY_tt_1232_admitted
+		hidden_effect = {
+			add_to_variable = { sosa_support_sosans = -3 }
+			add_to_variable = { sosa_members = -10 }
+			SKY_sosa_update = yes
+		}
+	}
+}
+
+# The Humming behind the Door: introducing OLYMPUS. A path fires it as well if the focus was skipped.
+country_event = {
+	id = sky.3
+	title = sky.3.t
+	desc = sky.3.d
+	picture = GFX_event_foe_GFX_computer_core
+	is_triggered_only = yes
+
+	option = {
+		name = sky.3.a
+		add_ideas = SKY_monitor_olympus
+		hidden_effect = { set_country_flag = SKY_olympus_introduced }
 	}
 }
