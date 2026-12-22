@@ -38,8 +38,15 @@ GSL_can_sell_guns = {
 	GSL_has_batch_to_sell = yes
 }
 
+# Country scope: with 40 thousand free slaves or more we cannot buy, only sell
+# (the texts with 40 in generic_slaver_l_english.yml name the same number)
+GSL_below_buying_cap = {
+	check_variable = { foe_slaves_var < 40 }
+}
+
 # Country scope
 GSL_can_buy_factories = {
+	GSL_below_buying_cap = yes
 	check_variable = { global.GSL_pool > 0.99 }
 	num_of_available_civilian_factories > 0
 	NOT = { check_variable = { GSL_debt_days > 360 } }
@@ -47,6 +54,7 @@ GSL_can_buy_factories = {
 
 # Country scope
 GSL_can_buy_pp = {
+	GSL_below_buying_cap = yes
 	check_variable = { global.GSL_pool > 0.99 }
 	# what we pay is the price times our buying rate (not set before our first month on the market)
 	set_temp_variable = { need = global.GSL_buy_pp }
@@ -60,6 +68,7 @@ GSL_can_buy_pp = {
 
 # Country scope
 GSL_can_buy_guns = {
+	GSL_below_buying_cap = yes
 	check_variable = { global.GSL_pool > 0.99 }
 	# what we pay is the price times our buying rate (not set before our first month on the market)
 	set_temp_variable = { need = global.GSL_buy_guns }
