@@ -903,6 +903,8 @@ country_event = {
 			remove_state_core = 422
 			remove_state_core = 262
 			set_country_flag = COM_civwar_flag
+			country_event = { id = commonwealth_farther.4 days = 30 }
+			country_event = { id = commonwealth_farther.5 days = 60 }
 		}
 		COR = {
 			transfer_state = 82
@@ -1297,6 +1299,83 @@ country_event = {
    }
 }
 
+country_event = { ### Aboard a Sinking Ship
+	id = commonwealth_farther.4
+	title = commonwealth_farther.4.t
+	desc = commonwealth_farther.4.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event commonwealth_farther.4" }
+	is_triggered_only = yes
+
+	trigger = { has_country_flag = COM_civwar_flag }
+
+	option = {
+		name = commonwealth_farther.4.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### Purest Blood
+	id = commonwealth_farther.5
+	title = commonwealth_farther.5.t
+	desc = commonwealth_farther.5.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event commonwealth_farther.5" }
+	is_triggered_only = yes
+
+	trigger = { has_country_flag = COM_civwar_flag }
+
+	option = {
+		name = commonwealth_farther.5.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### The Final Push
+	id = commonwealth_farther.6
+	title = commonwealth_farther.6.t
+	desc = commonwealth_farther.6.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event commonwealth_farther.6" }
+	fire_only_once = yes
+
+	trigger = {
+		tag = COM
+		has_country_flag = COM_civwar_flag
+		count_triggers = {
+			amount = 2
+			AND = { COR = { exists = no } owns_state = 140 }
+			AND = { COL = { exists = no } owns_state = 318 }
+			AND = { COC = { exists = no } owns_state = 422 }
+		}
+		OR = {
+			has_war_with = COR
+			has_war_with = COL
+			has_war_with = COC
+		}
+	}
+	mean_time_to_happen = { days = 1 }
+
+	option = {
+		name = commonwealth_farther.6.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### Breakfast with the Prince (The Princely Symbol)
+	id = commonwealth_farther.7
+	title = commonwealth_farther.7.t
+	desc = commonwealth_farther.7.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event commonwealth_farther.7" }
+	is_triggered_only = yes
+
+	option = {
+		name = commonwealth_farther.7.a
+		ai_chance = { base = 100 }
+	}
+}
+
 
 ### Reconstruction (post-war tree)
 
@@ -1411,6 +1490,34 @@ country_event = { ### The Terms of Peace: the Magocrats
 		custom_effect_tooltip = COM_lenient_terms_tt
 		hidden_effect = { add_to_variable = { COM_lenient_terms = 1 } }
 		COM_conclude_terms_of_peace = yes
+	}
+}
+
+country_event = { ### Pureblood's Role
+	id = com_recon.6
+	title = com_recon.6.t
+	desc = com_recon.6.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_recon.6" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_recon.6.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### The Office of Internoble Affairs
+	id = com_recon.7
+	title = com_recon.7.t
+	desc = com_recon.7.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_recon.7" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_recon.7.a
+		ai_chance = { base = 100 }
 	}
 }
 
@@ -1691,7 +1798,7 @@ country_event = { ### Officer-Nobility makes a demand
 
 ### Hegemony: political branch
 
-country_event = { ### The Question of the Prince
+country_event = { ### The Question of the Prince: he offers Stalwart the Royal Blade
 	id = com_pol.1
 	title = com_pol.1.t
 	desc = com_pol.1.d
@@ -1701,21 +1808,24 @@ country_event = { ### The Question of the Prince
 
 	option = {
 		name = com_pol.1.a
-		ai_chance = { base = 40 }
-		add_stability = 0.05
+		ai_chance = { base = 100 }
+		hidden_effect = { country_event = com_pol.8 }
 	}
+}
+
+country_event = { ### The Question of the Prince: only the crown dies, Meltdown stays at court
+	id = com_pol.8
+	title = com_pol.8.t
+	desc = com_pol.8.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.8" }
+	is_triggered_only = yes
+
 	option = {
-		name = com_pol.1.b
-		ai_chance = { base = 40 }
+		name = com_pol.8.a
+		ai_chance = { base = 100 }
 		add_political_power = 50
 		COM_small_nobility_gain = yes
-	}
-	option = {
-		name = com_pol.1.c
-		ai_chance = { base = 20 }
-		add_political_power = 100
-		add_stability = -0.05
-		COM_small_branch_gain = yes
 	}
 }
 
@@ -1878,7 +1988,7 @@ country_event = { ### The Yak Question
 			limit = { is_core_of = KHA }
 			add_compliance = 15
 		}
-		COM_small_guard_gain = yes
+		COM_small_branch_gain = yes
 	}
 	option = {
 		name = com_pol.11.b
@@ -1896,7 +2006,7 @@ country_event = { ### The Yak Question
 				add_opinion_modifier = { target = ROOT modifier = COM_announced_extermination }
 			}
 		}
-		COM_small_branch_gain = yes
+		COM_small_guard_gain = yes
 	}
 }
 
@@ -2029,7 +2139,10 @@ country_event = { ### The Northern Concert: submit or face war (sent to every Ho
 	}
 }
 
-country_event = { ### Nopony lives Forever: the succession
+### Nopony lives Forever: five heirs, one event each. The second option moves on to the next candidate and the last one
+### leads back to the first, so the player can go round until an heir is named. The AI chances give each heir one in five.
+
+country_event = { ### Nopony lives Forever: Lord Cheminage
 	id = com_pol.21
 	title = com_pol.21.t
 	desc = com_pol.21.d
@@ -2039,27 +2152,148 @@ country_event = { ### Nopony lives Forever: the succession
 
 	option = {
 		name = com_pol.21.a
+		ai_chance = { base = 20 }
+		COM_big_nobility_gain = yes
+		hidden_effect = { set_country_flag = COM_successor_nobility_flag }
+	}
+	option = {
+		name = com_pol.21.b
+		ai_chance = { base = 80 }
+		custom_effect_tooltip = COM_review_other_heirs_tt
+		hidden_effect = { country_event = com_pol.26 }
+	}
+}
+
+country_event = { ### Nopony lives Forever: General High Explosive
+	id = com_pol.26
+	title = com_pol.26.t
+	desc = com_pol.26.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.26" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_pol.26.a
 		ai_chance = { base = 25 }
 		COM_big_army_gain = yes
 		hidden_effect = { set_country_flag = COM_successor_army_flag }
 	}
 	option = {
-		name = com_pol.21.b
-		ai_chance = { base = 25 }
-		COM_big_guard_gain = yes
-		hidden_effect = { set_country_flag = COM_successor_guard_flag }
+		name = com_pol.26.b
+		ai_chance = { base = 75 }
+		custom_effect_tooltip = COM_review_other_heirs_tt
+		hidden_effect = { country_event = com_pol.27 }
 	}
+}
+
+country_event = { ### Nopony lives Forever: Agent Sinking Ship
+	id = com_pol.27
+	title = com_pol.27.t
+	desc = com_pol.27.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.27" }
+	is_triggered_only = yes
+
 	option = {
-		name = com_pol.21.c
-		ai_chance = { base = 25 }
+		name = com_pol.27.a
+		ai_chance = { base = 33 }
 		COM_big_branch_gain = yes
 		hidden_effect = { set_country_flag = COM_successor_branch_flag }
 	}
 	option = {
-		name = com_pol.21.e
-		ai_chance = { base = 25 }
-		COM_big_nobility_gain = yes
-		hidden_effect = { set_country_flag = COM_successor_nobility_flag }
+		name = com_pol.27.b
+		ai_chance = { base = 67 }
+		custom_effect_tooltip = COM_review_other_heirs_tt
+		hidden_effect = { country_event = com_pol.28 }
+	}
+}
+
+country_event = { ### Nopony lives Forever: Captain Pureblood
+	id = com_pol.28
+	title = com_pol.28.t
+	desc = com_pol.28.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.28" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_pol.28.a
+		ai_chance = { base = 50 }
+		COM_big_guard_gain = yes
+		hidden_effect = { set_country_flag = COM_successor_guard_flag }
+	}
+	option = {
+		name = com_pol.28.b
+		ai_chance = { base = 50 }
+		custom_effect_tooltip = COM_review_other_heirs_tt
+		hidden_effect = { country_event = com_pol.29 }
+	}
+}
+
+country_event = { ### Nopony lives Forever: Meltdown
+	id = com_pol.29
+	title = com_pol.29.t
+	desc = com_pol.29.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.29" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_pol.29.a
+		ai_chance = { base = 100 }
+		COM_big_army_loss = yes
+		COM_big_guard_loss = yes
+		COM_big_branch_loss = yes
+		COM_big_nobility_loss = yes
+		hidden_effect = { set_country_flag = COM_successor_meltdown_flag }
+	}
+	option = {
+		name = com_pol.29.b
+		ai_chance = { base = 0 }
+		custom_effect_tooltip = COM_review_heirs_again_tt
+		hidden_effect = { country_event = com_pol.21 }
+	}
+}
+
+country_event = { ### The Hegemony (The Office of the Governess-General)
+	id = com_pol.30
+	title = com_pol.30.t
+	desc = com_pol.30.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.30" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_pol.30.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### Tear Drops (A Quiet Household)
+	id = com_pol.31
+	title = com_pol.31.t
+	desc = com_pol.31.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.31" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_pol.31.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### House Cleaning (No Heir, no Pretender)
+	id = com_pol.32
+	title = com_pol.32.t
+	desc = com_pol.32.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_pol.32" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_pol.32.a
+		ai_chance = { base = 100 }
 	}
 }
 
@@ -2197,6 +2431,62 @@ country_event = { ### The Question of the Levies
 	}
 }
 
+country_event = { ### A Normal Tuesday (The Grey Files)
+	id = com_mil.3
+	title = com_mil.3.t
+	desc = com_mil.3.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_mil.3" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_mil.3.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### Lesson One, Blow Shit Up (The Lessons of Razorfield)
+	id = com_mil.4
+	title = com_mil.4.t
+	desc = com_mil.4.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_mil.4" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_mil.4.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### Ad Hegemony (The Honour Guard)
+	id = com_mil.5
+	title = com_mil.5.t
+	desc = com_mil.5.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_mil.5" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_mil.5.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### A Taste of Elysium (Arcane Battalions)
+	id = com_mil.6
+	title = com_mil.6.t
+	desc = com_mil.6.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_mil.6" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_mil.6.a
+		ai_chance = { base = 100 }
+	}
+}
+
 ### Hegemony: Industry branch
 
 country_event = { ### The Limuan Inheritance
@@ -2244,5 +2534,47 @@ country_event = { ### Who works, and where
 		name = com_ind.2.b
 		ai_chance = { base = 50 }
 		add_manpower = 1500
+	}
+}
+
+country_event = { ### Three Hearts Campaign (Three Cities united once more)
+	id = com_ind.3
+	title = com_ind.3.t
+	desc = com_ind.3.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_ind.3" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_ind.3.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### The Job Board (Every Hoof accounted)
+	id = com_ind.4
+	title = com_ind.4.t
+	desc = com_ind.4.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_ind.4" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_ind.4.a
+		ai_chance = { base = 100 }
+	}
+}
+
+country_event = { ### Terse Negotiations (Open the Ports, on our Terms)
+	id = com_ind.5
+	title = com_ind.5.t
+	desc = com_ind.5.d
+	picture = GFX_event_test
+	immediate = { log = "[GetDateText]: [Root.GetName]: event com_ind.5" }
+	is_triggered_only = yes
+
+	option = {
+		name = com_ind.5.a
+		ai_chance = { base = 100 }
 	}
 }
