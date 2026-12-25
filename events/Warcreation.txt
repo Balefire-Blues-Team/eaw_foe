@@ -72,36 +72,29 @@ country_event = {
 	}
 }
 
-#country_event = {
-#	id = war_creation.3
-#	title = war_creation.3.t
-#	desc = war_creation.3.d
-#	picture = GFX_event_generic_raider_1
-#	is_triggered_only = yes
-#	option = {
-#		name = war_creation.3.a
-#		#FROM = { country_event = { days = 2 id = war_creation.4 } }
-#		FROM = {
-#			random_owned_state = {
-#				limit = {
-#					any_neighbor_state = {
-#						is_owned_by = ROOT
-#						AND = {
-#							OR = {
-#								free_building_slots = { building = industrial_complex size > 0 include_locked = no }
-#								dockyard > 0
-#								industrial_complex > 0
-#								arms_factory > 0
-#
-#							}
-#						}
-#					}
-#				}
-#				add_claim_by = ROOT
-#			}
-#		}
-#	}
-#}
+# The neighbour that made the announcement now holds a real claim, which the AI needs before it will justify a war.
+# ROOT is the claimant, FROM the country that was threatened in war_creation.2
+country_event = {
+	id = war_creation.3
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		FROM = {
+			random_owned_state = {
+				limit = {
+					NOT = { has_state_flag = is_impassable }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { is_core_of = ROOT }
+					any_neighbor_state = {
+						is_owned_by = ROOT
+						NOT = { has_state_flag = is_impassable }
+					}
+				}
+				add_claim_by = ROOT
+			}
+		}
+	}
+}
 
 country_event = {
 	id = war_creation.4
