@@ -394,3 +394,85 @@ country_event = {
        complete_national_focus = GUN_renegociate_the_deal
     }
 }
+
+#################
+# this is the scripted peace deal even with red eye
+#################
+
+add_namespace = gun_events
+
+# EVENT 1: Fired at 35% EYE surrender progress -> Player clicks to enact the truce, state transfers & DMZ
+country_event = {
+	id = gun_events.14
+	title = gun_events.14.t
+	desc = gun_events.14.d
+	
+	is_triggered_only = yes
+
+	option = {
+		name = gun_events.14.a
+        set_country_flag = GUN_eye_war_resolved
+		white_peace = EYE
+
+		every_state = {
+			limit = {
+				is_owned_by = EYE
+				OR = {
+					state = 45 # Fillydelphia Fun-Farm (replace with exact State ID)
+					state = 48 # The Pit
+					state = 532 # Red Eye's Factories
+					state = 525 # Fillydelphia Approach
+					state = 498 # The Rolling Steppes
+					state = 512 # Varklands
+					state = 50 # Red Forest
+					state = 504 # Eastern Hinterlands
+				}
+			}
+			GUN = {
+				transfer_state = PREV
+			}
+			set_demilitarized_zone = yes
+		}
+
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+# EVENT 2: Fired when completing GUN_the_red_monster_is_dead -> Decides The Family vs. The Gunners
+country_event = {
+	id = gun_events.15
+	title = gun_events.15.t
+	desc = gun_events.15.d
+
+	is_triggered_only = yes
+
+	# Option A: Continuation > 50% -> The Family retains control
+	option = {
+		name = gun_events.15.a
+		trigger = {
+			continuation > 0.5
+		}
+		set_country_flag = GUN_family_path_unlocked
+		complete_national_focus = GUN_the_family_endures
+		mark_focus_tree_layout_dirty = yes
+	}
+
+	# Option B: Continuation <= 50% -> The Gunners take over and flip to Destruction
+	option = {
+		name = gun_events.2.b
+		trigger = {
+			NOT = { continuation > 0.5 }
+		}
+		set_country_flag = GUN_gunners_path_unlocked
+		set_politics = {
+			ruling_party = destruction
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = destruction
+			popularity = 0.15
+		}
+		complete_national_focus = GUN_the_gunners_take_over
+		mark_focus_tree_layout_dirty = yes
+	}
+}
