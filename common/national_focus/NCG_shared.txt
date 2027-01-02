@@ -20,6 +20,7 @@ shared_focus = {
 				IF = {
 					limit = {is_ai = yes}
 					country_event = { id = neocastle.996 }
+					add_ideas = NCG_supply_idea
 				}
 				IF = {
 					limit = {
@@ -235,7 +236,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_wartime_aircraft"
 			add_tech_bonus = {
-			name = fighter_tech
+			name = NCG_wartime_aircraft
 			bonus = 0.8
 			uses = 2
 			category = fighter_tech
@@ -296,13 +297,11 @@ shared_focus = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_air_standart"
 			add_ideas = NCG_corpo_aircraft_idea
 			add_tech_bonus = {
-				name = air_equipment_tech
+				name = air_transport_tech
 				bonus = 1
 				uses = 2
 				technology = cargo_plane_tech_1
-				technology = air_drop_tank_tech
 				technology = cargo_plane_tech_2
-				technology = air_refuling_tech
 				technology = cargo_plane_tech_3
 			}
 
@@ -457,7 +456,7 @@ shared_focus = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_talon_aeris"
 			set_technology = { air_tech_level_scientific = 1 }
 			add_tech_bonus = {
-			name = fighter_tech
+			name = NCG_talon_aeris
 			bonus = 1.0
 			uses = 2
 			category = fighter_tech
@@ -782,7 +781,7 @@ shared_focus = {
 			category = fireteam_tech
 			}
 			add_tech_bonus = {
-			name = fireteam_bonus
+			name = demolition_tech
 			bonus = 1.0
 			uses = 1
 			category = demolition_tech
@@ -1138,7 +1137,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_armour_tank"
 			add_tech_bonus = {
-			name = apc_bonus
+			name = tank_tech
 			bonus = 1.00
 			uses = 2
 			category = tank_tech
@@ -1264,7 +1263,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_repair_squad"
 			add_tech_bonus = {
-			name = light_robotics_tech
+			name = maintenance_tech
 			bonus = 1.0
 			uses = 2
 			category = maintenance_tech
@@ -1291,7 +1290,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_task_robots"
 			add_tech_bonus = {
-			name = light_robotics_tech
+			name = robotics_tech
 			bonus = 1.5
 			uses = 2
 			category = robotics_tech
@@ -1342,7 +1341,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_bomb_stone_age"
 			add_tech_bonus = {
-			name = light_robotics_tech
+			name = heavy_robotics_tech
 			bonus = 0.8
 			uses = 3
 			category = heavy_robotics_tech
@@ -1414,7 +1413,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_special_explosives"
 			add_tech_bonus = {
-			name = fireteam_bonus
+			name = demolition_tech
 			bonus = 1.0
 			uses = 2
 			category = demolition_tech
@@ -1468,7 +1467,7 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_expert_medics"
 			add_tech_bonus = {
-			name = fireteam_bonus
+			name = medical_tech
 			bonus = 1.0
 			uses = 2
 			category = medical_tech
@@ -1926,7 +1925,6 @@ shared_focus = {
 			custom_effect_tooltip = NCG_enable_slavery_tt
 			set_variable = { foe_slaves_var = 2 }
 			set_country_flag = slavery_allowed
-			activate_decision = OAP_western_slaves
 		}
 }
 
@@ -2712,7 +2710,7 @@ shared_focus = {
 
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_charcoal_woods"
-			528 = {add_resource = { type = energy amount = 16} add_dynamic_modifier = { modifier = NCG_electric_territory } add_state_flag = NCG_electric_territory_flag}
+			528 = {add_resource = { type = energy amount = 16} add_dynamic_modifier = { modifier = NCG_electric_territory } set_state_flag = NCG_electric_territory_flag}
 		}
 }
 
@@ -3007,6 +3005,10 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_enhance_soldiers"
 			swap_ideas = { remove_idea = NCG_cybernetics_2_idea add_idea = NCG_cybernetics_3_idea}
+			set_technology = {
+				bfb_cybernetic_augmentation_tech = 1
+				popup = no
+			}
 		}
 }
 
@@ -3028,6 +3030,10 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_flesh_steel"
 			swap_ideas = { remove_idea = NCG_cybernetics_3_idea add_idea = NCG_cybernetics_4_idea}
+			set_technology = {
+				bfb_full_conversion_tech = 1
+				popup = no
+			}
 		}
 }
 
@@ -3925,7 +3931,7 @@ shared_focus = {
 		prerequisite = { focus = NCG_model_employ focus = NCG_define_consumer }
 		prerequisite = { focus = NCG_unequal_treaty focus = NCG_market_strategy }
 		ai_will_do = {
-		factor = 50
+		factor = 30
 		}
 
 		completion_reward = {
@@ -4298,7 +4304,9 @@ shared_focus = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus NCG_neo_conglomerate"
 			set_cosmetic_tag = NCG_conglomerate
-			create_faction = "EQS_CORPO_FACTION"
+			create_faction_from_template = {
+				template = faction_template_NCG_corpo
+			}
 			add_country_leader_trait = Conglomerate_CEO
 		}
 }
@@ -5328,13 +5336,13 @@ shared_focus = {
 			country_event = neocastle_creator.20
 			set_technology = { air_tech_level_scientific = 1 }
 			add_tech_bonus = {
-			name = fighter_tech
+			name = NCG_altior
 			bonus = 1.0
 			uses = 2
 			category = fighter_tech
 			}
 			add_tech_bonus = {
-			name = fighter_tech
+			name = NCG_altior
 			bonus = 1.0
 			uses = 2
 			category = bomber_tech

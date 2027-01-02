@@ -1,7 +1,10 @@
 foe_slaving_cat = {
 ### Generics ###
 	foe_slave_mil_factory = {
-		icon = generic_industry
+		visible = {
+			NOT = { has_completed_focus = GSL_rebuild_the_old_works }
+		}
+		icon = GFX_dec_reclaim_an_arms_factory
 		cost = 40
 
 		available = {
@@ -31,11 +34,23 @@ foe_slaving_cat = {
 
 		ai_will_do = {
 			base = 50
+			# Red Eye's AI keeps a stock for Worked to Death and political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				OR = {
+					check_variable = { foe_slaves_var < 20 }
+					has_political_power < 150
+				}
+			}
 		}
 	}
 
 	foe_slave_civ_factory = {
-		icon = generic_construction
+		visible = {
+			NOT = { has_completed_focus = GSL_rebuild_the_old_works }
+		}
+		icon = GFX_dec_reclaim_a_goods_factory
 		cost = 50
 
 		available = {
@@ -65,11 +80,20 @@ foe_slaving_cat = {
 
 		ai_will_do = {
 			base = 50
+			# Red Eye's AI keeps a stock for Worked to Death and political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				OR = {
+					check_variable = { foe_slaves_var < 20 }
+					has_political_power < 150
+				}
+			}
 		}
 	}
 
 	foe_slave_settlers = {
-		icon = infiltrate_state
+		icon = GFX_dec_forced_settlement
 		cost = 35
 
 		available = {
@@ -112,26 +136,36 @@ foe_slaving_cat = {
 
 		ai_will_do = {
 			base = 50
+			# Red Eye's AI keeps a stock for Worked to Death and political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				OR = {
+					check_variable = { foe_slaves_var < 20 }
+					has_political_power < 150
+				}
+			}
 		}
 	}
 
 	foe_slave_enslave_non_core = {
-		icon = infiltrate_state
+		icon = GFX_dec_enslave_counquered_population
 		cost = 10
 
 		available = {
 			any_owned_state = {
-				NOT = { 
-					is_core_of = ROOT
-				}
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
 				state_population > 5000
 			}
 		}
 
 		visible = {
 			NOT = {
+				has_completed_focus = GSL_chain_the_conquered
 				tag = EYE
 				has_country_flag = EYE_slavery_abolished
+				FOE_is_slaving_despot = yes
 			}
 		}
 
@@ -142,7 +176,10 @@ foe_slaving_cat = {
 
 			save_current_manpower = yes
 			random_owned_controlled_state = {
-				limit = { NOT = { is_core_of = EYE } state_population > 5000}
+				limit = {
+					NOT = { is_core_of = ROOT }
+					state_population > 5000
+				}
 				add_manpower = -2000
 			}
 			restore_previous_manpower = yes
@@ -173,104 +210,7 @@ foe_slaving_cat = {
 		}
 	}
 
-### OAP - Old Appleloosa ###
-	OAP_western_slaves = {
-		icon = slavery
-		cost = 80
-		allowed = {
-			original_tag = OAP
-		}
-		visible = {
-			
-			NOT = {has_completed_focus = OAP_southwest_trade}
-		}
-
-		days_remove = 50
-		modifier = {
-			consumer_goods_factor = 0.05
-			political_power_gain = -0.1
-		}
-		days_re_enable = 80
-		remove_effect = {
-			log = "[GetDateText]: [Root.GetName]: Decision OAP_western_slave"
-
-			custom_effect_tooltip = foe_2_gain_slave_tt
-			add_to_variable = {
-				var = foe_slaves_var
-				value = 2
-			}
-		}
-
-		ai_will_do = {
-			base = 0
-			modifier = {
-				add = 50
-				check_variable = {
-					var = foe_slaves_var
-					value = 5
-					compare = less_than_or_equals
-				}
-			}
-			modifier = {
-				add = 10
-				check_variable = {
-					var = foe_slaves_var
-					value = 10
-					compare = less_than_or_equals
-				}
-			}
-		}
-	}
-	
-	OAP_western_slaves_2 = {
-		icon = slavery
-		cost = 40
-
-		visible = {
-			has_completed_focus = OAP_southwest_trade
-		}
-		allowed = {
-			original_tag = OAP
-		}
-
-		days_remove = 50
-		modifier = {
-			consumer_goods_factor = 0.05
-			political_power_gain = -0.1
-		}
-		days_re_enable = 30
-		remove_effect = {
-			log = "[GetDateText]: [Root.GetName]: Decision OAP_western_slave"
-
-			custom_effect_tooltip = foe_2_gain_slave_tt
-			add_to_variable = {
-				var = foe_slaves_var
-				value = 2
-			}
-		}
-
-		ai_will_do = {
-			base = 0
-			modifier = {
-				add = 50
-				check_variable = {
-					var = foe_slaves_var
-					value = 5
-					compare = less_than_or_equals
-				}
-			}
-			modifier = {
-				add = 10
-				check_variable = {
-					var = foe_slaves_var
-					value = 10
-					compare = less_than_or_equals
-				}
-			}
-		}
-	}
-
-### EYE - Red Eye ###
+	### EYE - Red Eye ###
 	EYE_new_city_effort = {
 		icon = generic_construction
 		available = {
@@ -370,7 +310,7 @@ foe_slaving_cat = {
 			log = "[GetDateText]: [Root.GetName]: Decision remove EYE_new_city_finish"
 			set_country_flag = EYE_city_complete
 			add_political_power = 200
-			set_province_name = { id = 5010 name = Talonhold}
+			set_province_name = { id = 5010 name = "Talonhold"}
 			set_capital = { state = 410 }
 			410 = {
 				set_state_category = metropolis
@@ -441,6 +381,12 @@ foe_slaving_cat = {
 
 		ai_will_do = {
 			factor = 20
+			# Red Eye's AI keeps political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				has_political_power < 150
+			}
 		}
 	}
 	EYE_alicorn_creation = {
@@ -480,7 +426,6 @@ foe_slaving_cat = {
 				load_oob = "EYE_new_alicorns"
 			}
 
-
 		}
 
 		ai_will_do = {
@@ -501,7 +446,6 @@ foe_slaving_cat = {
 			}
 		}
 
-		days_remove = 60
 		fire_only_once = yes
 
 		visible = {
@@ -612,6 +556,12 @@ foe_slaving_cat = {
 				factor = 0
         		has_equipment = { infantry_equipment < 300}
 			}
+			# Red Eye's AI keeps political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				has_political_power < 150
+			}
 		}
 	}
 	EYE_slave_trade_with_raiders = {
@@ -678,6 +628,12 @@ foe_slaving_cat = {
     				foe_slaves_var < 5
 				}
 			}
+			# Red Eye's AI keeps political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				has_political_power < 150
+			}
 		}
 	}
 
@@ -727,6 +683,12 @@ foe_slaving_cat = {
 
 		ai_will_do = {
 			factor = 100
+			# Red Eye's AI keeps political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				has_political_power < 150
+			}
 		}
 	}
 	EYE_slave_enslave_sunnyshore = {
@@ -793,6 +755,16 @@ foe_slaving_cat = {
 				var = foe_slaves_var
 				value = 14
 			}
+
+			# Generic slaver tree: the slave market is flooded
+			custom_effect_tooltip = GSL_sunnyshore_market_tt
+			hidden_effect = {
+				set_temp_variable = { shock_price = 0.85 }
+				set_temp_variable = { shock_pool = 5 }
+				GSL_market_shock = yes
+				set_temp_variable = { market_event = 202 }
+				GSL_market_notice = yes
+			}
 		}
 
 		ai_will_do = {
@@ -854,6 +826,16 @@ foe_slaving_cat = {
 			add_to_variable = {
 				var = foe_slaves_var
 				value = 10
+			}
+
+			# Generic slaver tree: the slave market is flooded
+			custom_effect_tooltip = GSL_rangers_market_tt
+			hidden_effect = {
+				set_temp_variable = { shock_price = 0.9 }
+				set_temp_variable = { shock_pool = 3 }
+				GSL_market_shock = yes
+				set_temp_variable = { market_event = 204 }
+				GSL_market_notice = yes
 			}
 		}
 
@@ -930,10 +912,1065 @@ foe_slaving_cat = {
 				var = foe_slaves_var
 				value = 13
 			}
+
+			# Generic slaver tree: the slave market is flooded
+			custom_effect_tooltip = GSL_mareway_market_tt
+			hidden_effect = {
+				set_temp_variable = { shock_price = 0.85 }
+				set_temp_variable = { shock_pool = 4 }
+				GSL_market_shock = yes
+				set_temp_variable = { market_event = 205 }
+				GSL_market_notice = yes
+			}
 		}
 
 		ai_will_do = {
 			factor = 150
+		}
+	}
+
+
+	drugs_for_slaves_trade = {
+		icon = slavery
+		cost = 50
+
+		visible = {
+			has_country_flag = Cartel_slavery_enabled_flag
+		}
+		available = {
+			has_idea = slaver_society
+			has_idea = chems_legalised
+		}
+
+		days_remove = 50
+		modifier = {
+			consumer_goods_factor = 0.08
+			political_power_gain = -0.1
+		}
+		days_re_enable = 150
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision drugs_for_slaves_trade"
+
+			custom_effect_tooltip = foe_2_gain_slave_tt
+			add_to_variable = {
+				var = foe_slaves_var
+				value = 2
+			}
+		}
+
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 50
+				check_variable = {
+					var = foe_slaves_var
+					value = 5
+					compare = less_than_or_equals
+				}
+			}
+			modifier = {
+				add = 10
+				check_variable = {
+					var = foe_slaves_var
+					value = 10
+					compare = less_than_or_equals
+				}
+			}
+		}
+	}
+	guns_for_slaves_trade = {
+		icon = slavery
+		cost = 50
+
+		visible = {
+			has_country_flag = Cartel_slavery_enabled_flag
+		}
+		available = {
+			has_idea = slaver_society
+			has_equipment = {
+				infantry_equipment > 250
+			}
+		}
+
+		days_remove = 50
+		modifier = {
+			political_power_gain = -0.1
+		}
+		days_re_enable = 150
+		complete_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -250
+			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision drugs_for_slaves_trade"
+
+			custom_effect_tooltip = foe_2_gain_slave_tt
+			add_to_variable = {
+				var = foe_slaves_var
+				value = 2
+			}
+		}
+
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 50
+				check_variable = {
+					var = foe_slaves_var
+					value = 5
+					compare = less_than_or_equals
+				}
+			}
+			modifier = {
+				add = 10
+				check_variable = {
+					var = foe_slaves_var
+					value = 10
+					compare = less_than_or_equals
+				}
+			}
+		}
+	}
+	EYE_army_slave_recruit_decision = {
+		icon = slavery
+		cost = 100
+
+		available = {
+			has_country_flag = eye_army_slave_conscription_flag
+			NOT = {
+				has_idea = EYE_redeye_army_slavecooldown_idea
+			}
+		}
+		
+		ai_will_do = {
+			factor = 50
+			# Red Eye's AI keeps political power for advisors
+			modifier = {
+				factor = 0
+				original_tag = EYE
+				has_political_power < 150
+			}
+		}
+
+		visible = {
+			has_country_flag = eye_army_slave_conscription_flag
+			NOT = {
+				has_country_flag = EYE_slavery_abolished
+			}
+		}
+		allowed = {
+			original_tag = EYE
+		}
+
+		fire_only_once = no
+		days_remove = 21
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision EYE_army_slave_recruitment"
+			EYE_slave_recruitment_effect = yes
+			EYE_slave_recruitment_speed_effect = yes
+			
+		}
+			
+			
+
+	}
+
+	# copies of the generic decisions above, cheaper through the generic slaver tree
+	GSL_slave_enslave_non_core = {
+		icon = GFX_dec_enslave_counquered_population
+		cost = 5
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				state_population > 5000
+			}
+		}
+
+		visible = {
+			has_completed_focus = GSL_chain_the_conquered
+			NOT = {
+				tag = EYE
+				has_country_flag = EYE_slavery_abolished
+				FOE_is_slaving_despot = yes
+			}
+		}
+
+		days_remove = 50
+		days_re_enable = 15
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision EYE_slave_enslave_non_core"
+
+			save_current_manpower = yes
+			random_owned_controlled_state = {
+				limit = {
+					NOT = { is_core_of = ROOT }
+					state_population > 5000
+				}
+				add_manpower = -2000
+			}
+			restore_previous_manpower = yes
+
+			custom_effect_tooltip = foe_3_gain_slave_tt
+			add_to_variable = {
+				var = foe_slaves_var
+				value = 3
+			}
+		}
+
+		ai_will_do = {
+			base = 20
+			modifier = {
+				add = 100
+				tag = EYE
+				check_variable = {
+    				foe_slaves_var < 10
+				}
+			}
+			modifier = {
+				add = 100
+				tag = OAP
+				check_variable = {
+    				foe_slaves_var < 3
+				}
+			}
+		}
+	}
+	GSL_slave_mil_factory = {
+		visible = {
+			has_completed_focus = GSL_rebuild_the_old_works
+		}
+		icon = GFX_dec_reclaim_an_arms_factory
+		cost = 30
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_2_cost_slave_tt
+				check_variable = {
+					foe_slaves_var > 1
+				}
+			}
+		}
+
+		days_remove = 60
+		days_re_enable = 40
+		complete_effect = {
+			custom_effect_tooltip = foe_2_lose_slave_tt
+			subtract_from_variable = {
+				var = foe_slaves_var
+				value = 2
+			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision EYE_slave_counter"
+
+			one_random_arms_factory = yes
+
+		}
+
+		ai_will_do = {
+			base = 50
+		}
+	}
+	GSL_slave_civ_factory = {
+		visible = {
+			has_completed_focus = GSL_rebuild_the_old_works
+		}
+		icon = GFX_dec_reclaim_a_goods_factory
+		cost = 38
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_3_cost_slave_tt
+				check_variable = {
+					foe_slaves_var > 2
+				}
+			}
+		}
+
+		days_remove = 60
+		days_re_enable = 40
+		complete_effect = {
+			custom_effect_tooltip = foe_3_lose_slave_tt
+			subtract_from_variable = {
+				var = foe_slaves_var
+				value = 3
+			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision EYE_slave_counter"
+
+			one_random_industrial_complex = yes
+
+		}
+
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	### Generic slaver tree (2026-10-14): slave market, expeditions, gangs ###
+	GSL_market_sell_surplus = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			NOT = { original_tag = EYE }
+			# players trade in the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			GSL_market_open = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				GSL_can_sell_surplus = yes
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_sell_surplus"
+			custom_effect_tooltip = foe_1_lose_slave_tt
+			custom_effect_tooltip = GSL_market_sell_surplus_tt
+			hidden_effect = {
+				GSL_trade_sell_surplus = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 40
+				check_variable = { foe_slaves_var > 1.9 }
+				OR = {
+					NOT = { has_variable = GSL_hold_cap }
+					check_variable = { GSL_held > GSL_hold_cap }
+					check_variable = { GSL_held = GSL_hold_cap }
+				}
+				OR = {
+					has_focus_tree = GSL_focus
+					check_variable = { foe_slaves_var > 9.9 }
+				}
+			}
+		}
+	}
+	GSL_market_sell_pp = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			NOT = { original_tag = EYE }
+			# players trade in the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			GSL_market_open = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				GSL_can_sell_pp = yes
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_sell_pp"
+			custom_effect_tooltip = foe_1_lose_slave_tt
+			custom_effect_tooltip = GSL_market_sell_pp_tt
+			hidden_effect = {
+				GSL_trade_sell_pp = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				has_political_power < 30
+				check_variable = { foe_slaves_var > 2.9 }
+				OR = {
+					NOT = { has_variable = GSL_hold_cap }
+					check_variable = { GSL_held > GSL_hold_cap }
+					check_variable = { GSL_held = GSL_hold_cap }
+				}
+				OR = {
+					has_focus_tree = GSL_focus
+					check_variable = { foe_slaves_var > 9.9 }
+				}
+			}
+		}
+	}
+	GSL_market_sell_guns = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			NOT = { original_tag = EYE }
+			# players trade in the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			GSL_market_open = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				GSL_can_sell_guns = yes
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_sell_guns"
+			custom_effect_tooltip = foe_1_lose_slave_tt
+			custom_effect_tooltip = GSL_market_sell_guns_tt
+			hidden_effect = {
+				GSL_trade_sell_guns = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				has_war = yes
+				check_variable = { foe_slaves_var > 2.9 }
+				OR = {
+					NOT = { has_variable = GSL_hold_cap }
+					check_variable = { GSL_held > GSL_hold_cap }
+					check_variable = { GSL_held = GSL_hold_cap }
+				}
+				OR = {
+					has_focus_tree = GSL_focus
+					check_variable = { foe_slaves_var > 9.9 }
+				}
+			}
+		}
+	}
+	GSL_market_buy_factories = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			# players trade in the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			GSL_market_open = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = GSL_pool_trigger_tt
+				check_variable = { global.GSL_pool > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_buying_cap_trigger_tt
+				GSL_below_buying_cap = yes
+			}
+			num_of_available_civilian_factories > 0
+			custom_trigger_tooltip = {
+				tooltip = GSL_debt_cap_trigger_tt
+				NOT = { check_variable = { GSL_debt_days > 360 } }
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_buy_factories"
+			custom_effect_tooltip = foe_1_gain_slave_tt
+			custom_effect_tooltip = GSL_market_buy_factories_tt
+			hidden_effect = {
+				GSL_trade_buy_factories = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 30
+				has_focus_tree = GSL_focus
+				check_variable = { foe_slaves_var < 1 }
+				check_variable = { GSL_held < GSL_hold_cap }
+				check_variable = { global.GSL_price < 750 }
+				check_variable = { GSL_debt_days < 150 }
+				num_of_available_civilian_factories > 1
+			}
+		}
+	}
+	GSL_market_buy_pp = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			# players trade in the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			GSL_market_open = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = GSL_pool_trigger_tt
+				check_variable = { global.GSL_pool > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_market_buy_pp_trigger_tt
+				GSL_can_buy_pp = yes
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_buy_pp"
+			custom_effect_tooltip = foe_1_gain_slave_tt
+			custom_effect_tooltip = GSL_market_buy_pp_tt
+			hidden_effect = {
+				GSL_trade_buy_pp = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				has_focus_tree = GSL_focus
+				check_variable = { foe_slaves_var < 1 }
+				check_variable = { GSL_held < GSL_hold_cap }
+				has_political_power > 150
+			}
+		}
+	}
+	GSL_market_buy_guns = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			# players trade in the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			GSL_market_open = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = GSL_pool_trigger_tt
+				check_variable = { global.GSL_pool > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_market_buy_guns_trigger_tt
+				GSL_can_buy_guns = yes
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_buy_guns"
+			custom_effect_tooltip = foe_1_gain_slave_tt
+			custom_effect_tooltip = GSL_market_buy_guns_tt
+			hidden_effect = {
+				GSL_trade_buy_guns = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	GSL_market_standing_order = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		visible = {
+			has_country_flag = GSL_standing_orders_flag
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = GSL_pool_6_trigger_tt
+				check_variable = { global.GSL_pool > 5.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_buying_cap_trigger_tt
+				GSL_below_buying_cap = yes
+			}
+			num_of_available_civilian_factories > 1
+			NOT = { has_dynamic_modifier = { modifier = GSL_standing_order_modifier } }
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_standing_order"
+			custom_effect_tooltip = GSL_market_standing_order_tt
+			hidden_effect = {
+				GSL_init_market = yes
+				subtract_from_variable = { global.GSL_pool = 6 }
+				set_variable = { GSL_order_left = 6 }
+				# six batches at 20% off, paid with two factories: 6 x 0.8 / 2 = 2.4 times one batch's factory days
+				set_variable = { GSL_order_days = global.GSL_buy_days }
+				multiply_variable = { GSL_order_days = GSL_buy_mult }
+				multiply_variable = { GSL_order_days = 2.4 }
+				add_dynamic_modifier = {
+					modifier = GSL_standing_order_modifier
+				}
+				multiply_variable = { global.GSL_price = 1.1 }
+				GSL_reprice = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 10
+				check_variable = { foe_slaves_var < 2 }
+				num_of_available_civilian_factories > 4
+			}
+		}
+	}
+	GSL_market_broker = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		target_root_trigger = {
+			has_country_flag = GSL_brokers_flag
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+				has_country_flag = slavery_allowed
+				NOT = { original_tag = RWK }
+				NOT = { has_war_with = ROOT }
+				num_of_available_civilian_factories > 0
+				GSL_below_buying_cap = yes
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				check_variable = { foe_slaves_var > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_has_batch_to_sell_tt
+				GSL_has_batch_to_sell = yes
+			}
+		}
+		days_re_enable = 90
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_market_broker on [From.GetName]"
+			custom_effect_tooltip = foe_1_lose_slave_tt
+			custom_effect_tooltip = GSL_market_broker_tt
+			hidden_effect = {
+				GSL_init_market = yes
+				GSL_count_bought = yes
+				subtract_from_variable = { foe_slaves_var = 1 }
+				subtract_from_variable = { GSL_last_total = 1 }
+				set_temp_variable = { surplus = global.GSL_price }
+				multiply_temp_variable = { surplus = GSL_sell_mult }
+				multiply_temp_variable = { surplus = 1.25 }
+				GSL_pay_surplus = yes
+				FROM = {
+					add_to_variable = { foe_slaves_var = 1 }
+					set_temp_variable = { days = global.GSL_buy_days }
+					GSL_add_debt = yes
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = GSL_broker_opinion
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 10
+				check_variable = { foe_slaves_var > 5.9 }
+			}
+		}
+	}
+	GSL_hire_guns = {
+		icon = GFX_decision_generic_military
+		visible = {
+			has_completed_focus = GSL_hired_guns
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_3_cost_slave_tt
+				check_variable = { foe_slaves_var > 2.99 }
+			}
+		}
+		days_re_enable = 180
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_hire_guns"
+			custom_effect_tooltip = foe_3_lose_slave_tt
+			custom_effect_tooltip = GSL_hire_guns_tt
+			hidden_effect = {
+				subtract_from_variable = { foe_slaves_var = 3 }
+				GSL_prepare_hired_guns = yes
+				create_unit = {
+					division = "name = \"Hired Guns\" division_template = \"Hired Guns\" start_experience_factor = 0.5"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "name = \"Hired Guns\" division_template = \"Hired Guns\" start_experience_factor = 0.5"
+					owner = ROOT
+				}
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 30
+				has_war = yes
+				check_variable = { foe_slaves_var > 4.9 }
+			}
+		}
+	}
+
+}
+
+# Generic slaver tree: the ways to fill the pens, and the gangs (AI only; players use the panel)
+GSL_pens_cat = {
+
+	GSL_slaving_expedition = {
+		icon = GFX_dec_enslave_counquered_population
+		target_root_trigger = {
+			has_completed_focus = GSL_mark_the_hunting_grounds
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				is_neighbor_of = ROOT
+				NOT = { is_in_faction_with = ROOT }
+				any_owned_state = {
+					is_controlled_by = PREV
+					state_population > 3000
+				}
+			}
+		}
+		available = {
+			NOT = { has_country_flag = GSL_expedition_cooldown_flag }
+			if = {
+				limit = { has_completed_focus = GSL_catchers_on_retainer }
+				has_political_power > 14
+				has_manpower > 124
+			}
+			else = {
+				has_political_power > 24
+				has_manpower > 249
+			}
+			has_equipment = { infantry_equipment > 99 }
+		}
+		days_remove = 60
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_slaving_expedition on [From.GetName]"
+			set_country_flag = { flag = GSL_expedition_cooldown_flag days = 150 value = 1 }
+			if = {
+				limit = { has_completed_focus = GSL_catchers_on_retainer }
+				add_political_power = -15
+				add_manpower = -125
+			}
+			else = {
+				add_political_power = -25
+				add_manpower = -250
+			}
+			add_equipment_to_stockpile = { type = infantry_equipment amount = -100 }
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision remove GSL_slaving_expedition on [From.GetName]"
+			custom_effect_tooltip = GSL_expedition_yield_tt
+			hidden_effect = {
+				random_list = {
+					50 = { add_to_variable = { foe_slaves_var = 1 } }
+					50 = { add_to_variable = { foe_slaves_var = 2 } }
+				}
+				if = {
+					limit = { has_completed_focus = GSL_deeper_into_the_waste }
+					add_to_variable = { foe_slaves_var = 1 }
+				}
+				if = {
+					limit = { has_completed_focus = GSL_no_empty_collars }
+					add_to_variable = { foe_slaves_var = 1 }
+				}
+			}
+			if = {
+				limit = { has_completed_focus = GSL_catchers_on_retainer }
+				add_manpower = 100
+			}
+			else = {
+				add_manpower = 200
+			}
+			FROM = {
+				random_owned_controlled_state = {
+					limit = {
+						state_population > 3000
+					}
+					GSL_take_population = yes
+				}
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = GSL_slaving_expedition_opinion
+				}
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				check_variable = { foe_slaves_var > 5.9 }
+			}
+			modifier = {
+				factor = 0.5
+				has_war = yes
+			}
+		}
+	}
+
+	GSL_gang_slave_trade = {
+		icon = GFX_dec_buy_slaves_from_the_west
+		target_root_trigger = {
+			has_completed_focus = GSL_buy_from_the_gangs
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+				is_raider_nation = yes
+				NOT = { has_war_with = ROOT }
+				# only gangs that think well of us, which also keeps the list short
+				has_opinion = {
+					target = ROOT
+					value > 0
+				}
+			}
+		}
+		available = {
+			NOT = { has_country_flag = GSL_gang_trade_cooldown_flag }
+			custom_trigger_tooltip = {
+				tooltip = GSL_buying_cap_trigger_tt
+				GSL_below_buying_cap = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_gang_guns_trigger_tt
+				check_variable = { num_equipment@infantry_equipment > global.GSL_gang_guns }
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_gang_slave_trade with [From.GetName]"
+			set_country_flag = { flag = GSL_gang_trade_cooldown_flag days = 60 value = 1 }
+			custom_effect_tooltip = GSL_gang_guns_tt
+			custom_effect_tooltip = foe_1_gain_slave_tt
+			hidden_effect = {
+				set_temp_variable = { guns = global.GSL_gang_guns }
+				FROM = {
+					add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = var:guns producer = OWE }
+				}
+				multiply_temp_variable = { guns = -1 }
+				add_equipment_to_stockpile = { type = infantry_equipment amount = var:guns }
+				add_to_variable = { foe_slaves_var = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				check_variable = { foe_slaves_var > 2.9 }
+			}
+		}
+	}
+
+	GSL_assign_field_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			has_country_flag = GSL_field_gangs_flag
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				check_variable = { foe_slaves_var > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_hold_cap_trigger_tt
+				check_variable = { GSL_held < GSL_hold_cap }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_gang_cap_trigger_tt
+				check_variable = { GSL_gang_field < 3 }
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_assign_field_gang"
+			custom_effect_tooltip = GSL_assign_field_gang_tt
+			hidden_effect = {
+				GSL_assign_field_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 40
+				has_stability > 0.35
+			}
+		}
+	}
+
+	GSL_release_field_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			check_variable = { GSL_gang_field > 0 }
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_release_field_gang"
+			custom_effect_tooltip = GSL_release_gang_tt
+			hidden_effect = {
+				GSL_release_field_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				has_stability < 0.25
+			}
+		}
+	}
+
+	GSL_assign_factory_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			has_country_flag = GSL_factory_gangs_flag
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				check_variable = { foe_slaves_var > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_hold_cap_trigger_tt
+				check_variable = { GSL_held < GSL_hold_cap }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_gang_cap_trigger_tt
+				check_variable = { GSL_gang_factory < 3 }
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_assign_factory_gang"
+			custom_effect_tooltip = GSL_assign_factory_gang_tt
+			hidden_effect = {
+				GSL_assign_factory_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 40
+				has_stability > 0.35
+			}
+		}
+	}
+
+	GSL_release_factory_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			check_variable = { GSL_gang_factory > 0 }
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_release_factory_gang"
+			custom_effect_tooltip = GSL_release_gang_tt
+			hidden_effect = {
+				GSL_release_factory_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				has_stability < 0.25
+			}
+		}
+	}
+
+	GSL_assign_road_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			has_country_flag = GSL_road_gangs_flag
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				check_variable = { foe_slaves_var > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_hold_cap_trigger_tt
+				check_variable = { GSL_held < GSL_hold_cap }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_gang_cap_trigger_tt
+				check_variable = { GSL_gang_road < 3 }
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_assign_road_gang"
+			custom_effect_tooltip = GSL_assign_road_gang_tt
+			hidden_effect = {
+				GSL_assign_road_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 40
+				has_stability > 0.35
+			}
+		}
+	}
+
+	GSL_release_road_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			check_variable = { GSL_gang_road > 0 }
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_release_road_gang"
+			custom_effect_tooltip = GSL_release_gang_tt
+			hidden_effect = {
+				GSL_release_road_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				has_stability < 0.25
+			}
+		}
+	}
+
+	GSL_assign_levy_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			has_country_flag = GSL_levy_gangs_flag
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_1_cost_slave_tt
+				check_variable = { foe_slaves_var > 0.99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_hold_cap_trigger_tt
+				check_variable = { GSL_held < GSL_hold_cap }
+			}
+			custom_trigger_tooltip = {
+				tooltip = GSL_gang_cap_trigger_tt
+				check_variable = { GSL_gang_levy < 3 }
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_assign_levy_gang"
+			custom_effect_tooltip = GSL_assign_levy_gang_tt
+			hidden_effect = {
+				GSL_assign_levy_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 40
+				has_stability > 0.35
+			}
+		}
+	}
+
+	GSL_release_levy_gang = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			# players use the market panel; the AI does not click GUI buttons
+			is_ai = yes
+			check_variable = { GSL_gang_levy > 0 }
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision GSL_release_levy_gang"
+			custom_effect_tooltip = GSL_release_gang_tt
+			hidden_effect = {
+				GSL_release_levy_gang = yes
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				has_stability < 0.25
+			}
 		}
 	}
 }

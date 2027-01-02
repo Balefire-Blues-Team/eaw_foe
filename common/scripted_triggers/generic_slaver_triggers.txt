@@ -1,0 +1,174 @@
+# Country scope: the market is open to us
+GSL_market_open = {
+	has_country_flag = slavery_allowed
+	# Rustwreck lends its labourers out on terms and does not trade in slaves
+	NOT = { original_tag = RWK }
+	OR = {
+		NOT = { has_focus_tree = GSL_focus }
+		has_completed_focus = GSL_the_auction_block
+	}
+}
+
+# Country scope
+GSL_can_sell_surplus = {
+	NOT = { original_tag = EYE }
+	check_variable = { foe_slaves_var > 0.99 }
+	GSL_has_batch_to_sell = yes
+}
+
+# Country scope: at least 1 thousand of our slaves, free or in gangs, were not bought with guns or political power
+GSL_has_batch_to_sell = {
+	set_temp_variable = { own = foe_slaves_var }
+	add_to_temp_variable = { own = GSL_held }
+	subtract_from_temp_variable = { own = GSL_bought }
+	check_variable = { own > 0.99 }
+}
+
+# Country scope
+GSL_can_sell_pp = {
+	NOT = { original_tag = EYE }
+	check_variable = { foe_slaves_var > 0.99 }
+	GSL_has_batch_to_sell = yes
+}
+
+# Country scope
+GSL_can_sell_guns = {
+	NOT = { original_tag = EYE }
+	check_variable = { foe_slaves_var > 0.99 }
+	GSL_has_batch_to_sell = yes
+}
+
+# Country scope: with 40 thousand free slaves or more we cannot buy, only sell
+# (the texts with 40 in generic_slaver_l_english.yml name the same number)
+GSL_below_buying_cap = {
+	check_variable = { foe_slaves_var < 40 }
+}
+
+# Country scope
+GSL_can_buy_factories = {
+	GSL_below_buying_cap = yes
+	check_variable = { global.GSL_pool > 0.99 }
+	num_of_available_civilian_factories > 0
+	NOT = { check_variable = { GSL_debt_days > 360 } }
+}
+
+# Country scope
+GSL_can_buy_pp = {
+	GSL_below_buying_cap = yes
+	check_variable = { global.GSL_pool > 0.99 }
+	# what we pay is the price times our buying rate (not set before our first month on the market)
+	set_temp_variable = { need = global.GSL_buy_pp }
+	multiply_temp_variable = { need = GSL_buy_mult }
+	check_variable = { has_political_power > need }
+	OR = {
+		has_variable = GSL_buy_mult
+		check_variable = { has_political_power > global.GSL_buy_pp }
+	}
+}
+
+# Country scope
+GSL_can_buy_guns = {
+	GSL_below_buying_cap = yes
+	check_variable = { global.GSL_pool > 0.99 }
+	# what we pay is the price times our buying rate (not set before our first month on the market)
+	set_temp_variable = { need = global.GSL_buy_guns }
+	multiply_temp_variable = { need = GSL_buy_mult }
+	check_variable = { num_equipment@infantry_equipment > need }
+	OR = {
+		has_variable = GSL_buy_mult
+		check_variable = { num_equipment@infantry_equipment > global.GSL_buy_guns }
+	}
+}
+
+### Gangs ###
+
+# Country scope
+GSL_can_assign_field_gang = {
+	has_country_flag = GSL_field_gangs_flag
+	check_variable = { foe_slaves_var > 0.99 }
+	check_variable = { GSL_held < GSL_hold_cap }
+	check_variable = { GSL_gang_field < 3 }
+}
+
+# Country scope
+GSL_can_release_field_gang = {
+	check_variable = { GSL_gang_field > 0 }
+}
+
+# Country scope
+GSL_can_assign_factory_gang = {
+	has_country_flag = GSL_factory_gangs_flag
+	check_variable = { foe_slaves_var > 0.99 }
+	check_variable = { GSL_held < GSL_hold_cap }
+	check_variable = { GSL_gang_factory < 3 }
+}
+
+# Country scope
+GSL_can_release_factory_gang = {
+	check_variable = { GSL_gang_factory > 0 }
+}
+
+# Country scope
+GSL_can_assign_road_gang = {
+	has_country_flag = GSL_road_gangs_flag
+	check_variable = { foe_slaves_var > 0.99 }
+	check_variable = { GSL_held < GSL_hold_cap }
+	check_variable = { GSL_gang_road < 3 }
+}
+
+# Country scope
+GSL_can_release_road_gang = {
+	check_variable = { GSL_gang_road > 0 }
+}
+
+# Country scope
+GSL_can_assign_levy_gang = {
+	has_country_flag = GSL_levy_gangs_flag
+	check_variable = { foe_slaves_var > 0.99 }
+	check_variable = { GSL_held < GSL_hold_cap }
+	check_variable = { GSL_gang_levy < 3 }
+}
+
+# Country scope
+GSL_can_release_levy_gang = {
+	check_variable = { GSL_gang_levy > 0 }
+}
+
+### Rustwreck: Crimson Quotas ###
+
+# Country scope
+RWK_can_raise_quota_projects = {
+	has_country_flag = RWK_quota_projects_flag
+	check_variable = { RWK_quota_projects < 3 }
+	check_variable = { RWK_quota_total < RWK_service_cap }
+}
+
+# Country scope
+RWK_can_lower_quota_projects = {
+	check_variable = { RWK_quota_projects > 0 }
+}
+
+# Country scope
+RWK_can_raise_quota_army = {
+	has_country_flag = RWK_quota_army_flag
+	check_variable = { RWK_quota_army < 3 }
+	check_variable = { RWK_quota_total < RWK_service_cap }
+}
+
+# Country scope
+RWK_can_lower_quota_army = {
+	check_variable = { RWK_quota_army > 0 }
+}
+
+# Country scope
+RWK_can_raise_quota_concessions = {
+	has_country_flag = RWK_quota_concessions_flag
+	check_variable = { RWK_quota_concessions < 3 }
+	check_variable = { RWK_quota_total < RWK_service_cap }
+}
+
+# Country scope
+RWK_can_lower_quota_concessions = {
+	check_variable = { RWK_quota_concessions > 0 }
+}
+

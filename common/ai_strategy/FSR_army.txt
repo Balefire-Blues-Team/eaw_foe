@@ -1,0 +1,946 @@
+
+### Army size
+
+# Floor: eight divisions are the minimum to cover FSR's frontline.
+FSR_army_floor = {
+	enable = {
+		original_tag = FSR
+		num_divisions < 8
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = force_build_armies
+		value = 300
+	}
+}
+
+# Cap: 8 + military factories (x1.5 at war, x1.2 at each of 20/40/60% surrender progress, x0.7 on easy against a
+# human). Above it, factories go to equipment instead of new divisions.
+FSR_army_cap = {
+	enable = {
+		original_tag = FSR
+		set_temp_variable = { division_count = num_of_military_factories }
+		add_to_temp_variable = { division_count = 8 }
+		if = {
+			limit = { has_war = yes }
+			multiply_temp_variable = { division_count = 1.5 }
+		}
+		if = {
+			limit = { surrender_progress > 0.2 }
+			multiply_temp_variable = { division_count = 1.2 }
+		}
+		if = {
+			limit = { surrender_progress > 0.4 }
+			multiply_temp_variable = { division_count = 1.2 }
+		}
+		if = {
+			limit = { surrender_progress > 0.6 }
+			multiply_temp_variable = { division_count = 1.2 }
+		}
+		if = {
+			limit = {
+				difficulty < 2
+				any_country = {
+					has_war_with = ROOT
+					is_ai = no
+				}
+			}
+			multiply_temp_variable = { division_count = 0.7 }
+		}
+		check_variable = { num_divisions > division_count }
+	}
+	abort_when_not_enabled = yes
+
+	# every role FSR_unit_production (FSR.txt) asks for
+	ai_strategy = {
+		type = build_army
+		id = power_armour
+		value = -500
+	}
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = -500
+	}
+	ai_strategy = {
+		type = build_army
+		id = garrison
+		value = -500
+	}
+	ai_strategy = {
+		type = build_army
+		id = armor
+		value = -500
+	}
+	ai_strategy = {
+		type = build_army
+		id = support_robot
+		value = -500
+	}
+	ai_strategy = {
+		type = build_army
+		id = combat_robot
+		value = -500
+	}
+}
+
+# Special forces room: once fewer than 10 special-forces battalions are free, stop building power armour and let
+# regular units raise the cap, instead of squeezing in 2-3 battalion PA divisions
+# Cap as the engine describes it (defines SPECIAL_FORCES_CAP_BASE 0.05, SPECIAL_FORCES_CAP_MIN 24):
+# max(24 + special_forces_min, regular battalions x 0.05 x (1 + special_forces_cap)) + special_forces_cap_flat.
+FSR_special_forces_full = {
+	enable = {
+		original_tag = FSR
+		set_temp_variable = { sf_used = num_battalions_with_type@power_armour }
+		add_to_temp_variable = { sf_used = num_battalions_with_type@power_armour_fireteam_infantry }
+		add_to_temp_variable = { sf_used = num_battalions_with_type@power_armour_demolitions_infantry }
+		add_to_temp_variable = { sf_used = num_battalions_with_type@hq_power_armour }
+		set_temp_variable = { sf_cap_share = modifier@special_forces_cap }
+		add_to_temp_variable = { sf_cap_share = 1 }
+		multiply_temp_variable = { sf_cap_share = 0.05 }
+		set_temp_variable = { sf_cap = num_battalions }
+		subtract_from_temp_variable = { sf_cap = sf_used }
+		multiply_temp_variable = { sf_cap = sf_cap_share }
+		set_temp_variable = { sf_cap_min = modifier@special_forces_min }
+		add_to_temp_variable = { sf_cap_min = 24 }
+		if = {
+			limit = { check_variable = { sf_cap < sf_cap_min } }
+			set_temp_variable = { sf_cap = sf_cap_min }
+		}
+		add_to_temp_variable = { sf_cap = modifier@special_forces_cap_flat }
+		subtract_from_temp_variable = { sf_cap = sf_used }
+		check_variable = { sf_cap < 10 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_army
+		id = power_armour
+		value = -500
+	}
+}
+
+### Support equipment: at least one factory each in peace (from 10 military factories), two at war,
+### paused while the stockpile covers the stage 2 template's support companies
+
+FSR_production_fireteam = {
+	enable = {
+		original_tag = FSR
+		has_tech = fireteam_weaponry_tech
+		num_of_military_factories > 9
+		NOT = { has_equipment = { fireteam_equipment > 150 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = fireteam_equipment
+		value = 1
+	}
+}
+
+FSR_production_fireteam_war = {
+	enable = {
+		original_tag = FSR
+		has_war = yes
+		has_tech = fireteam_weaponry_tech
+		NOT = { has_equipment = { fireteam_equipment > 150 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = fireteam_equipment
+		value = 2
+	}
+}
+
+FSR_production_demolitions = {
+	enable = {
+		original_tag = FSR
+		has_tech = flamer_demolitions_weaponry_tech_2
+		num_of_military_factories > 9
+		NOT = { has_equipment = { flamer_equipment > 150 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = flamer_equipment
+		value = 1
+	}
+}
+
+FSR_production_demolitions_war = {
+	enable = {
+		original_tag = FSR
+		has_war = yes
+		has_tech = flamer_demolitions_weaponry_tech_2
+		NOT = { has_equipment = { flamer_equipment > 150 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = flamer_equipment
+		value = 2
+	}
+}
+
+FSR_production_anti_tank = {
+	enable = {
+		original_tag = FSR
+		has_tech = anti_tank_equipment_tech_1
+		num_of_military_factories > 9
+		NOT = { has_equipment = { anti_tank_equipment > 200 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = anti_tank_equipment
+		value = 1
+	}
+}
+
+FSR_production_anti_tank_war = {
+	enable = {
+		original_tag = FSR
+		has_war = yes
+		has_tech = anti_tank_equipment_tech_1
+		NOT = { has_equipment = { anti_tank_equipment > 200 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = anti_tank_equipment
+		value = 2
+	}
+}
+
+### Research: the four support techs the stage 2 template needs
+
+FSR_research_fireteam = {
+	enable = {
+		original_tag = FSR
+		NOT = { has_tech = fireteam_weaponry_tech }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = fireteam_weaponry_tech
+		value = 300
+	}
+}
+
+FSR_research_demolitions = {
+	enable = {
+		original_tag = FSR
+		NOT = { has_tech = demolitions_weaponry_tech }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = demolitions_weaponry_tech
+		value = 300
+	}
+}
+
+FSR_research_unicorn = {
+	enable = {
+		original_tag = FSR
+		NOT = { has_tech = tech_unicorn_th5 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn
+		value = 300
+	}
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn_th
+		value = 300
+	}
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn_th2
+		value = 300
+	}
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn_th3
+		value = 300
+	}
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn_th4
+		value = 300
+	}
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn_th5
+		value = 300
+	}
+	# th, not the exclusive ms branch
+	ai_strategy = {
+		type = research_weight_factor
+		id = tech_unicorn_ms
+		value = -90
+	}
+}
+
+FSR_research_anti_tank = {
+	enable = {
+		original_tag = FSR
+		NOT = { has_tech = anti_tank_equipment_tech_1 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = anti_tank_equipment_tech_1
+		value = 300
+	}
+}
+
+# Robots: medium robots (protectapony) and their defence (guardian) and offence (liberator) support companies;
+# infiltration and deepstrike lead to liberator.
+FSR_research_robots = {
+	enable = {
+		original_tag = FSR
+		OR = {
+			NOT = { has_tech = robot_protectapony_tech }
+			NOT = { has_tech = robot_guardian_tech }
+			NOT = { has_tech = robot_liberator_tech_1 }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_combat_ai_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_protectapony_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_magical_flight_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_lightweight_chassis_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_guardian_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_infiltration_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_deepstrike_tech
+		value = 300
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = robot_liberator_tech_1
+		value = 300
+	}
+}
+
+FSR_production_defence_robots = {
+	enable = {
+		original_tag = FSR
+		has_tech = robot_guardian_tech
+		num_of_military_factories > 9
+		NOT = { has_equipment = { def_support_robot_equipment > 45 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = def_support_robot_equipment
+		value = 1
+	}
+}
+
+FSR_production_offence_robots = {
+	enable = {
+		original_tag = FSR
+		has_tech = robot_liberator_tech_1
+		num_of_military_factories > 9
+		NOT = { has_equipment = { off_support_robot_equipment > 45 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = off_support_robot_equipment
+		value = 1
+	}
+}
+
+# Dogs for the medium robot template: 40 per division, paused above three divisions' worth
+FSR_production_dogs = {
+	enable = {
+		original_tag = FSR
+		has_tech = dog_equipment_tech_1
+		num_of_military_factories > 9
+		NOT = { has_equipment = { dogs_equipment > 119 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = dogs_equipment
+		value = 1
+	}
+}
+
+### Defence against EYE
+
+FSR_bunker_9173 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		545 = { any_province_building_level = { province = { id = 9173 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 9173
+		value = 10
+	}
+}
+
+FSR_bunker_3322 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		545 = { any_province_building_level = { province = { id = 3322 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 3322
+		value = 10
+	}
+}
+
+FSR_bunker_15870 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		542 = { any_province_building_level = { province = { id = 15870 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 15870
+		value = 10
+	}
+}
+
+FSR_bunker_15878 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		542 = { any_province_building_level = { province = { id = 15878 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 15878
+		value = 10
+	}
+}
+
+FSR_bunker_9055 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		542 = { any_province_building_level = { province = { id = 9055 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 9055
+		value = 10
+	}
+}
+
+FSR_bunker_5374 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		536 = { any_province_building_level = { province = { id = 5374 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 5374
+		value = 10
+	}
+}
+
+FSR_bunker_15900 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		536 = { any_province_building_level = { province = { id = 15900 } building = bunker level < 2 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 15900
+		value = 10
+	}
+}
+
+# South End, the crossing into EYE
+FSR_bunker_4994 = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		536 = { any_province_building_level = { province = { id = 4994 } building = bunker level < 3 } }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = bunker
+		target = 4994
+		value = 10
+	}
+}
+
+# Stay dug in: no manual pokes or rushed attacks out of the bunkers and good terrain
+FSR_hold_against_EYE = {
+	enable = {
+		original_tag = FSR
+		has_war_with = EYE
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_control
+		tag = EYE
+		priority = 10
+		ordertype = front
+		execution_type = careful
+		manual_attack = no
+	}
+}
+
+# Visionary FSR does not attack EYE before it has 16 divisions: it holds the line and puts its factories into new
+# divisions. Overrides FSR_hold_against_EYE (priority 10) until then, and takes over again whenever losses push FSR
+# back below 16.
+FSR_hold_until_ready = {
+	enable = {
+		original_tag = FSR
+		has_government = visionary
+		has_war_with = EYE
+		num_divisions < 16
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_control
+		tag = EYE
+		priority = 20
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+
+	ai_strategy = {
+		type = force_build_armies
+		value = 300
+	}
+}
+
+### Reserve, garrison, supply
+
+# Keep a fifth of the army in the capital (FSR's only port) against invasions, while the fronts do not already
+# cover it.
+FSR_reserve_capital = {
+	enable = {
+		original_tag = FSR
+		has_war = yes
+		any_enemy_country = {
+			has_navy_size = { size > 10 }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = put_unit_buffers
+		ratio = 0.2
+		states = {
+			538
+		}
+		subtract_fronts_from_need = yes
+	}
+}
+
+# FSR cannot spare divisions for garrison duty: none in peace, none at war unless an enemy can invade
+FSR_no_garrison_peace = {
+	enable = {
+		original_tag = FSR
+		has_war = no
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = garrison
+		value = -9999
+	}
+}
+
+FSR_no_garrison_land_war = {
+	enable = {
+		original_tag = FSR
+		has_war = yes
+		NOT = {
+			any_enemy_country = {
+				has_navy_size = { size > 10 }
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = garrison
+		value = -9999
+	}
+}
+
+# Caravans (FOE supply trains); vanilla gives a minor of FSR's size 8
+FSR_supply_trains = {
+	enable = {
+		original_tag = FSR
+		has_tech = brahmin_caravan
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = min_wanted_supply_trains
+		value = 8
+	}
+}
+
+# While EYE stands, FSR ignores the support lines it does not field: energy fireteams and explosive demolitions
+# (FSR fields Machine-Gun Teams and Flamer Teams) and the recon, logistics, maintenance and medical companies
+# (the fifth support company is unicorn_company), and dogs. -90 = 90% less attractive; they are caught up after EYE falls.
+# Exception (2026-10-25): dog_equipment_tech_1 and logistics_company_tech_1 are no longer held back, the medium robot
+# template uses both companies.
+FSR_research_focus_vs_EYE = {
+	enable = {
+		original_tag = FSR
+		country_exists = EYE
+		EYE = { has_capitulated = no }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_weaponry_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_focus_lens_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_heat_lens_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_weaponry_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_cooling_jacket_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_weaponry_tech_4
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_rapid_charge_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = energy_fireteam_over_charge_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_weaponry_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_volatility_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_operational_security_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_weaponry_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_propulsion_charge_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_weaponry_tech_4
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_rapid_fire_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = explosive_demolitions_cyclic_fire_tech
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = dog_tech_1
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = dog_equipment_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = dog_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = dog_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = dog_equipment_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = recon_company_tech_1
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = recon_company_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = recon_company_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = recon_company_tech_4
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = recon_company_tech_5
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = recon_company_tech_6
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = logistics_company_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = logistics_company_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = logistics_company_tech_4
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = logistics_company_tech_5
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = logistics_company_tech_6
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = maintenance_company_tech_1
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = maintenance_company_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = maintenance_company_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = maintenance_company_tech_4
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = maintenance_company_tech_5
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = maintenance_company_tech_6
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = med_company_tech_1
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = med_company_tech_2
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = med_company_tech_3
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = med_company_tech_4
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = med_company_tech_5
+		value = -90
+	}
+
+	ai_strategy = {
+		type = research_weight_factor
+		id = med_company_tech_6
+		value = -90
+	}
+}

@@ -1,0 +1,3453 @@
+################################
+###Sladkiy Tractor Collective###
+################################
+# Replaces the political branch of the settler tree. Every focus is positioned relative to the branch root.
+
+### Opening ###
+
+shared_focus = {
+	id = SYT_council_at_the_tractor_works
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = gs_opening3
+	x = 0
+	y = 7
+	available = {
+		has_completed_focus = gs_opening3
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_council_at_the_tractor_works"
+		add_political_power = 75
+	}
+}
+
+shared_focus = {
+	id = SYT_quotas_and_quarrels
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 1
+	prerequisite = {
+		focus = SYT_council_at_the_tractor_works
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_quotas_and_quarrels"
+		swap_ideas = {
+			remove_idea = SYT_squabbling_settlements_1
+			add_idea = SYT_squabbling_settlements_2
+		}
+		91 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_konzan_question
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 2
+	prerequisite = {
+		focus = SYT_quotas_and_quarrels
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_konzan_question"
+		add_war_support = 0.10
+		army_experience = 15
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 500 producer = OWE }
+	}
+}
+
+### Survivalism: Tricksy Trott keeps the council of farms ###
+
+shared_focus = {
+	id = SYT_every_farm_a_vote
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = -3
+	y = 3
+	prerequisite = {
+		focus = SYT_konzan_question
+	}
+	mutually_exclusive = {
+		focus = SYT_central_committee
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_every_farm_a_vote"
+		swap_ideas = {
+			remove_idea = SYT_squabbling_settlements_2
+			add_idea = SYT_free_association
+		}
+		add_stability = 0.05
+	}
+}
+
+shared_focus = {
+	id = SYT_envoys_to_the_bridge
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = -4
+	y = 4
+	prerequisite = {
+		focus = SYT_every_farm_a_vote
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_envoys_to_the_bridge"
+		if = {
+			limit = {
+				is_in_faction = no
+			}
+			create_faction_from_template = faction_template_konzan_river_pact
+		}
+		if = {
+			limit = {
+				country_exists = BRG
+			}
+			add_opinion_modifier = { target = BRG modifier = SYT_river_pact }
+			BRG = {
+				add_opinion_modifier = { target = ROOT modifier = SYT_river_pact }
+			}
+		}
+		if = {
+			limit = {
+				is_faction_leader = yes
+				BRG = {
+					exists = yes
+					is_ai = yes
+					is_in_faction = no
+					is_subject = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_to_faction = BRG
+		}
+		else = {
+			custom_effect_tooltip = SYT_envoys_to_the_bridge_refused_tt
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_harvest_militias
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = -2
+	y = 4
+	prerequisite = {
+		focus = SYT_every_farm_a_vote
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_harvest_militias"
+		custom_effect_tooltip = SYT_harvest_militias_tt
+		hidden_effect = {
+			capital_scope = {
+				create_unit = {
+					division = "name = \"Harvest Militia\" division_template = \"Militia\" start_experience_factor = 0.2"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "name = \"Harvest Militia\" division_template = \"Militia\" start_experience_factor = 0.2"
+					owner = ROOT
+				}
+			}
+		}
+		add_manpower = 400
+		add_doctrine_cost_reduction = {
+			name = SYT_harvest_militias
+			cost_reduction = 0.3
+			uses = 1
+			category = land_doctrine
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_drive_out_the_raiders
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = -3
+	y = 5
+	prerequisite = {
+		focus = SYT_envoys_to_the_bridge
+	}
+	prerequisite = {
+		focus = SYT_harvest_militias
+	}
+	bypass = {
+		NOT = { country_exists = KZR }
+	}
+	will_lead_to_war_with = KZR
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_drive_out_the_raiders"
+		create_wargoal = {
+			type = annex_everything
+			target = KZR
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 600 producer = OWE }
+		army_experience = 15
+	}
+}
+
+shared_focus = {
+	id = SYT_bridge_accord
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = -3
+	y = 6
+	prerequisite = {
+		focus = SYT_drive_out_the_raiders
+	}
+	available = {
+		# East-Konzan is taken from the raiders, by us or by the Bridgekeepers at our side
+		OR = {
+			owns_state = 716
+			BRG = {
+				owns_state = 716
+				is_in_faction_with = ROOT
+			}
+		}
+		OR = {
+			owns_state = 521
+			BRG = { is_in_faction_with = ROOT }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_bridge_accord"
+		if = {
+			limit = {
+				BRG = {
+					exists = yes
+					is_ai = yes
+					is_in_faction_with = ROOT
+				}
+			}
+			annex_country = {
+				target = BRG
+				transfer_troops = yes
+			}
+		}
+		swap_ideas = {
+			remove_idea = SYT_free_association
+			add_idea = SYT_farms_united
+		}
+	}
+}
+
+### Visionary: Kalasch Longbarrel builds a central state ###
+
+shared_focus = {
+	id = SYT_central_committee
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 3
+	y = 3
+	prerequisite = {
+		focus = SYT_konzan_question
+	}
+	mutually_exclusive = {
+		focus = SYT_every_farm_a_vote
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = GS_allowed_change_ideology_tt
+			NOT = {
+				AND = {
+					is_ai = yes
+					has_country_flag = forbidden_to_change_ideology_flag
+					NOT = {
+						has_government = visionary
+					}
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_central_committee"
+		set_politics = {
+			ruling_party = visionary
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = visionary
+			popularity = 0.15
+		}
+		swap_ideas = {
+			remove_idea = SYT_squabbling_settlements_2
+			add_idea = SYT_central_plan
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_tractors_into_armour
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 2
+	y = 4
+	prerequisite = {
+		focus = SYT_central_committee
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_tractors_into_armour"
+		149 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		add_equipment_to_stockpile = { type = truck_equipment_1 amount = 60 producer = OWE }
+		add_tech_bonus = {
+			name = SYT_tractors_into_armour
+			bonus = 0.5
+			uses = 2
+			category = vehicle_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_letters_to_kucykow
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 4
+	y = 4
+	prerequisite = {
+		focus = SYT_central_committee
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_letters_to_kucykow"
+		army_experience = 25
+		if = {
+			limit = {
+				country_exists = COR
+			}
+			add_opinion_modifier = { target = COR modifier = SYT_comradely_letters }
+			COR = {
+				add_opinion_modifier = { target = ROOT modifier = SYT_comradely_letters }
+			}
+			add_doctrine_cost_reduction = {
+				name = SYT_letters_to_kucykow
+				cost_reduction = 0.3
+				uses = 2
+				category = land_doctrine
+			}
+		}
+		else = {
+			add_political_power = 100
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_enemies_of_the_revolution
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 3
+	y = 5
+	prerequisite = {
+		focus = SYT_tractors_into_armour
+	}
+	prerequisite = {
+		focus = SYT_letters_to_kucykow
+	}
+	will_lead_to_war_with = KZR
+	will_lead_to_war_with = BRG
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_enemies_of_the_revolution"
+		if = {
+			limit = {
+				country_exists = KZR
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = KZR
+			}
+		}
+		if = {
+			limit = {
+				country_exists = BRG
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = BRG
+			}
+		}
+		add_war_support = 0.10
+		add_manpower = 300
+	}
+}
+
+shared_focus = {
+	id = SYT_commissars_for_the_villages
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 3
+	y = 6
+	prerequisite = {
+		focus = SYT_enemies_of_the_revolution
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_commissars_for_the_villages"
+		swap_ideas = {
+			remove_idea = SYT_central_plan
+			add_idea = SYT_one_collective
+		}
+		add_political_power = 100
+	}
+}
+
+### After the formable: Princessyn or the south ###
+
+shared_focus = {
+	id = SYT_east_severyanan_collective
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 7
+	prerequisite = {
+		focus = SYT_bridge_accord
+		focus = SYT_commissars_for_the_villages
+	}
+	available = {
+		has_cosmetic_tag = SYT_eastern_collective
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_east_severyanan_collective"
+		add_research_slot = 1
+		521 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = {
+				has_government = visionary
+			}
+			add_war_support = 0.05
+		}
+		else = {
+			add_stability = 0.05
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_word_from_princessyn
+	icon = GFX_goal_unknown
+	cost = 4.29
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 8
+	prerequisite = {
+		focus = SYT_east_severyanan_collective
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = SYT_zone_has_fallen_tt
+			OR = {
+				NOT = { country_exists = SEZ }
+				SEZ = { has_country_flag = SEZ_new_tree_flag }
+			}
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_word_from_princessyn"
+		custom_effect_tooltip = SYT_word_from_princessyn_tt
+		if = {
+			# Novaya Rodina has won the struggle for Princessyn
+			limit = {
+				NVR = {
+					exists = yes
+					owns_state = 658
+				}
+				NOT = { has_war_with = NVR }
+				NOT = { country_exists = SEZ }
+				NOT = { country_exists = RST }
+				NOT = { country_exists = LEE }
+				NOT = { country_exists = NAC }
+				NOT = { country_exists = SDI }
+			}
+			country_event = severyana.20
+		}
+		else = {
+			add_political_power = 50
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_iron_from_the_hills
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = -2
+	y = 9
+	prerequisite = {
+		focus = SYT_word_from_princessyn
+	}
+	available = {
+		is_subject = no
+	}
+	bypass = {
+		NOT = { country_exists = IFT }
+	}
+	will_lead_to_war_with = IFT
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_iron_from_the_hills"
+		create_wargoal = {
+			type = annex_everything
+			target = IFT
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 400 producer = OWE }
+	}
+}
+
+shared_focus = {
+	id = SYT_silence_the_seers
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 9
+	prerequisite = {
+		focus = SYT_word_from_princessyn
+	}
+	available = {
+		is_subject = no
+	}
+	bypass = {
+		NOT = { country_exists = SFO }
+	}
+	will_lead_to_war_with = SFO
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_silence_the_seers"
+		create_wargoal = {
+			type = annex_everything
+			target = SFO
+		}
+		army_experience = 20
+	}
+}
+
+shared_focus = {
+	id = SYT_break_the_stronghoofs
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 2
+	y = 9
+	prerequisite = {
+		focus = SYT_word_from_princessyn
+	}
+	available = {
+		is_subject = no
+	}
+	bypass = {
+		NOT = { country_exists = SHT }
+	}
+	will_lead_to_war_with = SHT
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_break_the_stronghoofs"
+		create_wargoal = {
+			type = annex_everything
+			target = SHT
+		}
+		add_manpower = 300
+	}
+}
+
+shared_focus = {
+	id = SYT_fields_for_the_south
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 10
+	prerequisite = {
+		focus = SYT_iron_from_the_hills
+	}
+	prerequisite = {
+		focus = SYT_silence_the_seers
+	}
+	prerequisite = {
+		focus = SYT_break_the_stronghoofs
+	}
+	available = {
+		owns_state = 181
+		owns_state = 248
+		owns_state = 191
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_fields_for_the_south"
+		Core_original_IFT = yes
+		Core_original_SFO = yes
+		Core_original_SHT = yes
+		one_random_industrial_complex = yes
+		swap_ideas = {
+			remove_idea = SYT_mechanized_agriculture
+			add_idea = SYT_mechanized_agriculture_2
+		}
+	}
+}
+
+shared_focus = {
+	id = SYT_march_on_princessyn
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 11
+	prerequisite = {
+		focus = SYT_fields_for_the_south
+	}
+	available = {
+		is_subject = no
+	}
+	will_lead_to_war_with = AMR
+	will_lead_to_war_with = NSU
+	will_lead_to_war_with = NVS
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_march_on_princessyn"
+		custom_effect_tooltip = SYT_march_on_princessyn_tt
+		hidden_effect = {
+			# the states of the city are those of Core_original_SEZ; AMR, NSU and NVS lie between us and the city
+			every_other_country = {
+				limit = {
+					OR = {
+						any_owned_state = {
+							OR = {
+								state = 720
+								state = 168
+								state = 667
+								state = 676
+								state = 677
+								state = 163
+								state = 151
+								state = 718
+								state = 733
+								state = 732
+								state = 159
+								state = 729
+								state = 658
+							}
+						}
+						original_tag = AMR
+						original_tag = NSU
+						original_tag = NVS
+					}
+					NOT = { is_in_faction_with = ROOT }
+					NOT = { is_subject_of = ROOT }
+				}
+				ROOT = {
+					create_wargoal = {
+						type = annex_everything
+						target = PREV
+					}
+				}
+			}
+		}
+		add_war_support = 0.10
+		army_experience = 25
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 800 producer = OWE }
+	}
+}
+
+shared_focus = {
+	id = SYT_living_dream
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SYT_council_at_the_tractor_works
+	x = 0
+	y = 12
+	prerequisite = {
+		focus = SYT_march_on_princessyn
+	}
+	available = {
+		owns_state = 658
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SYT_living_dream"
+		Core_original_SEZ = yes
+		two_random_industrial_complex = yes
+		add_stability = 0.10
+		add_political_power = 150
+		# the Collective becomes Stalliongrad, with the old Administration Tower as its capital
+		drop_cosmetic_tag = yes
+		set_cosmetic_tag = SYT_stalliongrad
+		set_capital = {
+			state = 658
+			remember_old_capital = no
+		}
+		658 = { set_state_name = SYT_stalliongrad_state }
+		set_province_name = {
+			id = 12748
+			name = SYT_stalliongrad_state
+		}
+	}
+}
+
+##############################
+###Severyanan Defense Force###
+##############################
+# Replaces the political branch of the settler tree.
+
+### Opening ###
+
+shared_focus = {
+	id = SDF_creed_of_the_polga
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = gs_opening3
+	x = 0
+	y = 7
+	available = {
+		has_completed_focus = gs_opening3
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_creed_of_the_polga"
+		add_political_power = 75
+		add_stability = 0.05
+	}
+}
+
+shared_focus = {
+	id = SDF_chernusk_conference
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 0
+	y = 1
+	prerequisite = {
+		focus = SDF_creed_of_the_polga
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_chernusk_conference"
+		army_experience = 15
+		add_doctrine_cost_reduction = {
+			name = SDF_chernusk_conference
+			cost_reduction = 0.3
+			uses = 1
+			category = land_doctrine
+		}
+	}
+}
+
+### Continuation: Valiant Guard unites the alliance as equals ###
+
+shared_focus = {
+	id = SDF_council_of_equals
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = -4
+	y = 2
+	prerequisite = {
+		focus = SDF_chernusk_conference
+	}
+	mutually_exclusive = {
+		focus = SDF_one_command
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_council_of_equals"
+		custom_effect_tooltip = SDF_council_of_equals_tt
+		swap_ideas = {
+			remove_idea = SDF_united_protectors
+			add_idea = SDF_charter_member
+		}
+		hidden_effect = {
+			every_other_country = {
+				limit = {
+					is_in_faction_with = ROOT
+					has_idea = SDF_united_protectors
+				}
+				swap_ideas = {
+					remove_idea = SDF_united_protectors
+					add_idea = SDF_charter_member
+				}
+			}
+		}
+		add_stability = 0.05
+	}
+}
+
+shared_focus = {
+	id = SDF_shared_arsenals
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = -4
+	y = 3
+	prerequisite = {
+		focus = SDF_council_of_equals
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_shared_arsenals"
+		228 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		custom_effect_tooltip = SDF_shared_arsenals_tt
+		hidden_effect = {
+			every_other_country = {
+				limit = {
+					is_in_faction_with = ROOT
+				}
+				add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 300 producer = OWE }
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_alliance_charter
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = -3
+	y = 5
+	prerequisite = {
+		focus = SDF_shared_arsenals
+	}
+	prerequisite = {
+		focus = SDF_hunt_down_the_wraiths
+	}
+	available = {
+		is_faction_leader = yes
+		custom_trigger_tooltip = {
+			tooltip = SDA_no_other_uniter_tt
+			NOT = { has_global_flag = SDA_uniter_chosen_flag }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_alliance_charter"
+		custom_effect_tooltip = SDA_may_unite_tt
+		set_country_flag = SDA_may_unite_flag
+		set_global_flag = SDA_uniter_chosen_flag
+		add_political_power = 100
+		add_research_slot = 1
+	}
+}
+
+### Destruction: Square File puts the alliance under one command ###
+
+shared_focus = {
+	id = SDF_one_command
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 4
+	y = 2
+	prerequisite = {
+		focus = SDF_chernusk_conference
+	}
+	mutually_exclusive = {
+		focus = SDF_council_of_equals
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = GS_allowed_change_ideology_tt
+			NOT = {
+				AND = {
+					is_ai = yes
+					has_country_flag = forbidden_to_change_ideology_flag
+					NOT = {
+						has_government = destruction
+					}
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_one_command"
+		set_politics = {
+			ruling_party = destruction
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = destruction
+			popularity = 0.35
+		}
+		swap_ideas = {
+			remove_idea = SDF_united_protectors
+			add_idea = SDF_under_sdf_command
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_garrisons_in_every_town
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 4
+	y = 3
+	prerequisite = {
+		focus = SDF_one_command
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_garrisons_in_every_town"
+		custom_effect_tooltip = SDF_garrisons_in_every_town_tt
+		hidden_effect = {
+			capital_scope = {
+				create_unit = {
+					division = "name = \"Town Garrison\" division_template = \"Citizen Division\" start_experience_factor = 0.2"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "name = \"Town Garrison\" division_template = \"Citizen Division\" start_experience_factor = 0.2"
+					owner = ROOT
+				}
+			}
+		}
+		add_manpower = 600
+	}
+}
+
+shared_focus = {
+	id = SDF_chernusk_directive
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 3
+	y = 5
+	prerequisite = {
+		focus = SDF_garrisons_in_every_town
+	}
+	prerequisite = {
+		focus = SDF_hunt_down_the_wraiths
+	}
+	available = {
+		is_faction_leader = yes
+		custom_trigger_tooltip = {
+			tooltip = SDA_no_other_uniter_tt
+			NOT = { has_global_flag = SDA_uniter_chosen_flag }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_chernusk_directive"
+		custom_effect_tooltip = SDA_may_unite_tt
+		set_country_flag = SDA_may_unite_flag
+		set_global_flag = SDA_uniter_chosen_flag
+		add_political_power = 100
+		add_research_slot = 1
+	}
+}
+
+### The alliance: open to both paths ###
+
+shared_focus = {
+	id = SDF_membership_for_the_congregation
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = -2
+	y = 3
+	prerequisite = {
+		focus = SDF_council_of_equals
+		focus = SDF_one_command
+	}
+	available = {
+		is_faction_leader = yes
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = VLC }
+			VLC = { is_in_faction_with = ROOT }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_membership_for_the_congregation"
+		if = {
+			limit = {
+				VLC = {
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_to_faction = VLC
+			VLC = {
+				set_country_flag = SDF_alliance_flag
+				if = {
+					limit = {
+						ROOT = { has_idea = SDF_charter_member }
+					}
+					add_ideas = SDF_charter_member
+				}
+				else = {
+					add_ideas = SDF_united_protectors
+				}
+			}
+			USC = { add_ai_strategy = { type = alliance id = "VLC" value = 200 } add_opinion_modifier = { target = VLC modifier = huge_increase } }
+			SDF = { add_ai_strategy = { type = alliance id = "VLC" value = 200 } add_opinion_modifier = { target = VLC modifier = huge_increase } }
+			VLC = { add_ai_strategy = { type = alliance id = "SDF" value = 200 } add_opinion_modifier = { target = SDF modifier = huge_increase } }
+			VLC = { add_ai_strategy = { type = alliance id = "USC" value = 200 } add_opinion_modifier = { target = USC modifier = huge_increase } }
+		}
+		else = {
+			custom_effect_tooltip = SDF_invitation_refused_tt
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_protect_the_fisherponies
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 0
+	y = 3
+	prerequisite = {
+		focus = SDF_council_of_equals
+		focus = SDF_one_command
+	}
+	available = {
+		is_faction_leader = yes
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = PFI }
+			PFI = { is_in_faction_with = ROOT }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_protect_the_fisherponies"
+		if = {
+			limit = {
+				PFI = {
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_to_faction = PFI
+			PFI = {
+				set_country_flag = SDF_alliance_flag
+				if = {
+					limit = {
+						ROOT = { has_idea = SDF_charter_member }
+					}
+					add_ideas = SDF_charter_member
+				}
+				else = {
+					add_ideas = SDF_united_protectors
+				}
+			}
+			USC = { add_ai_strategy = { type = alliance id = "PFI" value = 200 } add_opinion_modifier = { target = PFI modifier = huge_increase } }
+			SDF = { add_ai_strategy = { type = alliance id = "PFI" value = 200 } add_opinion_modifier = { target = PFI modifier = huge_increase } }
+			PFI = { add_ai_strategy = { type = alliance id = "SDF" value = 200 } add_opinion_modifier = { target = SDF modifier = huge_increase } }
+			PFI = { add_ai_strategy = { type = alliance id = "USC" value = 200 } add_opinion_modifier = { target = USC modifier = huge_increase } }
+		}
+		else = {
+			custom_effect_tooltip = SDF_invitation_refused_tt
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_stewards_into_the_alliance
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 2
+	y = 3
+	prerequisite = {
+		focus = SDF_council_of_equals
+		focus = SDF_one_command
+	}
+	available = {
+		is_faction_leader = yes
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = RSW }
+			RSW = { is_in_faction_with = ROOT }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_stewards_into_the_alliance"
+		if = {
+			limit = {
+				RSW = {
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			# unlike the old decision, the Stewards may join while at war: the alliance comes to their defence
+			add_to_faction = RSW
+			RSW = {
+				set_country_flag = SDF_alliance_flag
+				if = {
+					limit = {
+						ROOT = { has_idea = SDF_charter_member }
+					}
+					add_ideas = SDF_charter_member
+				}
+				else = {
+					add_ideas = SDF_united_protectors
+				}
+			}
+			USC = { add_ai_strategy = { type = alliance id = "RSW" value = 200 } add_opinion_modifier = { target = RSW modifier = huge_increase } }
+			SDF = { add_ai_strategy = { type = alliance id = "RSW" value = 200 } add_opinion_modifier = { target = RSW modifier = huge_increase } }
+			RSW = { add_ai_strategy = { type = alliance id = "SDF" value = 200 } add_opinion_modifier = { target = SDF modifier = huge_increase } }
+			RSW = { add_ai_strategy = { type = alliance id = "USC" value = 200 } add_opinion_modifier = { target = USC modifier = huge_increase } }
+			custom_effect_tooltip = SDF_stewards_into_the_alliance_tt
+			hidden_effect = {
+				RSW = {
+					every_enemy_country = {
+						ROOT = {
+							add_to_war = {
+								targeted_alliance = RSW
+								enemy = PREV
+							}
+						}
+					}
+				}
+			}
+		}
+		else = {
+			custom_effect_tooltip = SDF_invitation_refused_tt
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_hunt_down_the_wraiths
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 0
+	y = 4
+	prerequisite = {
+		focus = SDF_membership_for_the_congregation
+	}
+	prerequisite = {
+		focus = SDF_protect_the_fisherponies
+	}
+	prerequisite = {
+		focus = SDF_stewards_into_the_alliance
+	}
+	bypass = {
+		NOT = { country_exists = WRA }
+	}
+	will_lead_to_war_with = WRA
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_hunt_down_the_wraiths"
+		create_wargoal = {
+			type = annex_everything
+			target = WRA
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 500 producer = OWE }
+	}
+}
+
+### After the unification: the river, the Wahamishaji and the Spire ###
+
+shared_focus = {
+	id = SDF_severyana_defense_alliance
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 0
+	y = 6
+	prerequisite = {
+		focus = SDF_alliance_charter
+		focus = SDF_chernusk_directive
+	}
+	available = {
+		OR = {
+			has_cosmetic_tag = Severyana_defense_alliance_cosm
+			has_cosmetic_tag = Severyana_defense_command_cosm
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_severyana_defense_alliance"
+		custom_effect_tooltip = SDF_rewards_follow_the_path_tt
+		228 = {
+			add_extra_state_shared_building_slots = 2
+		}
+		if = {
+			limit = {
+				has_completed_focus = SDF_one_command
+			}
+			228 = {
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_war_support = 0.10
+		}
+		else = {
+			228 = {
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_stability = 0.10
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_polga_line
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = -1
+	y = 7
+	prerequisite = {
+		focus = SDF_severyana_defense_alliance
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_polga_line"
+		# the Polga border: Tarnstead, Padstow, Chernusk and Peresech
+		if = {
+			limit = {
+				has_completed_focus = SDF_one_command
+			}
+			custom_effect_tooltip = SDF_polga_line_command_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 232
+							state = 407
+							state = 228
+							state = 340
+						}
+						OR = {
+							is_owned_by = ROOT
+							owner = { is_in_faction_with = ROOT }
+						}
+					}
+					add_building_construction = {
+						type = bunker
+						level = 3
+						instant_build = yes
+						province = {
+							all_provinces = yes
+							limit_to_border = yes
+						}
+					}
+				}
+			}
+		}
+		else = {
+			custom_effect_tooltip = SDF_polga_line_equals_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 232
+							state = 407
+							state = 228
+							state = 340
+						}
+						OR = {
+							is_owned_by = ROOT
+							owner = { is_in_faction_with = ROOT }
+						}
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = {
+							all_provinces = yes
+							limit_to_border = yes
+						}
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_guns_on_the_bluffs
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = -1
+	y = 8
+	prerequisite = {
+		focus = SDF_polga_line
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_guns_on_the_bluffs"
+		swap_ideas = {
+			remove_idea = SDF_eternal_vigilance
+			add_idea = SDF_eternal_vigilance_2
+		}
+		if = {
+			limit = {
+				has_completed_focus = SDF_one_command
+			}
+			add_equipment_to_stockpile = { type = support_equipment amount = 400 producer = OWE }
+		}
+		else = {
+			add_tech_bonus = {
+				name = SDF_guns_on_the_bluffs
+				bonus = 0.5
+				uses = 2
+				category = support_tech
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_stewards_lost_banks
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 1
+	y = 7
+	prerequisite = {
+		focus = SDF_severyana_defense_alliance
+	}
+	bypass = {
+		NOT = { country_exists = WHJ }
+	}
+	will_lead_to_war_with = WHJ
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_stewards_lost_banks"
+		create_wargoal = {
+			type = annex_everything
+			target = WHJ
+		}
+		army_experience = 20
+		if = {
+			limit = {
+				has_completed_focus = SDF_one_command
+			}
+			add_manpower = 500
+		}
+		else = {
+			add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 600 producer = OWE }
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_envoys_to_the_grand_spire
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 1
+	y = 8
+	prerequisite = {
+		focus = SDF_stewards_lost_banks
+	}
+	bypass = {
+		NOT = { country_exists = SPA }
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_envoys_to_the_grand_spire"
+		if = {
+			# One Command: an ultimatum the Spire will not accept
+			limit = {
+				has_completed_focus = SDF_one_command
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = SPA
+			}
+			add_war_support = 0.10
+		}
+		else = {
+			add_opinion_modifier = { target = SPA modifier = SDF_envoys_to_the_spire }
+			SPA = {
+				add_opinion_modifier = { target = ROOT modifier = SDF_envoys_to_the_spire }
+			}
+			if = {
+				limit = {
+					is_faction_leader = yes
+					SPA = {
+						is_ai = yes
+						is_subject = no
+						is_in_faction = no
+						NOT = { has_war_with = ROOT }
+					}
+				}
+				add_to_faction = SPA
+			}
+			else = {
+				custom_effect_tooltip = SDF_envoys_to_the_grand_spire_refused_tt
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = SDF_north_stands_guard
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = SDF_creed_of_the_polga
+	x = 0
+	y = 9
+	prerequisite = {
+		focus = SDF_guns_on_the_bluffs
+	}
+	prerequisite = {
+		focus = SDF_envoys_to_the_grand_spire
+	}
+	available = {
+		owns_state = 244
+		OR = {
+			owns_state = 110
+			SPA = { is_in_faction_with = ROOT }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus SDF_north_stands_guard"
+		if = {
+			limit = {
+				SPA = {
+					exists = yes
+					is_ai = yes
+					is_in_faction_with = ROOT
+				}
+			}
+			annex_country = {
+				target = SPA
+				transfer_troops = yes
+			}
+			every_state = {
+				limit = {
+					is_core_of = SPA
+				}
+				add_core_of = SDF
+			}
+		}
+		Core_original_WHJ = yes
+		Core_original_SPA = yes
+		add_political_power = 150
+		set_variable = { coring_cost_country_factor = -0.25 }
+		custom_effect_tooltip = FOE_25_percent_core_cost_reduction_tt
+		if = {
+			limit = {
+				has_completed_focus = SDF_one_command
+			}
+			swap_ideas = {
+				remove_idea = SDF_under_sdf_command
+				add_idea = SDF_northern_command
+			}
+		}
+		else = {
+			swap_ideas = {
+				remove_idea = SDF_charter_member
+				add_idea = SDF_northern_federation
+			}
+		}
+	}
+}
+
+####################
+###Unseen Council###
+####################
+
+### Opening ###
+
+shared_focus = {
+	id = USC_death_and_taxes
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = gs_opening3
+	x = 0
+	y = 7
+	available = {
+		has_completed_focus = gs_opening3
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_death_and_taxes"
+		add_political_power = 75
+		add_stability = 0.05
+	}
+}
+
+shared_focus = {
+	id = USC_we_have_what_it_takes
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 0
+	y = 1
+	prerequisite = {
+		focus = USC_death_and_taxes
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_we_have_what_it_takes"
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 400 producer = OWE }
+		army_experience = 15
+	}
+}
+
+shared_focus = {
+	id = USC_audit_of_the_alliance
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 0
+	y = 2
+	prerequisite = {
+		focus = USC_we_have_what_it_takes
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_audit_of_the_alliance"
+		392 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_letters_of_assessment
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 0
+	y = 4
+	prerequisite = {
+		focus = USC_audit_of_the_alliance
+	}
+	available = {
+		is_faction_leader = yes
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_letters_of_assessment"
+		custom_effect_tooltip = USC_letters_of_assessment_tt
+		if = {
+			limit = {
+				VLC = {
+					exists = yes
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_to_faction = VLC
+			VLC = {
+				set_country_flag = SDF_alliance_flag
+				if = {
+					limit = {
+						ROOT = { has_idea = SDF_charter_member }
+					}
+					add_ideas = SDF_charter_member
+				}
+				else = {
+					add_ideas = SDF_united_protectors
+				}
+			}
+			USC = { add_ai_strategy = { type = alliance id = "VLC" value = 200 } add_opinion_modifier = { target = VLC modifier = huge_increase } }
+			SDF = { add_ai_strategy = { type = alliance id = "VLC" value = 200 } add_opinion_modifier = { target = VLC modifier = huge_increase } }
+			VLC = { add_ai_strategy = { type = alliance id = "SDF" value = 200 } add_opinion_modifier = { target = SDF modifier = huge_increase } }
+			VLC = { add_ai_strategy = { type = alliance id = "USC" value = 200 } add_opinion_modifier = { target = USC modifier = huge_increase } }
+		}
+		if = {
+			limit = {
+				PFI = {
+					exists = yes
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_to_faction = PFI
+			PFI = {
+				set_country_flag = SDF_alliance_flag
+				if = {
+					limit = {
+						ROOT = { has_idea = SDF_charter_member }
+					}
+					add_ideas = SDF_charter_member
+				}
+				else = {
+					add_ideas = SDF_united_protectors
+				}
+			}
+			USC = { add_ai_strategy = { type = alliance id = "PFI" value = 200 } add_opinion_modifier = { target = PFI modifier = huge_increase } }
+			SDF = { add_ai_strategy = { type = alliance id = "PFI" value = 200 } add_opinion_modifier = { target = PFI modifier = huge_increase } }
+			PFI = { add_ai_strategy = { type = alliance id = "SDF" value = 200 } add_opinion_modifier = { target = SDF modifier = huge_increase } }
+			PFI = { add_ai_strategy = { type = alliance id = "USC" value = 200 } add_opinion_modifier = { target = USC modifier = huge_increase } }
+		}
+		if = {
+			limit = {
+				RSW = {
+					exists = yes
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_to_faction = RSW
+			RSW = {
+				set_country_flag = SDF_alliance_flag
+				if = {
+					limit = {
+						ROOT = { has_idea = SDF_charter_member }
+					}
+					add_ideas = SDF_charter_member
+				}
+				else = {
+					add_ideas = SDF_united_protectors
+				}
+			}
+			USC = { add_ai_strategy = { type = alliance id = "RSW" value = 200 } add_opinion_modifier = { target = RSW modifier = huge_increase } }
+			SDF = { add_ai_strategy = { type = alliance id = "RSW" value = 200 } add_opinion_modifier = { target = RSW modifier = huge_increase } }
+			RSW = { add_ai_strategy = { type = alliance id = "SDF" value = 200 } add_opinion_modifier = { target = SDF modifier = huge_increase } }
+			RSW = { add_ai_strategy = { type = alliance id = "USC" value = 200 } add_opinion_modifier = { target = USC modifier = huge_increase } }
+			# the alliance comes to the defence of a member that joins while at war
+			hidden_effect = {
+				RSW = {
+					every_enemy_country = {
+						ROOT = {
+							add_to_war = {
+								targeted_alliance = RSW
+								enemy = PREV
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+### Continuation: the alliance is united through a common treasury ###
+
+shared_focus = {
+	id = USC_ledger_binds
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -2
+	y = 3
+	prerequisite = {
+		focus = USC_audit_of_the_alliance
+	}
+	mutually_exclusive = {
+		focus = USC_everypony_pays
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_ledger_binds"
+		swap_ideas = {
+			remove_idea = USC_tax_collectors
+			add_idea = USC_revenue_service
+		}
+		add_stability = 0.05
+	}
+}
+
+shared_focus = {
+	id = USC_common_treasury
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -3
+	y = 4
+	prerequisite = {
+		focus = USC_ledger_binds
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_common_treasury"
+		custom_effect_tooltip = USC_common_treasury_tt
+		hidden_effect = {
+			every_other_country = {
+				limit = {
+					is_in_faction_with = ROOT
+				}
+				one_random_industrial_complex = yes
+				add_opinion_modifier = { target = ROOT modifier = USC_common_treasury_opinion }
+				ROOT = {
+					add_opinion_modifier = { target = PREV modifier = USC_common_treasury_opinion }
+				}
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_chancellor_presides
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -3
+	y = 5
+	prerequisite = {
+		focus = USC_common_treasury
+	}
+	available = {
+		is_in_faction = yes
+		is_subject = no
+		custom_trigger_tooltip = {
+			tooltip = SDA_no_other_uniter_tt
+			NOT = { has_global_flag = SDA_uniter_chosen_flag }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_chancellor_presides"
+		custom_effect_tooltip = USC_takes_the_chair_tt
+		set_faction_leader = yes
+		custom_effect_tooltip = SDA_may_unite_tt
+		set_country_flag = SDA_may_unite_flag
+		set_global_flag = SDA_uniter_chosen_flag
+		add_political_power = 100
+	}
+}
+
+shared_focus = {
+	id = USC_aston_mint
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -2
+	y = 6
+	prerequisite = {
+		focus = USC_chancellor_presides
+	}
+	available = {
+		OR = {
+			has_cosmetic_tag = Severyana_defense_alliance_cosm
+			has_cosmetic_tag = Severyana_defense_command_cosm
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_aston_mint"
+		392 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = industrial_complex
+				level = 2
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_blackwell_reopened
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -4
+	y = 6
+	prerequisite = {
+		focus = USC_chancellor_presides
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_blackwell_reopened"
+		392 = {
+			add_resource = { type = circuitry amount = 8 }
+			add_resource = { type = advanced amount = 6 }
+		}
+		add_tech_bonus = {
+			name = USC_blackwell_reopened
+			bonus = 0.5
+			uses = 2
+			category = electronics
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_bonded_warehouses
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -2
+	y = 7
+	prerequisite = {
+		focus = USC_aston_mint
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_bonded_warehouses"
+		392 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = arms_factory
+				level = 2
+				instant_build = yes
+			}
+			add_resource = { type = metal amount = 10 }
+			add_resource = { type = energy amount = 8 }
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_every_bit_accounted_for
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -4
+	y = 7
+	prerequisite = {
+		focus = USC_blackwell_reopened
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_every_bit_accounted_for"
+		swap_ideas = {
+			remove_idea = USC_revenue_service
+			add_idea = USC_every_bit_accounted_for_idea
+		}
+		392 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 2
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_nothing_is_certain_but_us
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = -3
+	y = 8
+	prerequisite = {
+		focus = USC_every_bit_accounted_for
+	}
+	prerequisite = {
+		focus = USC_bonded_warehouses
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_nothing_is_certain_but_us"
+		add_research_slot = 1
+		two_random_industrial_complex = yes
+		add_political_power = 150
+	}
+}
+
+### Destruction: the collectors turn the members into tributaries and go south ###
+
+shared_focus = {
+	id = USC_everypony_pays
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 2
+	y = 3
+	prerequisite = {
+		focus = USC_audit_of_the_alliance
+	}
+	mutually_exclusive = {
+		focus = USC_ledger_binds
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = GS_allowed_change_ideology_tt
+			NOT = {
+				AND = {
+					is_ai = yes
+					has_country_flag = forbidden_to_change_ideology_flag
+					NOT = {
+						has_government = destruction
+					}
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_everypony_pays"
+		set_politics = {
+			ruling_party = destruction
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = destruction
+			popularity = 0.25
+		}
+		swap_ideas = {
+			remove_idea = USC_tax_collectors
+			add_idea = USC_collectors
+		}
+	}
+}
+
+shared_focus = {
+	id = USC_armed_assessors
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 3
+	y = 4
+	prerequisite = {
+		focus = USC_everypony_pays
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_armed_assessors"
+		custom_effect_tooltip = USC_armed_assessors_tt
+		hidden_effect = {
+			capital_scope = {
+				create_unit = {
+					division = "name = \"Armed Assessors\" division_template = \"Tax Collectors\" start_experience_factor = 0.2"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "name = \"Armed Assessors\" division_template = \"Tax Collectors\" start_experience_factor = 0.2"
+					owner = ROOT
+				}
+			}
+		}
+		add_manpower = 600
+	}
+}
+
+shared_focus = {
+	id = USC_final_notice
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 3
+	y = 5
+	prerequisite = {
+		focus = USC_armed_assessors
+	}
+	available = {
+		is_in_faction = yes
+		is_subject = no
+		custom_trigger_tooltip = {
+			tooltip = SDA_no_other_uniter_tt
+			NOT = { has_global_flag = SDA_uniter_chosen_flag }
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_final_notice"
+		custom_effect_tooltip = USC_takes_the_chair_tt
+		set_faction_leader = yes
+		set_global_flag = SDA_uniter_chosen_flag
+		custom_effect_tooltip = USC_final_notice_tt
+		hidden_effect = {
+			every_other_country = {
+				limit = {
+					is_in_faction_with = ROOT
+					is_subject = no
+				}
+				if = {
+					limit = {
+						is_ai = yes
+					}
+					ROOT = {
+						set_autonomy = {
+							target = PREV
+							autonomy_state = autonomy_puppet
+						}
+					}
+					USC_become_tax_district = yes
+				}
+				else = {
+					# a player decides for themselves
+					country_event = severyana.21
+				}
+			}
+		}
+		add_political_power = 100
+	}
+}
+
+shared_focus = {
+	id = USC_wahamishaji_in_arrears
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 2
+	y = 6
+	prerequisite = {
+		focus = USC_final_notice
+	}
+	bypass = {
+		NOT = { country_exists = WHJ }
+	}
+	will_lead_to_war_with = WHJ
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_wahamishaji_in_arrears"
+		create_wargoal = {
+			type = puppet_wargoal_focus
+			target = WHJ
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 500 producer = OWE }
+	}
+}
+
+shared_focus = {
+	id = USC_petershoof_audit
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 4
+	y = 6
+	prerequisite = {
+		focus = USC_final_notice
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_petershoof_audit"
+		add_war_support = 0.10
+		army_experience = 25
+		one_random_arms_factory = yes
+	}
+}
+
+shared_focus = {
+	id = USC_exchange_defaults
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 2
+	y = 7
+	prerequisite = {
+		focus = USC_petershoof_audit
+	}
+	prerequisite = {
+		focus = USC_wahamishaji_in_arrears
+	}
+	bypass = {
+		NOT = { country_exists = EXC }
+		NOT = { country_exists = BFS }
+	}
+	will_lead_to_war_with = EXC
+	will_lead_to_war_with = BFS
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_exchange_defaults"
+		if = {
+			limit = {
+				country_exists = EXC
+			}
+			create_wargoal = {
+				type = puppet_wargoal_focus
+				target = EXC
+			}
+		}
+		if = {
+			limit = {
+				country_exists = BFS
+			}
+			create_wargoal = {
+				type = puppet_wargoal_focus
+				target = BFS
+			}
+		}
+		add_manpower = 500
+	}
+}
+
+shared_focus = {
+	id = USC_two_legions_one_bill
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 4
+	y = 7
+	prerequisite = {
+		focus = USC_petershoof_audit
+	}
+	prerequisite = {
+		focus = USC_wahamishaji_in_arrears
+	}
+	bypass = {
+		NOT = { country_exists = EIL }
+		NOT = { country_exists = LAU }
+	}
+	will_lead_to_war_with = EIL
+	will_lead_to_war_with = LAU
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_two_legions_one_bill"
+		if = {
+			limit = {
+				country_exists = EIL
+			}
+			create_wargoal = {
+				type = puppet_wargoal_focus
+				target = EIL
+			}
+		}
+		if = {
+			limit = {
+				country_exists = LAU
+			}
+			create_wargoal = {
+				type = puppet_wargoal_focus
+				target = LAU
+			}
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 800 producer = OWE }
+		add_equipment_to_stockpile = { type = support_equipment amount = 300 producer = OWE }
+	}
+}
+
+shared_focus = {
+	id = USC_we_have_what_you_had
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = USC_death_and_taxes
+	x = 3
+	y = 8
+	prerequisite = {
+		focus = USC_exchange_defaults
+	}
+	prerequisite = {
+		focus = USC_two_legions_one_bill
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus USC_we_have_what_you_had"
+		swap_ideas = {
+			remove_idea = USC_collectors
+			add_idea = USC_have_what_you_had
+		}
+		# one off-map civilian factory per subject, six at most
+		custom_effect_tooltip = USC_we_have_what_you_had_tt
+		hidden_effect = {
+			if = {
+				limit = { num_subjects > 5 }
+				add_offsite_building = { type = industrial_complex level = 6 }
+			}
+			else_if = {
+				limit = { num_subjects > 4 }
+				add_offsite_building = { type = industrial_complex level = 5 }
+			}
+			else_if = {
+				limit = { num_subjects > 3 }
+				add_offsite_building = { type = industrial_complex level = 4 }
+			}
+			else_if = {
+				limit = { num_subjects > 2 }
+				add_offsite_building = { type = industrial_complex level = 3 }
+			}
+			else_if = {
+				limit = { num_subjects > 1 }
+				add_offsite_building = { type = industrial_complex level = 2 }
+			}
+			else_if = {
+				limit = { num_subjects > 0 }
+				add_offsite_building = { type = industrial_complex level = 1 }
+			}
+		}
+		add_political_power = 150
+	}
+}
+
+#############
+###Wraiths###
+#############
+# Added beside the generic raider tree once the Nightwraiths take over (event flavour.6).
+
+shared_focus = {
+	id = WRA_nightwraiths_take_command
+	icon = GFX_goal_unknown
+	cost = 4.29
+	x = 34
+	y = 2
+	available = {
+		has_country_flag = WRA_expert_movement_flag
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_nightwraiths_take_command"
+		add_political_power = 100
+		add_war_support = 0.10
+	}
+}
+
+shared_focus = {
+	id = WRA_old_muster_roll
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -1
+	y = 1
+	prerequisite = {
+		focus = WRA_nightwraiths_take_command
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_old_muster_roll"
+		swap_ideas = {
+			remove_idea = WRA_nightwraiths
+			add_idea = WRA_nightwraiths_2
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_garages_of_prizrak
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 1
+	y = 1
+	prerequisite = {
+		focus = WRA_nightwraiths_take_command
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_garages_of_prizrak"
+		swap_ideas = {
+			remove_idea = WRA_prizrak_army_depot
+			add_idea = WRA_prizrak_army_depot_2
+		}
+		214 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_drill_the_rabble
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 1
+	y = 2
+	prerequisite = {
+		focus = WRA_garages_of_prizrak
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_drill_the_rabble"
+		army_experience = 25
+		add_doctrine_cost_reduction = {
+			name = WRA_drill_the_rabble
+			cost_reduction = 0.5
+			uses = 2
+			category = land_doctrine
+		}
+		if = {
+			limit = {
+				has_idea = raider_society
+			}
+			swap_ideas = {
+				remove_idea = raider_society
+				add_idea = slaver_society
+			}
+		}
+		set_country_flag = slavery_allowed
+		custom_effect_tooltip = foe_4_gain_slave_tt
+		add_to_variable = {
+			var = foe_slaves_var
+			value = 4
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_nopony_knows_where_we_are
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -1
+	y = 2
+	prerequisite = {
+		focus = WRA_old_muster_roll
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_nopony_knows_where_we_are"
+		swap_ideas = {
+			remove_idea = WRA_nightwraiths_2
+			add_idea = WRA_nightwraiths_3
+		}
+		add_equipment_to_stockpile = { type = truck_equipment_1 amount = 200 producer = OWE }
+		add_tech_bonus = {
+			name = WRA_nopony_knows_where_we_are
+			bonus = 1
+			uses = 2
+			category = vehicle_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_race_to_the_polga
+	icon = GFX_goal_unknown
+	cost = 4.29
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 3
+	prerequisite = {
+		focus = WRA_nopony_knows_where_we_are
+	}
+	prerequisite = {
+		focus = WRA_drill_the_rabble
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_race_to_the_polga"
+		army_experience = 25
+		226 = {
+			add_claim_by = ROOT
+		}
+		340 = {
+			add_claim_by = ROOT
+		}
+		27 = {
+			add_claim_by = ROOT
+		}
+		472 = {
+			add_claim_by = ROOT
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_net_the_fillies
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -1
+	y = 4
+	prerequisite = {
+		focus = WRA_race_to_the_polga
+	}
+	will_lead_to_war_with = PFI
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_net_the_fillies"
+		if = {
+			limit = {
+				PFI = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = PFI
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_silence_the_congregation
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 1
+	y = 4
+	prerequisite = {
+		focus = WRA_race_to_the_polga
+	}
+	will_lead_to_war_with = VLC
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_silence_the_congregation"
+		if = {
+			limit = {
+				VLC = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = VLC
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_river_crossings
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -1
+	y = 5
+	prerequisite = {
+		focus = WRA_net_the_fillies
+	}
+	available = {
+		owns_state = 226
+		owns_state = 340
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_river_crossings"
+		226 = {
+			add_compliance = 40
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		340 = {
+			add_compliance = 40
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = {
+				PFI = {
+					NOT = { has_country_flag = SDF_alliance_flag }
+				}
+			}
+			custom_effect_tooltip = WRA_won_the_race_tt
+			226 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_quiet_fields
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 1
+	y = 5
+	prerequisite = {
+		focus = WRA_silence_the_congregation
+	}
+	available = {
+		owns_state = 27
+		owns_state = 472
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_quiet_fields"
+		27 = {
+			add_compliance = 40
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		472 = {
+			add_compliance = 40
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		if = {
+			limit = {
+				VLC = {
+					NOT = { has_country_flag = SDF_alliance_flag }
+				}
+			}
+			custom_effect_tooltip = WRA_won_the_race_tt
+			472 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_faster_than_their_couriers
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 6
+	prerequisite = {
+		focus = WRA_river_crossings
+	}
+	prerequisite = {
+		focus = WRA_quiet_fields
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_faster_than_their_couriers"
+		army_experience = 50
+		add_doctrine_cost_reduction = {
+			name = WRA_faster_than_their_couriers
+			cost_reduction = 0.5
+			uses = 2
+			category = land_doctrine
+		}
+		create_corps_commander = {
+			skill = 3
+			attack_skill = 4
+			defense_skill = 2
+			planning_skill = 3
+			logistics_skill = 2
+		}
+	}
+}
+
+### Phase 3: breaking the alliance ###
+
+shared_focus = {
+	id = WRA_ghosts_at_chernusk
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 7
+	prerequisite = {
+		focus = WRA_faster_than_their_couriers
+	}
+	will_lead_to_war_with = SDF
+	will_lead_to_war_with = USC
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_ghosts_at_chernusk"
+		if = {
+			limit = {
+				SDF = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = SDF
+			}
+		}
+		if = {
+			limit = {
+				USC = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = USC
+			}
+		}
+		add_war_support = 0.05
+	}
+}
+
+shared_focus = {
+	id = WRA_hunters_hunted
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -3
+	y = 8
+	prerequisite = {
+		focus = WRA_ghosts_at_chernusk
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_hunters_hunted"
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 500 producer = OWE }
+		add_manpower = 300
+		# longer if the Defense Force came for us first (its focus SDF_hunt_down_the_wraiths)
+		if = {
+			limit = {
+				SDF = { has_completed_focus = SDF_hunt_down_the_wraiths }
+			}
+			add_timed_idea = {
+				idea = WRA_hunters_hunted_idea
+				days = 730
+			}
+		}
+		else = {
+			add_timed_idea = {
+				idea = WRA_hunters_hunted_idea
+				days = 365
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_chernusk_falls
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -1
+	y = 8
+	prerequisite = {
+		focus = WRA_ghosts_at_chernusk
+	}
+	available = {
+		owns_state = 228
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_chernusk_falls"
+		228 = {
+			add_compliance = 40
+		}
+		228 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		custom_effect_tooltip = BAN_TT_4_loot
+		hidden_effect = {
+			add_to_variable = { loot = 4 }
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_audit_the_auditors
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 1
+	y = 8
+	prerequisite = {
+		focus = WRA_ghosts_at_chernusk
+	}
+	available = {
+		OR = {
+			owns_state = 232
+			owns_state = 407
+		}
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_audit_the_auditors"
+		custom_effect_tooltip = BAN_TT_6_loot
+		hidden_effect = {
+			add_to_variable = { loot = 6 }
+		}
+		add_political_power = 75
+	}
+}
+
+shared_focus = {
+	id = WRA_blackwell_engines
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 9
+	prerequisite = {
+		focus = WRA_audit_the_auditors
+	}
+	prerequisite = {
+		focus = WRA_chernusk_falls
+	}
+	available = {
+		owns_state = 392
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_blackwell_engines"
+		392 = {
+			add_compliance = 40
+		}
+		392 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = arms_factory
+				level = 2
+				instant_build = yes
+			}
+		}
+		add_research_slot = 1
+	}
+}
+
+shared_focus = {
+	id = WRA_stewards_stand_aside
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 3
+	y = 8
+	prerequisite = {
+		focus = WRA_ghosts_at_chernusk
+	}
+	will_lead_to_war_with = WHJ
+	will_lead_to_war_with = RSW
+	ai_will_do = {
+		factor = 20
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_stewards_stand_aside"
+		if = {
+			limit = {
+				WHJ = { owns_state = 408 }
+			}
+			if = {
+				limit = {
+					WHJ = {
+						exists = yes
+						NOT = { is_subject_of = ROOT }
+						NOT = { has_war_with = ROOT }
+					}
+				}
+				create_wargoal = {
+					type = annex_everything
+					target = WHJ
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				RSW = {
+					exists = yes
+					is_ai = yes
+					is_subject = no
+					is_in_faction = no
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			set_autonomy = {
+				target = RSW
+				autonomy_state = autonomy_puppet
+			}
+		}
+		else = {
+			if = {
+				limit = {
+					RSW = {
+						exists = yes
+						NOT = { is_subject_of = ROOT }
+						NOT = { has_war_with = ROOT }
+					}
+				}
+				create_wargoal = {
+					type = annex_everything
+					target = RSW
+				}
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_the_lost_host
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 10
+	prerequisite = {
+		focus = WRA_chernusk_falls
+	}
+	prerequisite = {
+		focus = WRA_blackwell_engines
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = WRA_owns_the_north_tt
+			owns_state = 131
+			owns_state = 214
+			owns_state = 270
+			owns_state = 226
+			owns_state = 340
+			owns_state = 27
+			owns_state = 472
+			owns_state = 228
+			owns_state = 231
+			owns_state = 433
+			owns_state = 232
+			owns_state = 392
+			owns_state = 407
+		}
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_the_lost_host"
+		Core_original_WRA = yes
+		Core_original_PFI = yes
+		Core_original_VLC = yes
+		Core_original_SDF = yes
+		Core_original_USC = yes
+		drop_cosmetic_tag = yes
+		set_cosmetic_tag = WRA_lost_host
+		add_stability = 0.10
+		add_political_power = 100
+	}
+}
+
+shared_focus = {
+	id = WRA_banners_of_the_expedition
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -3
+	y = 11
+	prerequisite = {
+		focus = WRA_the_lost_host
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_banners_of_the_expedition"
+		swap_ideas = {
+			remove_idea = WRA_nightwraiths_3
+			add_idea = WRA_nightwraiths_4
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_depot_to_arsenal
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -1
+	y = 11
+	prerequisite = {
+		focus = WRA_the_lost_host
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_depot_to_arsenal"
+		swap_ideas = {
+			remove_idea = WRA_prizrak_army_depot_2
+			add_idea = WRA_prizrak_army_depot_3
+		}
+		214 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = arms_factory
+				level = 2
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_hetpone_of_the_north
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 1
+	y = 11
+	prerequisite = {
+		focus = WRA_the_lost_host
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_hetpone_of_the_north"
+		add_political_power = 150
+		add_stability = 0.10
+		create_corps_commander = {
+			skill = 4
+			attack_skill = 4
+			defense_skill = 3
+			planning_skill = 4
+			logistics_skill = 3
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_bridges_over_the_polga
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 3
+	y = 11
+	prerequisite = {
+		focus = WRA_the_lost_host
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_bridges_over_the_polga"
+		232 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 2
+				instant_build = yes
+			}
+		}
+		407 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 2
+				instant_build = yes
+			}
+		}
+		228 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 2
+				instant_build = yes
+			}
+		}
+		340 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 2
+				instant_build = yes
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_winter_quarters
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 12
+	prerequisite = {
+		focus = WRA_banners_of_the_expedition
+	}
+	prerequisite = {
+		focus = WRA_depot_to_arsenal
+	}
+	prerequisite = {
+		focus = WRA_hetpone_of_the_north
+	}
+	prerequisite = {
+		focus = WRA_bridges_over_the_polga
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_winter_quarters"
+		add_manpower = 1500
+		add_equipment_to_stockpile = { type = ballistic_equipment_1 amount = 1000 producer = OWE }
+		add_equipment_to_stockpile = { type = truck_equipment_1 amount = 300 producer = OWE }
+		add_war_support = 0.10
+	}
+}
+
+### Phase 5: the vengeful homecoming ###
+
+shared_focus = {
+	id = WRA_secure_the_flanks
+	icon = GFX_goal_unknown
+	cost = 4.29
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 13
+	prerequisite = {
+		focus = WRA_winter_quarters
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_secure_the_flanks"
+		189 = {
+			add_claim_by = ROOT
+		}
+		193 = {
+			add_claim_by = ROOT
+		}
+		286 = {
+			add_claim_by = ROOT
+		}
+		110 = {
+			add_claim_by = ROOT
+		}
+		171 = {
+			add_claim_by = ROOT
+		}
+		625 = {
+			add_claim_by = ROOT
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_bitter_end
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = -2
+	y = 14
+	prerequisite = {
+		focus = WRA_secure_the_flanks
+	}
+	will_lead_to_war_with = BTT
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_bitter_end"
+		if = {
+			limit = {
+				BTT = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = BTT
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_crack_the_stable
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 14
+	prerequisite = {
+		focus = WRA_secure_the_flanks
+	}
+	will_lead_to_war_with = SNS
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_crack_the_stable"
+		if = {
+			limit = {
+				SNS = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = SNS
+			}
+		}
+		# somepony else got to the Stable first
+		else_if = {
+			limit = { NOT = { country_exists = SNS } }
+			random_other_country = {
+				limit = {
+					any_owned_state = { is_core_of = SNS }
+					NOT = { is_subject_of = ROOT }
+					NOT = { is_in_faction_with = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+				ROOT = {
+					create_wargoal = {
+						type = annex_everything
+						target = PREV
+					}
+				}
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_topple_the_spire
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 2
+	y = 14
+	prerequisite = {
+		focus = WRA_secure_the_flanks
+	}
+	will_lead_to_war_with = SPA
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_topple_the_spire"
+		if = {
+			limit = {
+				SPA = {
+					exists = yes
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			create_wargoal = {
+				type = annex_everything
+				target = SPA
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = WRA_the_king_who_left_us
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 15
+	prerequisite = {
+		focus = WRA_bitter_end
+		focus = WRA_crack_the_stable
+		focus = WRA_topple_the_spire
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = WRA_two_flanks_tt
+			OR = {
+				AND = {
+					has_completed_focus = WRA_bitter_end
+					has_completed_focus = WRA_crack_the_stable
+				}
+				AND = {
+					has_completed_focus = WRA_bitter_end
+					has_completed_focus = WRA_topple_the_spire
+				}
+				AND = {
+					has_completed_focus = WRA_crack_the_stable
+					has_completed_focus = WRA_topple_the_spire
+				}
+			}
+		}
+		# the Commonwealth and the Khaganate have finished their war: one side of it is gone
+		custom_trigger_tooltip = {
+			tooltip = WRA_war_in_the_south_over_tt
+			OR = {
+				KHA = { exists = no }
+				NOT = {
+					OR = {
+						COM = { exists = yes }
+						COR = { exists = yes }
+						COL = { exists = yes }
+						COC = { exists = yes }
+					}
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		factor = 50
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_the_king_who_left_us"
+		add_war_support = 0.15
+		army_experience = 50
+	}
+}
+
+shared_focus = {
+	id = WRA_vengeful_homecoming
+	icon = GFX_goal_unknown
+	cost = 8.58
+	relative_position_id = WRA_nightwraiths_take_command
+	x = 0
+	y = 16
+	prerequisite = {
+		focus = WRA_the_king_who_left_us
+	}
+	available = {
+		is_subject = no
+	}
+	ai_will_do = {
+		factor = 100
+	}
+	completion_reward = {
+		log = "[GetDateText]: [Root.GetName]: Focus WRA_vengeful_homecoming"
+		custom_effect_tooltip = WRA_vengeful_homecoming_tt
+		hidden_effect = {
+			every_other_country = {
+				limit = {
+					COM_is_greater_commonwealth_country = yes
+					NOT = { is_in_faction_with = ROOT }
+					NOT = { is_subject_of = ROOT }
+				}
+				ROOT = {
+					create_wargoal = {
+						type = annex_everything
+						target = PREV
+					}
+				}
+			}
+		}
+		add_timed_idea = {
+			idea = WRA_homecoming_idea
+			days = 730
+		}
+	}
+}

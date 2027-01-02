@@ -11,6 +11,10 @@ country_event = { #We are being raided!
 
 	option = { #fight!
 		name = raiding.100.a
+		trigger = {
+			check_variable = { var = ROOT.attacker_state_vs_@FROM value > 0 }
+			check_variable = { var = ROOT.defender_state_vs_@FROM value > 0 }
+		}
 		ai_chance = {
 			factor = 10
 			modifier = {
@@ -144,6 +148,17 @@ country_event = { #Raid Successful/Attacker
 				var = temp_loot
 				min = 2
 				max = 6
+			}
+			# Great Leader: Robber Barons take 50% more loot.
+			if = {
+				limit = { FOE_is_robber_baron = yes }
+				multiply_variable = { temp_loot = 1.5 }
+				round_variable = temp_loot
+			}
+			# Generic raider tree: All For The Raids
+			if = {
+				limit = { has_completed_focus = GR_all_for_the_raids }
+				add_to_variable = { temp_loot = 2 }
 			}
 			add_to_variable = { loot = temp_loot }
 		}

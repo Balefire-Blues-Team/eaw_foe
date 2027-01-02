@@ -1,0 +1,899 @@
+FOE_nomadic_court_modifier = {
+	icon = GFX_modifiers_changeling_settlement_icon
+	enable = { always = yes }
+	monthly_population = 0.25
+	recruitable_population_factor = 0.15
+	production_speed_buildings_factor = 0.10
+	local_building_slots_factor = 0.20
+}
+
+FOE_empire_of_chains_modifier = {
+	icon = GFX_idea_slave_labor
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_chains_industry
+	industrial_capacity_dockyard = FOE_chains_industry
+	production_speed_buildings_factor = FOE_chains_industry
+	resistance_target = FOE_chains_resistance
+}
+
+FOE_carrion_devastation = {
+	icon = GFX_modifiers_RWK_endtide_icon
+	enable = { always = yes }
+	local_supplies = -0.25
+	monthly_population = -0.20
+}
+
+FOE_warden_bastion_modifier = {
+	icon = GFX_idea_MSR_forward_fortifications
+	enable = { always = yes }
+	remove_trigger = {
+		owner = { NOT = { FOE_is_iron_warden = yes } }
+	}
+	army_defence_factor = 0.10
+	max_dig_in_factor = 0.15
+	dig_in_speed_factor = 0.25
+	required_garrison_factor = -0.25
+}
+
+FOE_warden_works_modifier = {
+	icon = GFX_idea_MWY_fortification_effort_idea
+	enable = { always = yes }
+	civilian_factory_use = FOE_warden_works
+}
+
+FOE_the_iron_line_modifier = {
+	icon = GFX_idea_generic_wall_line
+	enable = { always = yes }
+	army_defence_factor = FOE_iron_line_defence
+	max_dig_in = FOE_iron_line_dig_in
+}
+
+# Active only while at war with an oppressor;
+FOE_crusade_modifier = {
+	icon = GFX_idea_BEL_european_crusade
+	enable = {
+		any_enemy_country = { FOE_is_oppressor = yes }
+	}
+	remove_trigger = {
+		NOT = { FOE_is_chainbreaker = yes }
+	}
+	army_attack_factor = 0.10
+	army_defence_factor = 0.10
+}
+
+FOE_one_nation_modifier = {
+	icon = GFX_idea_MSR_unifying_equestria_idea
+	enable = { always = yes }
+	stability_factor = FOE_unity_stability
+	production_speed_buildings_factor = FOE_unity_construction
+	conscription_factor = FOE_unity_recruitable
+}
+
+FOE_unifier_levy_modifier = {
+	icon = GFX_idea_community_defense_corps_spirit
+	enable = { always = yes }
+	weekly_manpower = FOE_unifier_levy_manpower
+}
+
+FOE_patronage_modifier = {
+	icon = GFX_idea_unity_protocols_spirit
+	enable = { always = yes }
+	autonomy_gain_global_factor = -0.25
+	industrial_capacity_factory = 0.05
+}
+
+FOE_web_of_strings_modifier = {
+	icon = GFX_idea_UNI_the_workers_of_unity_idea
+	enable = { always = yes }
+	weekly_manpower = FOE_web_manpower
+	stability_factor = FOE_web_stability
+}
+
+FOE_planned_capital_modifier = {
+	icon = GFX_modifiers_lone_house_icon
+	enable = { always = yes }
+	monthly_population = FOE_planned_population
+	local_resources = FOE_planned_resources
+	recruitable_population_factor = FOE_planned_recruitable
+	production_speed_buildings_factor = FOE_planned_construction
+}
+
+FOE_ordered_state_modifier = {
+	icon = GFX_idea_Integrated_war_industries_idea
+	enable = { always = yes }
+	stability_factor = FOE_ordered_stability
+	research_speed_factor = FOE_ordered_research
+}
+
+# Positive below ten owned states, negative above.
+FOE_perfection_modifier = {
+	icon = GFX_idea_the_perfect_form_spirit
+	enable = { always = yes }
+	stability_factor = FOE_perfection
+	research_speed_factor = FOE_perfection
+	production_factory_max_efficiency_factor = FOE_perfection
+}
+
+FOE_against_the_giant_modifier = {
+	icon = GFX_idea_underdog_mentality_navy_spirit
+	enable = { always = yes }
+	army_attack_factor = FOE_giant_bonus
+	army_defence_factor = FOE_giant_bonus
+}
+
+# State modifier
+FOE_perfected_heartland_modifier = {
+	icon = GFX_idea_Fortified_Inner_Walls
+	enable = { always = yes }
+	remove_trigger = {
+		owner = { NOT = { FOE_is_inward_perfectionist = yes } }
+	}
+	monthly_population = FOE_heartland_bonus
+	production_speed_buildings_factor = FOE_heartland_bonus
+	recruitable_population_factor = FOE_heartland_bonus
+	army_core_attack_factor = FOE_heartland_core
+	army_core_defence_factor = FOE_heartland_core
+}
+
+# On the Parasite's victims, for 200 days.
+FOE_leeched_industry_modifier = {
+	icon = GFX_idea_generic_exploit_mines
+	enable = { always = yes }
+	industrial_capacity_factory = -0.10
+}
+
+FOE_leeched_levies_modifier = {
+	icon = GFX_idea_SPR_subvert_soviet_control
+	enable = { always = yes }
+	conscription_factor = -0.10
+}
+
+# On the Parasite: 3% per current host, uncapped.
+FOE_parasite_industry_modifier = {
+	icon = GFX_idea_EST_exploit_the_banks
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_parasite_industry
+}
+
+FOE_parasite_levies_modifier = {
+	icon = GFX_idea_Merchant_Tribute
+	enable = { always = yes }
+	conscription_factor = FOE_parasite_levies
+}
+
+# On a goaded country that backed down. Lasts until it goes to war with the Parasite,
+# or the Parasite is gone or no longer Mythic.
+FOE_goaded_modifier = {
+	icon = GFX_idea_subverting_the_admirality_idea
+	enable = { always = yes }
+	remove_trigger = {
+		OR = {
+			NOT = { has_variable = FOE_goaded_by }
+			var:FOE_goaded_by = {
+				OR = {
+					exists = no
+					NOT = { FOE_is_mythic_diplomatic_parasite = yes }
+					has_war_with = PREV
+				}
+			}
+		}
+	}
+	stability_factor = -0.20
+	war_support_factor = -0.20
+	conscription_factor = -0.20
+}
+
+# On the Parasite for 100 days after a goaded neighbour declares war.
+FOE_provoked_modifier = {
+	icon = GFX_idea_rapid_battle_orders_spirit
+	enable = { always = yes }
+	breakthrough_factor = 0.15
+	army_speed_factor = 0.15
+	recon_factor = 0.15
+}
+
+# State modifier on a migration target, for 100 days.
+FOE_migration_modifier = {
+	icon = GFX_idea_heart_of_the_wild_spirit
+	enable = { always = yes }
+	production_speed_buildings_factor = 0.10
+	monthly_population = 0.25
+}
+
+FOE_reactor_cult_modifier = {
+	icon = GFX_idea_schwarzschild_reactor
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_reactor_cult_output
+	max_fuel_factor = 0.25
+}
+
+FOE_reactor_research_modifier = {
+	icon = GFX_idea_fillydelphia_research_sharing
+	enable = { always = yes }
+	research_speed_factor = FOE_reactor_research
+}
+
+FOE_reactor_construction_modifier = {
+	icon = GFX_idea_underground_construction_idea
+	enable = { always = yes }
+	production_speed_buildings_factor = FOE_reactor_construction
+}
+
+FOE_reactor_output_modifier = {
+	icon = GFX_idea_pwc_golden_atomics_idea
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_reactor_output
+}
+
+FOE_reactor_political_modifier = {
+	icon = GFX_idea_political_effort_press
+	enable = { always = yes }
+	political_power_factor = FOE_reactor_political
+}
+
+FOE_reactor_resources_modifier = {
+	icon = GFX_idea_MSR_analyzed_resource_extraction_idea
+	enable = { always = yes }
+	local_resources_factor = FOE_reactor_resources
+}
+
+FOE_reactor_attack_modifier = {
+	icon = GFX_idea_EYE_push_the_attack
+	enable = { always = yes }
+	army_attack_factor = FOE_reactor_attack
+}
+
+FOE_reactor_defence_modifier = {
+	icon = GFX_idea_MSR_defenders_of_the_weak_idea
+	enable = { always = yes }
+	army_defence_factor = FOE_reactor_defence
+}
+
+FOE_reactor_organisation_modifier = {
+	icon = GFX_idea_TEN_organisation
+	enable = { always = yes }
+	army_org_factor = FOE_reactor_organisation
+}
+
+FOE_reactor_speed_modifier = {
+	icon = GFX_idea_MSR_mobile_weapons_systems_idea
+	enable = { always = yes }
+	army_speed_factor = FOE_reactor_speed
+}
+
+FOE_autarky_modifier = {
+	icon = GFX_idea_cult_autarky_law
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_autarky_output
+	stability_factor = FOE_autarky_stability
+}
+
+FOE_fortress_economy_modifier = {
+	icon = GFX_idea_MWY_fortress_mareway_idea
+	enable = { always = yes }
+	production_factory_max_efficiency_factor = 0.10
+	war_support_factor = 0.10
+	production_speed_buildings_factor = 0.15
+}
+
+FOE_import_substitution_water_modifier = {
+	icon = GFX_idea_MSR_strict_isolationism_idea
+	enable = { always = yes }
+	country_resource_water = FOE_import_substitution_water
+}
+
+FOE_import_substitution_energy_modifier = {
+	icon = GFX_idea_MSR_strict_isolationism_idea
+	enable = { always = yes }
+	country_resource_energy = FOE_import_substitution_energy
+}
+
+FOE_import_substitution_metal_modifier = {
+	icon = GFX_idea_MSR_strict_isolationism_idea
+	enable = { always = yes }
+	country_resource_metal = FOE_import_substitution_metal
+}
+
+FOE_import_substitution_composites_modifier = {
+	icon = GFX_idea_MSR_strict_isolationism_idea
+	enable = { always = yes }
+	country_resource_composites = FOE_import_substitution_composites
+}
+
+FOE_import_substitution_circuitry_modifier = {
+	icon = GFX_idea_MSR_strict_isolationism_idea
+	enable = { always = yes }
+	country_resource_circuitry = FOE_import_substitution_circuitry
+}
+
+# Everything traded, in and out, makes us more efficient, and makes every shortage hurt more.
+FOE_market_modifier = {
+	icon = GFX_idea_FRA_market_dynamism
+	enable = { always = yes }
+	production_factory_max_efficiency_factor = FOE_market_efficiency
+	line_change_production_efficiency_factor = FOE_market_line_change
+	production_lack_of_resource_penalty_factor = FOE_market_shortage
+}
+
+FOE_speculation_water_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	country_resource_water = 10
+}
+
+FOE_speculation_energy_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	country_resource_energy = 10
+}
+
+FOE_speculation_metal_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	country_resource_metal = 10
+}
+
+FOE_speculation_composites_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	country_resource_composites = 10
+}
+
+FOE_speculation_circuitry_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	country_resource_circuitry = 10
+}
+
+# While the Merchant pays for a purchased state.
+FOE_purchase_payments_modifier = {
+	icon = GFX_idea_MWY_empowered_merchant_class_idea
+	enable = { always = yes }
+	civilian_factory_use = FOE_purchase_payments
+}
+
+# On the seller for the same 180 days. Shows the payment; the factories themselves are offsite buildings,
+# because civilian_factory_use does not accept negative values.
+FOE_purchase_receipts_modifier = {
+	icon = GFX_idea_GER_german_trade
+	enable = { always = yes }
+}
+
+FOE_automation_modifier = {
+	icon = GFX_idea_MSR_automated_efficiency_idea
+	enable = { always = yes }
+	consumer_goods_factor = FOE_automation_consumer_goods
+	production_factory_efficiency_gain_factor = FOE_automation_efficiency
+}
+
+#Biological Engineer
+# Both spirits read FOE_biomass_bonus (4% per Biomass); has_war decides which one is active.
+FOE_rendered_industry_modifier = {
+	icon = GFX_idea_chems_mintals_idea
+	enable = { has_war = no }
+	remove_trigger = {
+		NOT = { FOE_is_biological_engineer = yes }
+	}
+	industrial_capacity_factory = FOE_biomass_bonus
+	production_speed_buildings_factor = FOE_biomass_bonus
+}
+
+FOE_rendered_soldiery_modifier = {
+	icon = GFX_idea_EYE_chemed_up_army_idea
+	enable = { has_war = yes }
+	remove_trigger = {
+		NOT = { FOE_is_biological_engineer = yes }
+	}
+	army_attack_factor = FOE_biomass_bonus
+	army_org_factor = FOE_biomass_bonus
+}
+
+# State modifier. Marks a Breeding Pen; the regrowth itself is FOE_regrow_breeding_pen, monthly.
+FOE_breeding_pen_modifier = {
+	icon = GFX_idea_slave_breeding_idea
+	enable = { always = yes }
+	remove_trigger = {
+		owner = { NOT = { FOE_is_legendary_or_mythic_biological_engineer = yes } }
+	}
+}
+
+#Blackout Opportunist
+FOE_running_dark_modifier = {
+	icon = GFX_idea_children_of_the_dark_spirit
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_running_dark
+	production_speed_buildings_factor = FOE_running_dark
+}
+
+FOE_bonfire_modifier = {
+	icon = GFX_idea_burn_it_all_down_spirit
+	enable = { always = yes }
+	research_speed_factor = FOE_bonfire_research
+}
+
+# Marker for the 90 days of black-market payments; the factories themselves are offsite buildings.
+FOE_black_market_modifier = {
+	icon = GFX_idea_CAL_the_night_tithe_idea
+	enable = { always = yes }
+}
+
+FOE_lights_out_modifier = {
+	icon = GFX_idea_night_fighting_spirit
+	enable = {
+		any_enemy_country = { fuel_ratio < 0.25 }
+	}
+	remove_trigger = {
+		NOT = { FOE_is_mythic_blackout_opportunist = yes }
+	}
+	army_attack_factor = 0.15
+	breakthrough_factor = 0.15
+}
+
+#Oathkeeper
+# On the Oathkeeper: one civilian factory of upkeep per Oath sworn.
+FOE_burden_of_oaths_modifier = {
+	icon = GFX_idea_MSR_war_of_oaths_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_oathkeeper = yes }
+	}
+	civilian_factory_use = FOE_oaths_sworn
+}
+
+# On an Oathsworn puppet. Each lapses once the puppet is no longer Oathsworn.
+FOE_oath_of_prosperity_modifier = {
+	icon = GFX_idea_foe_peace_and_prosperity
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { has_autonomy_state = autonomy_oathsworn }
+	}
+	production_speed_buildings_factor = 0.15
+	consumer_goods_factor = -0.10
+}
+
+FOE_oath_of_plenty_modifier = {
+	icon = GFX_idea_NEV_peaceful_and_prosperous_economy
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { has_autonomy_state = autonomy_oathsworn }
+	}
+	monthly_population = 0.20
+	local_resources_factor = 0.10
+}
+
+FOE_oath_of_order_modifier = {
+	icon = GFX_idea_protector_of_all_in_need_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { has_autonomy_state = autonomy_oathsworn }
+	}
+	stability_factor = 0.10
+	compliance_growth = 0.25
+}
+
+#Robber Baron
+# State modifier: 180 days after the screws are tightened.
+FOE_screws_tightened_modifier = {
+	icon = GFX_idea_Village_Tax
+	enable = { always = yes }
+	state_production_speed_buildings_factor = -0.50
+	local_resources_factor = -0.25
+	recruitable_population_factor = -0.25
+}
+
+FOE_robbers_hoard_modifier = {
+	icon = GFX_idea_CAL_all_the_loot_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_robber_baron = yes }
+	}
+	industrial_capacity_factory = FOE_hoard_bonus
+	production_speed_buildings_factor = FOE_hoard_bonus
+}
+
+#Railroad Tycoon
+FOE_iron_arteries_modifier = {
+	icon = GFX_idea_caravan_supply_network_spirit
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_railroad_tycoon = yes }
+	}
+	industrial_capacity_factory = FOE_arteries_bonus
+	production_speed_buildings_factor = FOE_arteries_bonus
+}
+
+#Deep Mine Sovereign
+FOE_sovereigns_hoard_modifier = {
+	icon = GFX_idea_EST_exploit_the_banks
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_deep_mine_sovereign = yes }
+	}
+	industrial_capacity_factory = FOE_mine_hoard
+	political_power_factor = FOE_mine_hoard
+}
+
+# On the mine's state; variables are set on the state.
+FOE_deep_mine_modifier = {
+	icon = GFX_idea_generic_exploit_mines
+	enable = { always = yes }
+	remove_trigger = {
+		if = {
+			limit = { FOE_state_has_owner = yes }
+			owner = { NOT = { FOE_is_deep_mine_sovereign = yes } }
+		}
+		else = {
+			always = yes
+		}
+	}
+	local_resources_factor = FOE_mine_depth_bonus
+}
+
+FOE_mine_cave_in_modifier = {
+	icon = GFX_idea_burn_it_all_down_spirit
+	enable = { always = yes }
+	stability_factor = -0.05
+}
+
+#Just Monarch and Loyal General
+FOE_just_rule_modifier = {
+	icon = GFX_idea_generic_constitutional_guarantees
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_just_monarch = yes }
+	}
+	political_power_factor = FOE_just_rule
+	stability_factor = FOE_just_rule
+	army_attack_factor = FOE_just_rule_attack
+}
+
+FOE_sworn_sword_modifier = {
+	icon = GFX_idea_rapid_battle_orders_spirit
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_loyal_general = yes }
+	}
+	army_attack_factor = 0.10
+	army_defence_factor = 0.05
+	breakthrough_factor = FOE_sworn_breakthrough
+}
+
+FOE_monarchs_favour_modifier = {
+	icon = GFX_idea_protector_of_all_in_need_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_loyal_general = yes }
+	}
+	conscription_factor = 0.05
+}
+
+#Nemesis
+# From the start of the Reckoning until it is resolved.
+FOE_decisive_strike_modifier = {
+	icon = GFX_idea_EYE_push_the_attack
+	enable = { always = yes }
+	army_attack_factor = FOE_decisive_strike
+	army_org_factor = FOE_decisive_strike
+	breakthrough_factor = FOE_decisive_strike
+}
+
+# The victor, permanently.
+FOE_spoils_to_the_victor_modifier = {
+	icon = GFX_idea_foe_peace_and_prosperity
+	enable = { always = yes }
+	war_support_factor = 0.10
+	political_power_factor = 0.05
+	justify_war_goal_time = -0.15
+}
+
+# The victor, for 365 days.
+FOE_victors_peace_modifier = {
+	icon = GFX_idea_community_defense_corps_spirit
+	enable = { always = yes }
+	resistance_target = -0.15
+}
+
+#Founder of Foundries
+FOE_forge_fire_modifier = {
+	icon = GFX_idea_Integrated_war_industries_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_founder_of_foundries = yes }
+	}
+	industrial_capacity_factory = FOE_forge_fire
+}
+
+# About -2% stability a month, for as long as the Stock sits at its cap.
+FOE_slag_and_smoke_modifier = {
+	icon = GFX_modifiers_RWK_endtide_icon
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_founder_of_foundries = yes }
+	}
+	stability_weekly = -0.005
+}
+
+#Industrial Consortium
+# Both sides; the monthly update removes it when the charter ends or is suspended.
+FOE_consortium_supply_modifier = {
+	icon = GFX_idea_GER_german_trade
+	enable = { always = yes }
+	country_resource_water = FOE_consortium_supply_water
+	country_resource_energy = FOE_consortium_supply_energy
+	country_resource_metal = FOE_consortium_supply_metal
+	country_resource_composites = FOE_consortium_supply_composites
+	country_resource_circuitry = FOE_consortium_supply_circuitry
+	country_resource_advanced = FOE_consortium_supply_advanced
+	country_resource_crystals = FOE_consortium_supply_crystals
+}
+
+FOE_common_market_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	industrial_capacity_factory = 0.05
+	production_factory_efficiency_gain_factor = 0.10
+}
+
+#Mentor and Heir
+FOE_masters_craft_modifier = {
+	icon = GFX_idea_Small_Library
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_mentor = yes }
+	}
+	research_speed_factor = FOE_craft_research
+	political_power_factor = FOE_craft_political
+	industrial_capacity_factory = FOE_craft_output
+	production_speed_buildings_factor = FOE_craft_construction
+}
+
+# The Heir's share.
+FOE_heirs_legacy_modifier = {
+	icon = GFX_idea_fillydelphia_research_sharing
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_mentor_heir = yes }
+	}
+	research_speed_factor = FOE_heir_research
+	political_power_factor = FOE_heir_political
+	industrial_capacity_factory = FOE_heir_output
+	production_speed_buildings_factor = FOE_heir_construction
+}
+
+FOE_mentor_emeritus_modifier = {
+	icon = GFX_idea_SIA_constitutional_virtue
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_mentor = yes }
+	}
+	research_speed_factor = 0.05
+	political_power_factor = 0.05
+}
+
+#Decadent Hedonist
+# Bonuses at low Decadence, penalties past 50.
+FOE_gilded_age_modifier = {
+	icon = GFX_idea_Greedy_Traders
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_decadent_hedonist = yes }
+	}
+	industrial_capacity_factory = FOE_gilded_output
+	army_attack_factor = FOE_gilded_attack
+	army_org_factor = FOE_gilded_org
+	production_speed_buildings_factor = FOE_gilded_construction
+	political_power_factor = FOE_gilded_political
+}
+
+FOE_lavish_triumph_modifier = {
+	icon = GFX_idea_EYE_push_the_attack
+	enable = { always = yes }
+	army_attack_factor = 0.10
+	breakthrough_factor = 0.10
+}
+
+# What a departed Hedonist left behind; fades over 12 months (FOE_update_hangover).
+FOE_hangover_modifier = {
+	icon = GFX_modifiers_RWK_endtide_icon
+	enable = { always = yes }
+	industrial_capacity_factory = FOE_hangover_output
+	army_attack_factor = FOE_hangover_attack
+	army_org_factor = FOE_hangover_org
+	production_speed_buildings_factor = FOE_hangover_construction
+	political_power_factor = FOE_hangover_political
+}
+
+#Lawgiver
+# Each law reads its own strength variable, set monthly by FOE_tick_law_<law>.
+FOE_law_of_labour_modifier = {
+	icon = GFX_idea_MWY_constitution_exec
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_lawgiver = yes }
+	}
+	industrial_capacity_factory = FOE_law_labour_strength
+	production_speed_buildings_factor = FOE_law_labour_strength
+}
+
+FOE_law_of_arms_modifier = {
+	icon = GFX_idea_MWY_constitution_knight
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_lawgiver = yes }
+	}
+	army_attack_factor = FOE_law_arms_strength
+	army_defence_factor = FOE_law_arms_strength
+}
+
+FOE_law_of_learning_modifier = {
+	icon = GFX_idea_SIA_constitutional_virtue
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_lawgiver = yes }
+	}
+	research_speed_factor = FOE_law_learning_strength
+}
+
+FOE_law_of_levy_modifier = {
+	icon = GFX_idea_MWY_constitution_vote
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_lawgiver = yes }
+	}
+	conscription_factor = FOE_law_levy_strength
+	monthly_population = FOE_law_levy_strength
+}
+
+FOE_law_of_tithes_modifier = {
+	icon = GFX_idea_MWY_constitution_noble
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_lawgiver = yes }
+	}
+	consumer_goods_factor = FOE_law_tithes_strength
+}
+
+# Mythic: what remains of every law that ran its full year.
+FOE_eternal_code_modifier = {
+	icon = GFX_idea_generic_constitutional_guarantees
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_mythic_lawgiver = yes }
+	}
+	industrial_capacity_factory = FOE_code_labour
+	production_speed_buildings_factor = FOE_code_labour
+	army_attack_factor = FOE_code_arms
+	army_defence_factor = FOE_code_arms
+	research_speed_factor = FOE_code_learning
+	conscription_factor = FOE_code_levy
+	monthly_population = FOE_code_levy
+	consumer_goods_factor = FOE_code_tithes
+}
+
+#Steadfast Librarian
+# Research speed +0.25% per catalogued tech (cap 15%). Mythic: army, air and navy experience +0.5% per tech (cap 20%).
+FOE_catalogue_modifier = {
+	icon = GFX_idea_Small_Library
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_steadfast_librarian = yes }
+	}
+	research_speed_factor = FOE_catalogue_research
+	experience_gain_army_factor = FOE_catalogue_experience
+	experience_gain_air_factor = FOE_catalogue_experience
+	experience_gain_navy_factor = FOE_catalogue_experience
+}
+
+#Voice of the Machine
+# One Priority at a time. FOE_voice_buff / FOE_voice_debuff are set by tier: +15/-10%, +20/-7.5%, +25/-5%.
+FOE_priority_technology_modifier = {
+	icon = GFX_idea_fillydelphia_research_sharing
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_voice_of_the_machine = yes }
+	}
+	research_speed_factor = FOE_voice_buff
+	industrial_capacity_factory = FOE_voice_debuff
+	conscription_factor = FOE_voice_debuff
+	political_power_factor = FOE_voice_debuff
+}
+
+FOE_priority_production_modifier = {
+	icon = GFX_idea_MSR_automated_efficiency_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_voice_of_the_machine = yes }
+	}
+	industrial_capacity_factory = FOE_voice_buff
+	production_speed_buildings_factor = FOE_voice_buff
+	research_speed_factor = FOE_voice_debuff
+	conscription_factor = FOE_voice_debuff
+	political_power_factor = FOE_voice_debuff
+}
+
+FOE_priority_mobilisation_modifier = {
+	icon = GFX_idea_MSR_better_training_program_idea
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_voice_of_the_machine = yes }
+	}
+	conscription_factor = FOE_voice_buff
+	training_time_factor = FOE_voice_buff_inverse
+	research_speed_factor = FOE_voice_debuff
+	industrial_capacity_factory = FOE_voice_debuff
+	political_power_factor = FOE_voice_debuff
+}
+
+FOE_priority_administration_modifier = {
+	icon = GFX_idea_unity_protocols_spirit
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_voice_of_the_machine = yes }
+	}
+	political_power_factor = FOE_voice_buff
+	resistance_target = FOE_voice_buff_inverse
+	research_speed_factor = FOE_voice_debuff
+	industrial_capacity_factory = FOE_voice_debuff
+	conscription_factor = FOE_voice_debuff
+}
+
+# Overclock the Lines: 90 days, set by the decision.
+FOE_overclocked_lines_modifier = {
+	icon = GFX_idea_Integrated_war_industries_idea
+	enable = { always = yes }
+	production_factory_efficiency_gain_factor = 0.15
+}
+
+#Whisper Broker
+# While the Broker is in office: a service that grows fast.
+FOE_whisper_network_modifier = {
+	icon = GFX_idea_EYE_push_the_attack
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_whisper_broker = yes }
+	}
+	agency_upgrade_time = -0.50
+	intel_network_gain_factor = 0.50
+}
+
+# +2% factory output and research per Dossier point, while the Black File's network holds at 20+.
+FOE_insider_knowledge_modifier = {
+	icon = GFX_idea_EST_exploit_the_banks
+	enable = { always = yes }
+	remove_trigger = {
+		NOT = { FOE_is_whisper_broker = yes }
+	}
+	industrial_capacity_factory = FOE_insider_bonus
+	research_speed_factor = FOE_insider_bonus
+}
+
+# On the victim of Open Ledger, for as long as the Broker's network holds.
+FOE_ledger_opened_modifier = {
+	icon = GFX_idea_EST_exploit_the_banks
+	enable = { always = yes }
+	industrial_capacity_factory = -0.10
+}
+
+# On the victim of Crossed Wires, 60 days, or 90 with a broken cipher.
+FOE_crossed_wires_modifier = {
+	icon = GFX_idea_EYE_push_the_attack
+	enable = { always = yes }
+	planning_speed = -0.20
+	army_org_factor = -0.10
+	army_speed_factor = -0.05
+}
+
+# The support train is tracked separately; these bonuses expire with the incumbent.
+FOE_long_march_column = {
+	icon = GFX_modifiers_changeling_settlement_icon
+	enable = { FOE_is_lord_of_the_long_march = yes }
+	supply_consumption_factor = -0.15
+	breakthrough_factor = 0.10
+}
+FOE_long_march_breakout = {
+	icon = GFX_modifiers_changeling_settlement_icon
+	enable = { FOE_is_lord_of_the_long_march = yes }
+	army_attack_factor = FOE_march_attack
+	breakthrough_factor = FOE_march_breakthrough
+	army_speed_factor = 0.10
+}

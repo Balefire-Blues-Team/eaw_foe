@@ -1,10 +1,45 @@
 robot_support_default_template = {
+
+	blocked_for = {
+		FSR
+		SEZ
+	}
+
 	role = support_robot
 
 	upgrade_prio = {
 		factor = 2.17
 	}
 
+
+	# Antagonists only
+	support_robot_antagonist = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 1
+		custom_icon = 4
+
+		upgrade_prio = {
+			factor = 100
+		}
+
+		target_template = {
+
+			support = {
+				anti_tank_company = 1
+				dog_company = 1
+				support_robot_def = 1
+				support_robot_off = 1
+				unicorn_company = 1
+			}
+
+			regiments = {
+				light_robot = 10
+			}
+		}
+	}
 
 	support_robot_default = {
 		reinforce_prio = 1
@@ -18,7 +53,8 @@ robot_support_default_template = {
 		}
 
 		can_upgrade_in_field = {
-			has_equipment = { light_robot_equipment < 50 }
+			has_tech = robot_protectapony_tech
+			has_equipment = { medium_robot_equipment > 199 }
 		}
 
 		target_template = {
@@ -26,9 +62,8 @@ robot_support_default_template = {
 			support = {
 				support_robot_def = 1
 				support_robot_off = 1
-				logistics_company = 1
 				anti_tank_company = 1
-				recon_company = 1
+				dog_company = 1
 			}
 
 			regiments = {
@@ -54,18 +89,13 @@ robot_support_default_template = {
 		}
 
 
-		can_upgrade_in_field = {
-			has_equipment = { light_robot_equipment < 50 }
-		}
-
 		target_template = {
 			
 			support = {
 				support_robot_def = 1
 				support_robot_off = 1
-				logistics_company = 1
-				maintenance_company = 1
-				demolitions_support = 1
+				anti_tank_company = 1
+				dog_company = 1
 			}
 
 			regiments = {
@@ -73,13 +103,16 @@ robot_support_default_template = {
 				medium_robot = 8
 			}
 		}
-		replace_at_match = 0.4
-		replace_with = combat_robot_default
-		target_min_match = 0.5
 	}
 }
 
 robot_combat_default_template = {
+
+	blocked_for = {
+		FSR
+		SEZ
+	}
+
 	role = combat_robot
 
 	upgrade_prio = {
@@ -88,6 +121,133 @@ robot_combat_default_template = {
 		modifier = {
 			factor = 7
 				has_tech = robot_protectapony_tech
+		}
+	}
+
+	# Antagonists only
+	combat_robot_antagonist = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 1
+		custom_icon = 4
+
+		upgrade_prio = {
+			factor = 100
+
+			modifier = {
+				factor = 0
+				has_tech = robot_protectapony_tech
+			}
+		}
+
+		can_upgrade_in_field = {
+			has_tech = robot_protectapony_tech
+			has_equipment = { medium_robot_equipment > 199 }
+		}
+
+		target_template = {
+
+			support = {
+				anti_tank_company = 1
+				dog_company = 1
+				logistics_company = 1
+				unicorn_company = 1
+			}
+
+			regiments = {
+				light_robot = 5
+			}
+		}
+
+		replace_at_match = 0.95
+		replace_with = combat_robot_antagonist_medium
+		target_min_match = 0.9
+	}
+
+	combat_robot_antagonist_medium = {
+		enable = {
+			has_country_flag = FOE_antagonist
+		}
+
+		reinforce_prio = 1
+		custom_icon = 4
+
+		upgrade_prio = {
+			factor = 100
+
+			modifier = {
+				factor = 0
+				NOT = { has_tech = robot_protectapony_tech }
+			}
+			modifier = {
+				factor = 0
+				has_country_flag = FOE_army_plan_robots
+				has_tech = robot_industrial_robots_tech
+			}
+		}
+
+		target_template = {
+
+			support = {
+				anti_tank_company = 1
+				dog_company = 1
+				support_robot_def = 1
+				support_robot_off = 1
+				unicorn_company = 1
+			}
+
+			regiments = {
+				medium_robot = 8
+			}
+		}
+
+		# Robot Legion only: upgrade into the heavy robot design
+		can_upgrade_in_field = {
+			has_country_flag = FOE_army_plan_robots
+			has_tech = robot_industrial_robots_tech
+			has_equipment = { heavy_robot_equipment > 199 }
+		}
+
+		replace_at_match = 0.95
+		replace_with = combat_robot_antagonist_heavy
+		target_min_match = 0.9
+	}
+
+	# Robot Legion only: the generic combat_robot_heavy layout
+	combat_robot_antagonist_heavy = {
+		enable = {
+			has_country_flag = FOE_antagonist
+			has_country_flag = FOE_army_plan_robots
+		}
+
+		reinforce_prio = 1
+		custom_icon = 4
+
+		upgrade_prio = {
+			factor = 100
+
+			modifier = {
+				factor = 0
+				NOT = { has_tech = robot_industrial_robots_tech }
+			}
+		}
+
+		target_template = {
+
+			support = {
+				anti_tank_company = 1
+				dog_company = 1
+				support_robot_def = 1
+				support_robot_off = 1
+				unicorn_company = 1
+			}
+
+			regiments = {
+				medium_robot = 4
+				heavy_robot = 10
+			}
 		}
 	}
 
@@ -104,7 +264,8 @@ robot_combat_default_template = {
 		}
 
 		can_upgrade_in_field = {
-			has_equipment = { heavy_robot_equipment < 50 }
+			has_tech = robot_industrial_robots_tech
+			has_equipment = { heavy_robot_equipment > 199 }
 		}
 
 		target_template = {
@@ -112,9 +273,8 @@ robot_combat_default_template = {
 			support = {
 				support_robot_def = 1
 				support_robot_off = 1
-				maintenance_company = 1
-				logistics_company = 1
-				fireteam_support = 1
+				anti_tank_company = 1
+				dog_company = 1
 			}
 
 			regiments = {
@@ -122,6 +282,9 @@ robot_combat_default_template = {
 			}
 		}
 
+		replace_at_match = 0.95
+		replace_with = combat_robot_heavy
+		target_min_match = 0.9
 	}
 	
 	combat_robot_heavy = {
@@ -133,20 +296,25 @@ robot_combat_default_template = {
 
 			modifier = {
 				factor = 40
+				has_tech = robot_industrial_robots_tech
+			}
+
+			modifier = {
+				factor = 0
+				NOT = { has_tech = robot_industrial_robots_tech }
 			}
 		}
 
 		can_upgrade_in_field = {
-			has_equipment = { heavy_robot_equipment < 50 }
+			has_equipment = { heavy_robot_equipment > 199 }
 		}
 
 		target_template = {
 			support = {
 				support_robot_def = 1
 				support_robot_off = 1
-				maintenance_company = 1
-				logistics_company = 1
-				recon_company = 1
+				anti_tank_company = 1
+				dog_company = 1
 			}
 
 			regiments = {

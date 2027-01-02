@@ -34,7 +34,6 @@ NDefines.NMilitary.ANTI_AIR_ATTACK_TO_AMOUNT = 0.0015			-- Balancing value to co
 NDefines.NMilitary.ENEMY_AIR_SUPERIORITY_SPEED_IMPACT = -0.5    -- effect on speed due to enemy air superiority
 
 NDefines.NAir.AIR_WING_MAX_SIZE = 250 							-- Max amount of airplanes in wing
-NDefines.NAI.AIR_WING_REINFORCEMENT_LIMIT = 25
 NDefines.NAir.DETECT_CHANCE_FROM_RADARS = 0.6 					-- How much the radars in area affects detection chance.
 NDefines.NAir.DETECT_CHANCE_FROM_AIRCRAFTS_EFFECTIVE_COUNT = 50 -- Max amount of aircrafts in region to give full detection bonus.
 NDefines.NAir.DETECT_CHANCE_FROM_AIRCRAFTS = 2				-- How much aircrafts in region improves air detection (up to effective count).
@@ -80,3 +79,5 @@ NDefines.NNavy.FUEL_COST_MULT = 0.1								--fuel multiplier for all naval missi
 NDefines.NNavy.IN_COMBAT_FUEL_COST = 1.5						-- ships in combat will get this ratio for fuel cost
 NDefines.NNavy.MAX_FUEL_FLOW_MULT = 4.0						-- max fuel flow ratio for ships, which will be multiplied by supply
 NDefines.NNavy.NAVAL_RANGE_TO_INGAME_DISTANCE = 0.35		-- Scale the ship stats "naval_range" to the ingame distance
+NDefines.NNavy.DOMINANCE_PER_SHIP_PER_RANGE_NEUTRAL = 700	-- vanilla 2000: our ranges are scaled by 0.35 instead of 0.12, so 2000 * 0.12 / 0.35
+NDefines.NNavy.DOMINANCE_PER_SHIP_PER_SPEED_NEUTRAL = 12	-- vanilla 20: our ships sail at about 60% of vanilla speeds

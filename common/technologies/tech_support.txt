@@ -33,8 +33,10 @@ technologies = {
 	@Row_rec = 20
 	@Row_log = 22
 	@Row_mai = 24
+	@Row_eng = 26
 
 	support_weaponry = {
+		special_project_specialization = { specialization_land }
 		enable_equipments = {
 			support_equipment_1
 		}
@@ -79,6 +81,11 @@ technologies = {
 			research_cost_coeff = 1
 		}
 
+		path = {
+			leads_to_tech = engineer_company_tech_1
+			research_cost_coeff = 1
+		}
+
 		research_cost = 1.5
 		xp_research_type = army
 		xp_boost_cost = 30
@@ -103,14 +110,17 @@ technologies = {
 	}
 
 	fireteam_weaponry_tech = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			fireteam_infantry
 			fireteam_support
-			power_armour_fireteam_infantry
 		}
 		enable_equipments = {
 			fireteam_equipment_1
+		}
+		on_research_complete = {
+			hidden_effect = { FOE_unlock_power_armour_specialists = yes }
 		}
 
 		path = {
@@ -161,23 +171,14 @@ technologies = {
 	}
 
 	ballistic_fireteam_weaponry_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			ballistic_fireteam_equipment_2
 		}
-		enable_equipment_modules = {
-			heavy_mg_2x
-			heavy_mg_4x
-			hmg_defense_turret
-			hmg_defense_turret_2x
-		}
 
 		dependencies = {
 			support_tech_level_tribal = 1
-		}
-
-		XOR = {
-			energy_fireteam_weaponry_tech_2
 		}
 
 		path = {
@@ -209,18 +210,6 @@ technologies = {
 			factor = 1
 
 			modifier = {
-				factor = 0
-				has_tech = energy_fireteam_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				is_researching_technology = energy_fireteam_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				has_country_flag = support_energy_ai
-			}
-			modifier = {
 				factor = 3
 				date > "1237.1.1"
 			}
@@ -236,6 +225,7 @@ technologies = {
 	}
 
 	ballistic_fireteam_high_caliber_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_fireteams = {
 			hard_attack = 0.03
@@ -298,6 +288,7 @@ technologies = {
 	}
 
 	ballistic_fireteam_low_caliber_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_fireteams = {
 			soft_attack = 0.1
@@ -358,14 +349,10 @@ technologies = {
 	}
 
 	ballistic_fireteam_weaponry_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			ballistic_fireteam_equipment_3
-		}
-		enable_equipment_modules = {
-			aircraft_cannon_1_2x
-			cannon_defense_turret
-			cannon_defense_turret_2x
 		}
 
 		path = {
@@ -411,6 +398,7 @@ technologies = {
 	}
 
 	ballistic_fireteam_cooling_jacket_tech = {
+		special_project_specialization = { specialization_land }
 
 		fireteam_support = {
 			reliability = 0.05
@@ -463,13 +451,10 @@ technologies = {
 	}
 
 	ballistic_fireteam_weaponry_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			ballistic_fireteam_equipment_4
-		}
-		enable_equipment_modules = {
-			aircraft_cannon_2_2x
-			aircraft_cannon_2_1x
 		}
 
 		path = {
@@ -520,6 +505,7 @@ technologies = {
 	}
 
 	ballistic_fireteam_tri_barrel_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_fireteams = {
 			hard_attack = 0.1
@@ -575,6 +561,7 @@ technologies = {
 	}
 
 	ballistic_fireteam_hepta_barrel_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_fireteams = {
 			soft_attack = 0.1
@@ -630,19 +617,14 @@ technologies = {
 	}
 
 	energy_fireteam_weaponry_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			energy_fireteam_equipment_2
 		}
-		enable_equipment_modules = {
-			heavy_mg_2x
-			heavy_mg_4x
-			hmg_defense_turret
-			hmg_defense_turret_2x
-		}
 
-		XOR = {
-			ballistic_fireteam_weaponry_tech_2
+		enable_subunits = {
+			energy_fireteam_support
 		}
 
 		path = {
@@ -656,6 +638,7 @@ technologies = {
 		}
 
 		dependencies = {
+			energy_weaponry_tech_1 = 1
 			support_tech_level_tribal = 1
 		}
 		
@@ -676,19 +659,11 @@ technologies = {
 
 		ai_will_do = {
 			factor = 1
+			modifier = {
+				factor = 0.3
+				NOT = { has_template_containing_unit = great_war_infantry }
+			}
 
-			modifier = {
-				factor = 0
-				has_tech = ballistic_fireteam_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				is_researching_technology = ballistic_fireteam_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				has_country_flag = support_ballistic_ai
-			}
 			modifier = {
 				factor = 3
 				date > "1237.1.1"
@@ -705,8 +680,9 @@ technologies = {
 	}
 
 	energy_fireteam_focus_lens_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_fireteams = {
+		energy_fireteam_support = {
 			hard_attack = 0.03
 			soft_attack = 0.03
 			ap_attack = 0.03
@@ -767,8 +743,9 @@ technologies = {
 	}
 
 	energy_fireteam_heat_lens_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_fireteams = {
+		energy_fireteam_support = {
 			soft_attack = 0.1
 		}
 
@@ -827,14 +804,10 @@ technologies = {
 	}
 
 	energy_fireteam_weaponry_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			energy_fireteam_equipment_3
-		}
-		enable_equipment_modules = {
-			aircraft_cannon_1_2x
-			cannon_defense_turret
-			cannon_defense_turret_2x
 		}
 
 		path = {
@@ -880,13 +853,10 @@ technologies = {
 	}
 
 	energy_fireteam_cooling_jacket_tech = {
+		special_project_specialization = { specialization_land }
 
-		fireteam_support = {
+		energy_fireteam_support = {
 			reliability = 0.05
-		}
-
-		fireteam_infantry = {
-			reliability = 0.01
 		}
 
 		path = {
@@ -932,13 +902,10 @@ technologies = {
 	}
 
 	energy_fireteam_weaponry_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			energy_fireteam_equipment_4
-		}
-		enable_equipment_modules = {
-			aircraft_cannon_2_2x
-			aircraft_cannon_2_1x
 		}
 
 		path = {
@@ -989,8 +956,9 @@ technologies = {
 	}
 
 	energy_fireteam_rapid_charge_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_fireteams = {
+		energy_fireteam_support = {
 			soft_attack = 0.1
 		}
 
@@ -1044,8 +1012,9 @@ technologies = {
 	}
 
 	energy_fireteam_over_charge_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_fireteams = {
+		energy_fireteam_support = {
 			hard_attack = 0.1
 		}
 
@@ -1099,17 +1068,17 @@ technologies = {
 	}
 
 	demolitions_weaponry_tech = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			demolitions_infantry
 			demolitions_support
-			power_armour_demolitions_infantry
 		}
 		enable_equipments = {
 			demolitions_equipment_1
 		}
-		enable_equipment_modules = {
-			bomb_locks
+		on_research_complete = {
+			hidden_effect = { FOE_unlock_power_armour_specialists = yes }
 		}
 
 		path = {
@@ -1145,7 +1114,7 @@ technologies = {
 			factor = 1
 
 			modifier = {
-				factor = 3
+				factor = 50
 				date > "1236.1.1"
 			}
 			modifier = {
@@ -1160,16 +1129,14 @@ technologies = {
 	}
 
 	flamer_demolitions_weaponry_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			flamer_demolitions_equipment_2
 		}
-		enable_equipment_modules = {
-			small_bomb_bay
-		}
 
-		XOR = {
-			explosive_demolitions_weaponry_tech_2
+		enable_subunits = {
+			flamer_demolitions_support
 		}
 
 		path = {
@@ -1203,19 +1170,11 @@ technologies = {
 
 		ai_will_do = {
 			factor = 1
+			modifier = {
+				factor = 0.3
+				NOT = { has_template_containing_unit = flamer_demolitions_support }
+			}
 
-			modifier = {
-				factor = 0
-				has_tech = explosive_demolitions_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				is_researching_technology = explosive_demolitions_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				has_country_flag = support_explosive_ai
-			}
 			modifier = {
 				factor = 3
 				date > "1237.1.1"
@@ -1232,8 +1191,9 @@ technologies = {
 	}
 
 	flamer_demolitions_high_pressure_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_demolitions = {
+		flamer_demolitions_support = {
 			hard_attack = 0.03
 			soft_attack = 0.03
 			ap_attack = 0.03
@@ -1294,8 +1254,9 @@ technologies = {
 	}
 
 	flamer_demolitions_sustained_pressure_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_demolitions = {
+		flamer_demolitions_support = {
 			soft_attack = 0.1
 		}
 
@@ -1354,12 +1315,10 @@ technologies = {
 	}
 
 	flamer_demolitions_weaponry_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			flamer_demolitions_equipment_3
-		}
-		enable_equipment_modules = {
-			medium_bomb_bay
 		}
 
 		path = {
@@ -1405,13 +1364,10 @@ technologies = {
 	}
 
 	flamer_demolitions_cooling_jacket_tech = {
+		special_project_specialization = { specialization_land }
 
-		demolitions_support = {
+		flamer_demolitions_support = {
 			reliability = 0.05
-		}
-
-		demolitions_infantry = {
-			reliability = 0.01
 		}
 
 		path = {
@@ -1457,12 +1413,10 @@ technologies = {
 	}
 
 	flamer_demolitions_weaponry_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			flamer_demolitions_equipment_4
-		}
-		enable_equipment_modules = {
-			large_bomb_bay
 		}
 
 		path = {
@@ -1513,8 +1467,9 @@ technologies = {
 	}
 
 	flamer_demolitions_temperature_focus_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_demolitions = {
+		flamer_demolitions_support = {
 			hard_attack = 0.1
 		}
 
@@ -1568,8 +1523,9 @@ technologies = {
 	}
 
 	flamer_demolitions_longevity_focus_tech = {
+		special_project_specialization = { specialization_land }
 
-		category_demolitions = {
+		flamer_demolitions_support = {
 			soft_attack = 0.1
 		}
 
@@ -1623,16 +1579,10 @@ technologies = {
 	}
 
 	explosive_demolitions_weaponry_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			explosive_demolitions_equipment_2
-		}
-		enable_equipment_modules = {
-			small_bomb_bay
-		}
-
-		XOR = {
-			flamer_demolitions_weaponry_tech_2
 		}
 
 		path = {
@@ -1668,18 +1618,6 @@ technologies = {
 			factor = 1
 
 			modifier = {
-				factor = 0
-				has_tech = flamer_demolitions_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				is_researching_technology = flamer_demolitions_weaponry_tech_2
-			}
-			modifier = {
-				factor = 0
-				has_country_flag = support_flamer_ai
-			}
-			modifier = {
 				factor = 3
 				date > "1237.1.1"
 			}
@@ -1695,6 +1633,7 @@ technologies = {
 	}
 
 	explosive_demolitions_operational_security_tech = {
+		special_project_specialization = { specialization_land }
 
 		demolitions_support = {
 			reliability = 0.05
@@ -1759,6 +1698,7 @@ technologies = {
 	}
 
 	explosive_demolitions_volatility_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_demolitions = {
 			hard_attack = 0.05
@@ -1821,12 +1761,10 @@ technologies = {
 	}
 
 	explosive_demolitions_weaponry_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			explosive_demolitions_equipment_3
-		}
-		enable_equipment_modules = {
-			medium_bomb_bay
 		}
 
 		path = {
@@ -1872,6 +1810,7 @@ technologies = {
 	}
 
 	explosive_demolitions_propulsion_charge_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_demolitions = {
 			hard_attack = 0.08
@@ -1921,12 +1860,10 @@ technologies = {
 	}
 
 	explosive_demolitions_weaponry_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			explosive_demolitions_equipment_4
-		}
-		enable_equipment_modules = {
-			large_bomb_bay
 		}
 
 		path = {
@@ -1977,6 +1914,7 @@ technologies = {
 	}
 
 	explosive_demolitions_cyclic_fire_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_demolitions = {
 			soft_attack = 0.1
@@ -2032,6 +1970,7 @@ technologies = {
 	}
 
 	explosive_demolitions_rapid_fire_tech = {
+		special_project_specialization = { specialization_land }
 
 		category_demolitions = {
 			hard_attack = 0.1
@@ -2088,6 +2027,7 @@ technologies = {
 
 	# Dog
 	dog_equipment_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			dog_company
@@ -2148,6 +2088,7 @@ technologies = {
 	}
 
 	dog_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		dog_company = {
 			soft_attack = 0.05
@@ -2155,10 +2096,10 @@ technologies = {
 			reliability = 0.02
 		}
 
-		dog_infantry = {
-			soft_attack = 0.025
-			suppression_factor = 0.1
-		}
+		#dog_infantry = {
+		#	soft_attack = 0.025
+		#	suppression_factor = 0.1
+		#}
 
 		path = {
 			leads_to_tech = dog_equipment_tech_2
@@ -2211,6 +2152,7 @@ technologies = {
 	}
 
 	dog_equipment_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			dogs_equipment_2
@@ -2267,6 +2209,7 @@ technologies = {
 	}
 
 	dog_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		dog_company = {
 			soft_attack = 0.05
@@ -2274,10 +2217,10 @@ technologies = {
 			reliability = 0.02
 		}
 
-		dog_infantry = {
-			soft_attack = 0.025
-			suppression_factor = 0.1
-		}
+		#dog_infantry = {
+		#	soft_attack = 0.025
+		#	suppression_factor = 0.1
+		#}
 
 		path = {
 			leads_to_tech = dog_tech_3
@@ -2330,6 +2273,7 @@ technologies = {
 	}
 
 	dog_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		dog_company = {
 			soft_attack = 0.05
@@ -2337,10 +2281,10 @@ technologies = {
 			reliability = 0.02
 		}
 
-		dog_infantry = {
-			soft_attack = 0.025
-			suppression_factor = 0.1
-		}
+		#dog_infantry = {
+		#	soft_attack = 0.025
+		#	suppression_factor = 0.1
+		#}
 
 		path = {
 			leads_to_tech = dog_equipment_tech_3
@@ -2393,6 +2337,7 @@ technologies = {
 	}
 
 	dog_equipment_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			dogs_equipment_3
@@ -2436,6 +2381,7 @@ technologies = {
 	}
 
 	anti_tank_equipment_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			anti_tank_company
@@ -2443,9 +2389,6 @@ technologies = {
 
 		enable_equipments = {
 			anti_tank_equipment_1
-		}
-		enable_equipment_modules = {
-			tank_buster_1
 		}
 
 		path = {
@@ -2491,6 +2434,7 @@ technologies = {
 	}
 
 	anti_tank_tech_1 = {
+		special_project_specialization = { specialization_land }
 		anti_tank_company = {
 			ap_attack = 0.10
 			hard_attack = 0.10
@@ -2538,12 +2482,10 @@ technologies = {
 	}
 
 	anti_tank_equipment_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			anti_tank_equipment_2
-		}
-		enable_equipment_modules = {
-			tank_buster_2
 		}
 
 		path = {
@@ -2589,6 +2531,7 @@ technologies = {
 	}
 
 	anti_tank_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		anti_tank_company = {
 			ap_attack = 0.10
@@ -2638,12 +2581,10 @@ technologies = {
 	}
 
 	anti_tank_equipment_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		enable_equipments = {
 			anti_tank_equipment_3
-		}
-		enable_equipment_modules = {
-			rocket_rails
 		}
 
 		dependencies = {
@@ -2684,6 +2625,7 @@ technologies = {
 	}
 
 	med_company_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			medical_chem_company
@@ -2736,6 +2678,7 @@ technologies = {
 	}
 
 	med_company_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		medical_chem_company = {
 			casualty_trickleback = 0.05
@@ -2789,6 +2732,7 @@ technologies = {
 	}
 
 	med_company_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		medical_chem_company = {
 			casualty_trickleback = 0.05
@@ -2842,6 +2786,7 @@ technologies = {
 	}
 
 	med_company_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		medical_chem_company = {
 			casualty_trickleback = 0.05
@@ -2895,6 +2840,7 @@ technologies = {
 	}
 
 	med_company_tech_5 = {
+		special_project_specialization = { specialization_land }
 
 		medical_chem_company = {
 			casualty_trickleback = 0.03
@@ -2948,6 +2894,7 @@ technologies = {
 	}
 
 	med_company_tech_6 = {
+		special_project_specialization = { specialization_land }
 
 		medical_chem_company = {
 			casualty_trickleback = 0.03
@@ -2996,12 +2943,10 @@ technologies = {
 	}
 
 	recon_company_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			recon_company
-		}
-		enable_equipment_modules = {
-			recon_camera
 		}
 
 		path = {
@@ -3051,6 +2996,7 @@ technologies = {
 	}
 
 	recon_company_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		recon_company = {
 			recon = 1
@@ -3103,6 +3049,7 @@ technologies = {
 	}
 
 	recon_company_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		recon_company = {
 			recon = 1
@@ -3155,6 +3102,7 @@ technologies = {
 	}
 
 	recon_company_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		recon_company = {
 			recon = 1
@@ -3207,6 +3155,7 @@ technologies = {
 	}
 
 	recon_company_tech_5 = {
+		special_project_specialization = { specialization_land }
 
 		recon_company = {
 			recon = 1
@@ -3259,6 +3208,7 @@ technologies = {
 	}
 
 	recon_company_tech_6 = {
+		special_project_specialization = { specialization_land }
 
 		recon_company = {
 			recon = 1
@@ -3306,6 +3256,7 @@ technologies = {
 	}
 
 	logistics_company_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			logistics_company
@@ -3358,6 +3309,7 @@ technologies = {
 	}
 
 	logistics_company_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		logistics_company = {
 			supply_consumption_factor = -0.05
@@ -3410,6 +3362,7 @@ technologies = {
 	}
 
 	logistics_company_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		logistics_company = {
 			supply_consumption_factor = -0.05
@@ -3462,6 +3415,7 @@ technologies = {
 	}
 
 	logistics_company_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		logistics_company = {
 			supply_consumption_factor = -0.05
@@ -3514,6 +3468,7 @@ technologies = {
 	}
 
 	logistics_company_tech_5 = {
+		special_project_specialization = { specialization_land }
 
 		logistics_company = {
 			supply_consumption_factor = -0.05
@@ -3566,6 +3521,7 @@ technologies = {
 	}
 
 	logistics_company_tech_6 = {
+		special_project_specialization = { specialization_land }
 
 		logistics_company = {
 			supply_consumption_factor = -0.05
@@ -3613,6 +3569,7 @@ technologies = {
 	}
 
 	maintenance_company_tech_1 = {
+		special_project_specialization = { specialization_land }
 
 		enable_subunits = {
 			maintenance_company
@@ -3665,6 +3622,7 @@ technologies = {
 	}
 
 	maintenance_company_tech_2 = {
+		special_project_specialization = { specialization_land }
 
 		maintenance_company = {
 			reliability_factor = 0.05
@@ -3718,6 +3676,7 @@ technologies = {
 	}
 
 	maintenance_company_tech_3 = {
+		special_project_specialization = { specialization_land }
 
 		maintenance_company = {
 			reliability_factor = 0.05
@@ -3771,6 +3730,7 @@ technologies = {
 	}
 
 	maintenance_company_tech_4 = {
+		special_project_specialization = { specialization_land }
 
 		maintenance_company = {
 			reliability_factor = 0.05
@@ -3824,6 +3784,7 @@ technologies = {
 	}
 
 	maintenance_company_tech_5 = {
+		special_project_specialization = { specialization_land }
 
 		maintenance_company = {
 			reliability_factor = 0.05
@@ -3877,6 +3838,7 @@ technologies = {
 	}
 
 	maintenance_company_tech_6 = {
+		special_project_specialization = { specialization_land }
 
 		maintenance_company = {
 			reliability_factor = 0.05
@@ -3923,4 +3885,204 @@ technologies = {
 			}
 		}
 	}
+
+	engineer_company_tech_1 = {
+		special_project_specialization = { specialization_land }
+
+		enable_subunits = {
+			engineer_company
+		}
+
+		path = {
+			leads_to_tech = engineer_company_tech_2
+			research_cost_coeff = 1
+		}
+
+		dependencies = {
+			support_tech_level_tribal = 1
+		}
+
+		research_cost = 1.5
+		xp_research_type = army
+		xp_boost_cost = 30
+		xp_research_bonus = 0.3
+		start_year = 1236
+		folder = {
+			name = fallout_support_folder
+			position = { x = @Row_eng y = @Col_2 }
+		}
+
+		categories = {
+			support_tech
+			engineer_tech
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 3
+				date > "1236.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1237.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1238.1.1"
+			}
+		}
+	}
+
+	engineer_company_tech_2 = {
+		special_project_specialization = { specialization_land }
+
+		engineer_company = {
+			entrenchment = 0.5
+			fort = {
+				attack = 0.1
+				defence = 0.1
+			}
+		}
+
+		path = {
+			leads_to_tech = engineer_company_tech_3
+			research_cost_coeff = 1
+		}
+
+		dependencies = {
+			support_tech_level_settler = 1
+		}
+
+		research_cost = 1.5
+		xp_research_type = army
+		xp_boost_cost = 30
+		xp_research_bonus = 0.3
+		start_year = 1238
+		folder = {
+			name = fallout_support_folder
+			position = { x = @Row_eng y = @Col_4 }
+		}
+
+		categories = {
+			support_tech
+			engineer_tech
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 3
+				date > "1238.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1239.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1240.1.1"
+			}
+		}
+	}
+
+	engineer_company_tech_3 = {
+		special_project_specialization = { specialization_land }
+
+		engineer_company = {
+			entrenchment = 0.5
+			river = {
+				attack = 0.1
+				defence = 0.1
+			}
+		}
+
+		path = {
+			leads_to_tech = engineer_company_tech_4
+			research_cost_coeff = 1
+		}
+
+		dependencies = {
+			support_tech_level_settler = 1
+		}
+
+		research_cost = 1.5
+		xp_research_type = army
+		xp_boost_cost = 30
+		xp_research_bonus = 0.3
+		start_year = 1240
+		folder = {
+			name = fallout_support_folder
+			position = { x = @Row_eng y = @Col_6 }
+		}
+
+		categories = {
+			support_tech
+			engineer_tech
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 3
+				date > "1240.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1241.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1242.1.1"
+			}
+		}
+	}
+
+	engineer_company_tech_4 = {
+		special_project_specialization = { specialization_land }
+
+		engineer_company = {
+			entrenchment = 0.5
+			urban = {
+				attack = 0.1
+				defence = 0.1
+			}
+		}
+
+		dependencies = {
+			support_tech_level_scientific = 1
+		}
+
+		research_cost = 1.5
+		xp_research_type = army
+		xp_boost_cost = 30
+		xp_research_bonus = 0.3
+		start_year = 1242
+		folder = {
+			name = fallout_support_folder
+			position = { x = @Row_eng y = @Col_7 }
+		}
+
+		categories = {
+			support_tech
+			engineer_tech
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 3
+				date > "1242.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1243.1.1"
+			}
+			modifier = {
+				factor = 3
+				date > "1244.1.1"
+			}
+		}
+	}
+
 }

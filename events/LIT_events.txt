@@ -40,8 +40,8 @@ country_event = {
 			}
 		}
 		set_technology = {
-				aerodynamics_tech_1 = 1
-				fighter_tech_1 = 1
+				biplane_tech = 1
+				blimp_airframe_tech = 1
 			}
 		
 	}
@@ -576,7 +576,7 @@ country_event = {
 		name = LIT_event.11.b
 		ai_chance = { factor = 70}
 			add_tech_bonus = {
-				name = fighter_bonus
+				name = air_tech
 				bonus = 0.4
 				uses = 3
 				category = air_tech
@@ -777,7 +777,9 @@ country_event = {
 			IF = {
 				limit = {LIT = {NOT = {is_in_faction_with = MAS}}}
 				MAS = { 
-					create_faction = MAS_LIT_faction
+					create_faction_from_template = {
+						template = faction_template_MAS_LIT
+					}
 					add_to_faction = LIT 
 				}
 			}
@@ -806,25 +808,24 @@ country_event = {
 }
 
 ##LIT wants to join NCR
-country_event = {
-	immediate = {log = "[GetDateText]: [Root.GetName]: event LIT_event.16"}
- 	id = LIT_event.16
- 	title = LIT_event.16.t
- 	desc = LIT_event.16.d
-	picture = GFX_event_generic_pony_diplomacy
+# country_event = {
+	# immediate = {log = "[GetDateText]: [Root.GetName]: event LIT_event.16"}
+ 	# id = LIT_event.16
+ 	# title = LIT_event.16.t
+ 	# desc = LIT_event.16.d
+	# picture = GFX_event_generic_pony_diplomacy
 
-	is_triggered_only = yes
- 	fire_only_once = yes
+	# is_triggered_only = yes
+ 	# fire_only_once = yes
 
-	#yes
-	option = {
-		name = LIT_event.16.a
-		ai_chance = { factor = 90}
-		add_stability = -0.15
+	# yes
+	# option = {
+		# name = LIT_event.16.a
+		# ai_chance = { factor = 90}
+		# add_stability = -0.15
 		
-	}
-	
-}
+	# }	
+# }
 
 ##LIT wants an Alliance with us
 country_event = {
@@ -842,10 +843,12 @@ country_event = {
 		name = LIT_event.19.a
 		ai_chance = { factor = 70}
 		LIT = {
-			create_faction = LIT_PBN_alliance
+			create_faction_from_template = {
+				template = faction_template_LIT_PBN
+			}
 			add_to_faction = PBN
 			country_event = {
-				id = LIT_event192
+				id = LIT_event.192
 			}
 		}
 		hidden_effect = { LIT = { add_ai_strategy = { type = alliance id = "PBN" value = 200} add_opinion_modifier = { target = PBN modifier = huge_increase } } }
@@ -854,7 +857,7 @@ country_event = {
 	
 	#no
 	option = {
-		name = LIT_event.19.a
+		name = LIT_event.19.b
 		ai_chance = { factor = 30}
 		LIT = {
 			country_event = LIT_event.18
@@ -964,7 +967,7 @@ country_event = {
 		LIT = {country_event = LIT_event.22}
 		add_to_faction = LIT
 		add_stability = -0.05
-		hidden_effect = { LIT = { add_ai_strategy = { type = alliance id = "ROOT" value = 200} add_opinion_modifier = { target = ROOT modifier = huge_increase } } }
+		hidden_effect = { LIT = { add_ai_strategy = { type = alliance id = ROOT value = 200} add_opinion_modifier = { target = ROOT modifier = huge_increase } } }
 		hidden_effect = { ROOT = { add_ai_strategy = { type = alliance id = "LIT" value = 200} add_opinion_modifier = { target = LIT modifier = huge_increase } } }
 	}
 	
@@ -1151,9 +1154,11 @@ country_event = {
 					power_armour = { x = 0 y = 2 }
 				}
 				support = {
-					demolitions_support = { x = 0 y = 0 }
-					fireteam_support = { x = 0 y = 2 }
 					medical_chem_company = { x = 0 y = 1 }
+				}
+				regimental_support = {
+					demolitions_support = { x = 0 y = 0 }
+					fireteam_support = { x = 1 y = 0 }
 				}
 				}
 		798 = {
@@ -2366,7 +2371,7 @@ country_event = {
 		hidden_effect = {
 		retire_ideology_leader = visionary
 		add_country_leader_role = {
-			character = FSR_char_Ranger_Administration
+			character = LIT_char_President_Swift_Storm
 
 			country_leader = {
 				expire = "1965.1.1"
@@ -3663,8 +3668,10 @@ country_event = {
 						infantry = { x = 2 y = 1 }
 					}
 					support = {
-						demolitions_support = { x = 0 y = 0 }
 						anti_tank_company =  { x = 0 y = 1 }
+					}
+					regimental_support = {
+						demolitions_support = { x = 0 y = 0 }
 					}
 				}
 				division_template = {
@@ -3678,7 +3685,7 @@ country_event = {
 						militia = { x = 2 y = 0 }
 						militia = { x = 2 y = 1 }
 					}
-					support = {
+					regimental_support = {
 						demolitions_support = { x = 0 y = 0 }
 					}
 				}
@@ -4248,8 +4255,10 @@ country_event = {
 						talons = { x = 1 y = 1 }
 					}
 					support = {
-						demolitions_support = { x = 0 y = 0 }
 						anti_tank_company =  { x = 0 y = 1 }
+					}
+					regimental_support = {
+						demolitions_support = { x = 0 y = 0 }
 					}
 				}
 			}
@@ -4475,13 +4484,13 @@ country_event = {
 					is_locked = no
 					regiments = {
 						militia = { x = 0 y = 0 }
+						militia = { x = 0 y = 1 }
 						militia = { x = 1 y = 0 }
+						militia = { x = 1 y = 1 }
 						militia = { x = 2 y = 0 }
-						militia = { x = 3 y = 0 }
-						militia = { x = 4 y = 0 }
-						militia = { x = 5 y = 0 }
+						militia = { x = 2 y = 1 }
 					}
-					support = {
+					regimental_support = {
 						demolitions_support = { x = 0 y = 0 }
 					}
 				}
@@ -4552,12 +4561,12 @@ country_event = {
 					is_locked = no
 					regiments = {
 						infantry = { x = 0 y = 0 }
-						infantry = { x = 1 y = 0 }
-						heavy_infantry = { x = 2 y = 0 }
-						heavy_infantry = { x = 3 y = 0 }
+						infantry = { x = 0 y = 1 }
+						heavy_infantry = { x = 1 y = 0 }
+						heavy_infantry = { x = 1 y = 1 }
 					}
-					support = {
-						anti_personnel_company = { x = 0 y = 0 }
+					regimental_support = {
+						fireteam_support = { x = 0 y = 0 }
 					}
 				}
 			}
@@ -4754,9 +4763,8 @@ country_event = {
 						infantry = { x = 0 y = 2 }
 						infantry = { x = 0 y = 3 }
 					}
-					support = {
+					regimental_support = {
 						demolitions_support = { x = 0 y = 0 }
-						anti_personnel_company =  { x = 0 y = 1 }
 					}
 				}
 				division_template = {

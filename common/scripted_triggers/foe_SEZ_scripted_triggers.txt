@@ -1,0 +1,143 @@
+#	Example:
+#
+#	example_trigger = {
+	#		tag = TEN
+	#		is_ai = no
+	#	}
+#
+#
+#	In a script file:
+#
+#	trigger = {
+	#		exampel_trigger = yes
+	#	}
+#
+
+#Princessyn Coring
+SEZ_is_coring_allowed = {
+	custom_trigger_tooltip = {
+		tooltip = SEZ_req_not_core_tt
+		any_owned_state = {
+			has_state_flag = SEZ_state_inspected_flag
+			NOT = { is_core_of = ROOT }
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = SEZ_req_compliance_tt
+		any_owned_state = {
+			has_state_flag = SEZ_state_inspected_flag
+			compliance > 39
+		}
+	}
+}
+
+# Country scope: what every upgrade of the selected district needs
+SEZ_selected_district_can_upgrade = {
+	custom_trigger_tooltip = {
+		tooltip = SEZ_req_core_tt
+		any_owned_state = {
+			has_state_flag = SEZ_state_inspected_flag
+			is_core_of = ROOT
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = SEZ_req_controlled_tt
+		any_owned_state = {
+			has_state_flag = SEZ_state_inspected_flag
+			is_fully_controlled_by = ROOT
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = SEZ_req_point_tt
+		any_owned_state = {
+			has_state_flag = SEZ_state_inspected_flag
+			check_variable = { SEZ_build_points > 0 }
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = SEZ_req_no_works_tt
+		any_owned_state = {
+			has_state_flag = SEZ_state_inspected_flag
+			NOT = { has_state_flag = SEZ_state_construction_active_flag }
+		}
+	}
+}
+
+### Severyanan Reconstruction Authority ###
+
+# State scope
+SEZ_is_princessyn_district = {
+	OR = {
+		state = 658
+		state = 151
+		state = 163
+		state = 168
+		state = 159
+		state = 677
+		state = 667
+		state = 676
+		state = 718
+		state = 720
+		state = 729
+		state = 732
+		state = 733
+	}
+}
+
+SEZ_reclamation_front_exists = {
+	FSR = {
+		exists = yes
+		has_completed_focus = FSR_sl_united_front
+		is_faction_leader = yes
+	}
+}
+
+# Country scope: no other Severyanan country is left on the mainland
+SEZ_mainland_is_united = {
+	custom_trigger_tooltip = {
+		tooltip = SEZ_mainland_is_united_tt
+		NOT = {
+			any_other_country = {
+				exists = yes
+				has_country_flag = Country_Severyana_Flag
+				NOT = {
+					tag = TSR
+					tag = NTH
+					tag = BIT
+					tag = STE
+					tag = CLK
+					tag = DON
+					tag = INF
+					tag = LGE
+					tag = SUD
+				}
+			}
+		}
+	}
+}
+
+SEZ_severyana_is_united = {
+	NOT = {
+		any_other_country = {
+			exists = yes
+			has_country_flag = Country_Severyana_Flag
+		}
+	}
+}
+
+# Country scope: owns every Princessyn district (whoever holds the whole city, SEZ at the start)
+SEZ_is_princessyn_unifier = {
+	owns_state = 658
+	owns_state = 151
+	owns_state = 163
+	owns_state = 168
+	owns_state = 159
+	owns_state = 677
+	owns_state = 667
+	owns_state = 676
+	owns_state = 718
+	owns_state = 720
+	owns_state = 729
+	owns_state = 732
+	owns_state = 733
+}

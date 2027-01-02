@@ -1,0 +1,1441 @@
+add_namespace = special_rulers
+
+#Initiate Ruler choice
+country_event = {
+	id = special_rulers.1
+	title = special_rulers.1.t
+	desc = special_rulers.1.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	trigger = { FOE_great_leader_roll_eligible = yes }
+	immediate = { FOE_mark_great_leader_roll_completed = yes }
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.1.a
+		# Multipliers instead of negative adds, so the weight can never drop to zero or below.
+		ai_chance = {
+			base = 20
+			modifier = {
+				factor = 0.5
+				is_major = yes
+			}
+			modifier = {
+				factor = 0.85
+				num_of_civilian_factories > 7
+			}
+			modifier = {
+				factor = 0.85
+				num_of_military_factories > 7
+			}
+			modifier = {
+				factor = 0.5
+				any_neighbor_country = {
+					is_ai = no
+				}
+			}
+		}
+		country_event = { id = special_rulers.2}
+		set_country_flag = hyper_aggressive_ai
+		set_country_flag = great_leader_flag
+	}
+	option = {
+		name = special_rulers.1.b
+		ai_chance = { base = 80 }
+	}
+}
+
+#Choose Ruler Rank
+country_event = {
+	id = special_rulers.2
+	title = special_rulers.2.t
+	desc = special_rulers.2.desc
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	trigger = { FOE_great_leader_roll_still_open = yes }
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.2.a
+		ai_chance = { 
+			factor = 50
+		}
+		set_country_flag = dont_change_ideology_flag
+		random_list = {
+			50 = {country_event = { id = special_rulers.3}}
+			35 = {country_event = { id = special_rulers.4}}
+			15 = {country_event = { id = special_rulers.5}}
+		}
+	}
+	
+	option = {
+		name = special_rulers.2.d
+		ai_chance = { factor = 0}
+		country_event = { id = special_rulers.3}
+	}
+	
+	option = {
+		name = special_rulers.2.b
+		ai_chance = { factor = 0}
+		country_event = { id = special_rulers.4}
+	}
+	
+	option = {
+		name = special_rulers.2.c
+		ai_chance = { factor = 0}
+		country_event = { id = special_rulers.5}
+	}
+}
+
+#Great Focus-Choice
+country_event = {
+	id = special_rulers.3
+	title = special_rulers.3.t
+	desc = special_rulers.3.desc
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	trigger = { FOE_great_leader_roll_still_open = yes }
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.3.a
+		ai_chance = { 
+			factor = 30
+		}
+		random_list = {
+			34 = {
+				add_country_leader_trait = great_leader_military_trait
+				FOE_roll_great_conqueror_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = great_leader_military_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				add_equipment_to_stockpile = { type = ballistic_equipment_2 amount = 250 producer = OWE }
+				army_experience = 100
+			}
+			33 = {
+				add_country_leader_trait = great_leader_admin_trait
+				FOE_roll_great_administrator_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = great_leader_admin_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				every_neighbor_country = {
+					limit = { NOT = { has_non_aggression_pact_with = ROOT } }
+					diplomatic_relation = {
+						country = ROOT
+						relation = non_aggression_pact
+						active = yes
+					}
+				}
+			}
+			33 = {
+				add_country_leader_trait = great_leader_industry_trait
+				FOE_roll_great_industrialist_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = great_leader_industry_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				add_offsite_building = { type = industrial_complex level = 1}
+				add_offsite_building = { type = arms_factory level = 1}
+				add_offsite_building = { type = dockyard level = 1}
+			}
+		}
+	}
+	
+	option = {
+		name = special_rulers.3.d
+		ai_chance = { factor = 0}
+		add_country_leader_trait = great_leader_military_trait
+		FOE_roll_great_conqueror_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = great_leader_military_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_2 amount = 250 producer = OWE }
+		army_experience = 100
+	}
+	
+	option = {
+		name = special_rulers.3.b
+		ai_chance = { factor = 0}
+		add_country_leader_trait = great_leader_admin_trait
+		FOE_roll_great_administrator_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = great_leader_admin_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		every_neighbor_country = {
+			limit = { NOT = { has_non_aggression_pact_with = ROOT } }
+			diplomatic_relation = {
+				country = ROOT
+				relation = non_aggression_pact
+				active = yes
+			}
+		}
+	}
+	
+	option = {
+		name = special_rulers.3.c
+		ai_chance = { factor = 0}
+		add_country_leader_trait = great_leader_industry_trait
+		FOE_roll_great_industrialist_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = great_leader_industry_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		add_offsite_building = { type = industrial_complex level = 1}
+		add_offsite_building = { type = arms_factory level = 1}
+		add_offsite_building = { type = dockyard level = 1}
+	}
+}
+
+#Legendary Focus-Choice
+country_event = {
+	id = special_rulers.4
+	title = special_rulers.4.t
+	desc = special_rulers.4.desc
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	trigger = { FOE_great_leader_roll_still_open = yes }
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.4.a
+		ai_chance = { 
+			factor = 30
+		}
+		random_list = {
+			34 = {
+				add_country_leader_trait = legendary_leader_military_trait
+				FOE_roll_legendary_conqueror_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = legendary_leader_military_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				add_equipment_to_stockpile = { type = ballistic_equipment_2 amount = 500 producer = OWE }
+				army_experience = 200
+			}
+			33 = {
+				add_country_leader_trait = legendary_leader_admin_trait
+				FOE_roll_legendary_administrator_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = legendary_leader_admin_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				every_neighbor_country = {
+					limit = { NOT = { has_non_aggression_pact_with = ROOT } }
+					diplomatic_relation = {
+						country = ROOT
+						relation = non_aggression_pact
+						active = yes
+					}
+				}
+			}
+			33 = {
+				add_country_leader_trait = legendary_leader_industry_trait
+				FOE_roll_legendary_industrialist_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = legendary_leader_industry_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				add_offsite_building = { type = industrial_complex level = 2}
+				add_offsite_building = { type = arms_factory level = 2}
+				add_offsite_building = { type = dockyard level = 2}
+			}
+		}
+	}
+	
+	option = {
+		name = special_rulers.4.d
+		ai_chance = { 
+			factor = 0
+		}
+		add_country_leader_trait = legendary_leader_military_trait
+		FOE_roll_legendary_conqueror_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = legendary_leader_military_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_2 amount = 500 producer = OWE }
+		army_experience = 200
+	}
+	
+	option = {
+		name = special_rulers.4.b
+		ai_chance = { factor = 0}
+		add_country_leader_trait = legendary_leader_admin_trait
+		FOE_roll_legendary_administrator_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = legendary_leader_admin_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+	}
+	
+	option = {
+		name = special_rulers.4.c
+		ai_chance = { factor = 0}
+		add_country_leader_trait = legendary_leader_industry_trait
+		FOE_roll_legendary_industrialist_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = legendary_leader_industry_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		add_offsite_building = { type = industrial_complex level = 2}
+		add_offsite_building = { type = arms_factory level = 2}
+		add_offsite_building = { type = dockyard level = 2}
+	}
+}
+
+#Mythic Focus-Choice
+country_event = {
+	id = special_rulers.5
+	title = special_rulers.5.t
+	desc = special_rulers.5.desc
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	trigger = { FOE_great_leader_roll_still_open = yes }
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.5.a
+		ai_chance = { 
+			factor = 30
+		}
+		random_list = {
+			34 = {
+				add_country_leader_trait = mythic_leader_military_trait
+				FOE_roll_mythic_conqueror_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = mythic_leader_military_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				add_equipment_to_stockpile = { type = ballistic_equipment_2 amount = 1000 producer = OWE }
+				army_experience = 500
+			}
+			33 = {
+				add_country_leader_trait = mythic_leader_admin_trait
+				FOE_roll_mythic_administrator_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = mythic_leader_admin_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				set_variable = { coring_cost_country_factor = -0.50 }
+				custom_effect_tooltip = FOE_25_percent_core_cost_reduction_tt
+			}
+			33 = {
+				add_country_leader_trait = mythic_leader_industry_trait
+				FOE_roll_mythic_industrialist_subclass = yes
+				every_character = {
+					limit = {
+						is_country_leader = yes
+						has_trait = mythic_leader_industry_trait
+					}
+					set_character_flag = FOE_great_leader_character
+				}
+				add_offsite_building = { type = industrial_complex level = 4}
+				add_offsite_building = { type = arms_factory level = 4}
+				add_offsite_building = { type = dockyard level = 4}
+			}
+		}
+	}
+	
+	option = {
+		name = special_rulers.5.d
+		ai_chance = { 
+			factor = 0
+		}
+		add_country_leader_trait = mythic_leader_military_trait
+		FOE_roll_mythic_conqueror_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = mythic_leader_military_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		add_equipment_to_stockpile = { type = ballistic_equipment_2 amount = 1000 producer = OWE }
+		army_experience = 500
+	}
+	
+	option = {
+		name = special_rulers.5.b
+		ai_chance = { factor = 0}
+		add_country_leader_trait = mythic_leader_admin_trait
+		FOE_roll_mythic_administrator_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = mythic_leader_admin_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		set_variable = { coring_cost_country_factor = -0.50 }
+		custom_effect_tooltip = FOE_25_percent_core_cost_reduction_tt
+	}
+	
+	option = {
+		name = special_rulers.5.c
+		ai_chance = { factor = 0}
+		add_country_leader_trait = mythic_leader_industry_trait
+		FOE_roll_mythic_industrialist_subclass = yes
+		every_character = {
+			limit = {
+				is_country_leader = yes
+				has_trait = mythic_leader_industry_trait
+			}
+			set_character_flag = FOE_great_leader_character
+		}
+		add_offsite_building = { type = industrial_complex level = 4}
+		add_offsite_building = { type = arms_factory level = 4}
+		add_offsite_building = { type = dockyard level = 4}
+	}
+}
+
+#Reactor Prophet Meltdown
+country_event = {
+	id = special_rulers.10
+	title = special_rulers.10.t
+	desc = special_rulers.10.d
+	picture = GFX_event_foe_balefire_bomb
+	is_triggered_only = yes
+	fire_only_once = no
+
+	immediate = {
+		FOE_reactor_meltdown = yes
+	}
+
+	option = {
+		name = special_rulers.10.a
+	}
+}
+
+#Dreamer in Steel Machine Uprising
+# Fires for the Dreamer whose machines rise.
+country_event = {
+	id = special_rulers.11
+	title = special_rulers.11.t
+	desc = special_rulers.11.d
+	picture = GFX_event_foe_balefire_bomb
+	is_triggered_only = yes
+	fire_only_once = no
+
+	immediate = {
+		FOE_start_machine_uprising = yes
+	}
+
+	option = {
+		name = special_rulers.11.a
+	}
+}
+
+#Debug: fire with "event special_rulers.12" to start the uprising in a random Dreamer in Steel nation.
+country_event = {
+	id = special_rulers.12
+	title = special_rulers.12.t
+	desc = special_rulers.12.d
+	picture = GFX_event_foe_balefire_bomb
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.12.a
+		trigger = {
+			any_country = { FOE_is_dreamer_in_steel = yes }
+		}
+		random_country = {
+			limit = { FOE_is_dreamer_in_steel = yes }
+			country_event = { id = special_rulers.11 }
+		}
+	}
+
+	option = {
+		name = special_rulers.12.b
+		trigger = {
+			NOT = { any_country = { FOE_is_dreamer_in_steel = yes } }
+		}
+	}
+}
+
+#Machine Uprising, stage two: every Dreamer's machines may follow suit
+country_event = {
+	id = special_rulers.13
+	title = special_rulers.13.t
+	desc = special_rulers.13.d
+	picture = GFX_event_foe_balefire_bomb
+	is_triggered_only = yes
+	fire_only_once = no
+
+	immediate = {
+		random_list = {
+			log = yes
+			50 = {
+				set_country_flag = { flag = FOE_machines_walked_out value = 1 days = 7 }
+				FOE_machine_uprising_spread = yes
+			}
+			50 = { }
+		}
+	}
+
+	option = {
+		name = special_rulers.13.a
+		trigger = { has_country_flag = FOE_machines_walked_out }
+	}
+
+	option = {
+		name = special_rulers.13.b
+		trigger = { NOT = { has_country_flag = FOE_machines_walked_out } }
+	}
+}
+
+#Machine Uprising, stage three: the machines march
+country_event = {
+	id = special_rulers.14
+	title = special_rulers.14.t
+	desc = special_rulers.14.d
+	picture = GFX_event_foe_balefire_bomb
+	is_triggered_only = yes
+	fire_only_once = no
+
+	immediate = {
+		FOE_machine_uprising_mobilisation = yes
+	}
+
+	option = {
+		name = special_rulers.14.a
+	}
+}
+
+
+#Debug: fire with "event special_rulers.16" to make our own leader a Mythic Iron Warden.
+country_event = {
+	id = special_rulers.16
+	title = special_rulers.16.t
+	desc = special_rulers.16.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.16.a
+		trigger = {
+			NOT = { has_country_leader_with_trait = mythic_leader_industry_trait }
+		}
+		# Swaps any class trait, Mythic and Multiclass included, for the Mythic Industrialist's.
+		FOE_remove_class_traits = yes
+		if = { limit = { has_country_leader_with_trait = mythic_leader_military_trait } remove_country_leader_trait = mythic_leader_military_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_admin_trait } remove_country_leader_trait = mythic_leader_admin_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_ruler_trait } remove_country_leader_trait = mythic_leader_ruler_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_exploiter_trait } remove_country_leader_trait = mythic_leader_exploiter_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_magnate_trait } remove_country_leader_trait = mythic_leader_magnate_trait }
+		add_country_leader_trait = mythic_leader_industry_trait
+		FOE_initialize_founder_of_foundries = yes
+	}
+
+	option = {
+		name = special_rulers.16.b
+		trigger = {
+			FOE_has_any_industrialist_tier = yes
+			NOT = { FOE_is_founder_of_foundries = yes }
+		}
+		FOE_initialize_founder_of_foundries = yes
+	}
+
+	# A full Foundry Stock, and Slag one month short: the next monthly tick at the cap starts Slag and Smoke.
+	option = {
+		name = special_rulers.16.c
+		trigger = {
+			FOE_is_founder_of_foundries = yes
+		}
+		set_variable = { FOE_foundry_stock = 300 }
+		set_variable = { FOE_slag_months = 2 }
+	}
+
+	option = {
+		name = special_rulers.16.e
+		trigger = {
+			NOT = { has_country_leader_with_trait = mythic_leader_exploiter_trait }
+		}
+		# Swaps any class trait, Mythic and Multiclass included, for the Exploiter's.
+		FOE_remove_class_traits = yes
+		if = { limit = { has_country_leader_with_trait = mythic_leader_military_trait } remove_country_leader_trait = mythic_leader_military_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_admin_trait } remove_country_leader_trait = mythic_leader_admin_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_industry_trait } remove_country_leader_trait = mythic_leader_industry_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_ruler_trait } remove_country_leader_trait = mythic_leader_ruler_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_magnate_trait } remove_country_leader_trait = mythic_leader_magnate_trait }
+		add_country_leader_trait = mythic_leader_exploiter_trait
+		FOE_initialize_decadent_hedonist = yes
+	}
+
+	option = {
+		name = special_rulers.16.f
+		trigger = {
+			has_country_leader_with_trait = mythic_leader_exploiter_trait
+			NOT = { FOE_is_decadent_hedonist = yes }
+		}
+		FOE_initialize_decadent_hedonist = yes
+	}
+
+	# Decadence +25 at once: squanders the factories it passes and updates the Gilded Age.
+	option = {
+		name = special_rulers.16.g
+		trigger = {
+			FOE_is_decadent_hedonist = yes
+			check_variable = { FOE_decadence < 100 }
+		}
+		add_to_variable = { FOE_decadence = 25 }
+		FOE_after_decadence_change = yes
+	}
+
+	# As if our leader had left: the gifted factories go, and above 50 Decadence The Hangover begins.
+	option = {
+		name = special_rulers.16.k
+		trigger = {
+			FOE_is_decadent_hedonist = yes
+		}
+		remove_country_leader_trait = FOE_decadent_hedonist_trait
+		var:country_leader = { clr_character_flag = FOE_decadent_hedonist_character }
+		FOE_update_decadent_hedonist = yes
+	}
+
+	option = {
+		name = special_rulers.16.h
+		trigger = {
+			NOT = { has_country_leader_with_trait = mythic_leader_ruler_trait }
+		}
+		# Swaps any class trait, Mythic included, for the Ruler's.
+		FOE_remove_class_traits = yes
+		if = { limit = { has_country_leader_with_trait = mythic_leader_military_trait } remove_country_leader_trait = mythic_leader_military_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_admin_trait } remove_country_leader_trait = mythic_leader_admin_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_industry_trait } remove_country_leader_trait = mythic_leader_industry_trait }
+		add_country_leader_trait = mythic_leader_ruler_trait
+		FOE_initialize_just_monarch = yes
+	}
+
+	# Without a General candidate the Monarch aborts at once and the Ruler subclass is rerolled.
+	option = {
+		name = special_rulers.16.i
+		trigger = {
+			has_country_leader_with_trait = mythic_leader_ruler_trait
+			NOT = { FOE_is_just_monarch = yes }
+		}
+		FOE_initialize_just_monarch = yes
+	}
+
+	# Bestow Honours becomes available now.
+	option = {
+		name = special_rulers.16.j
+		trigger = {
+			FOE_is_just_monarch = yes
+			has_country_flag = FOE_honours_cooldown
+		}
+		clr_country_flag = FOE_honours_cooldown
+	}
+
+	# Breaks the bond as a leader change would, without the 180-day wait: the next weekly update picks a new General.
+	option = {
+		name = special_rulers.16.l
+		trigger = {
+			FOE_is_just_monarch = yes
+			has_variable = FOE_loyal_general
+		}
+		FOE_break_sworn_bond = yes
+		clr_country_flag = FOE_monarch_repick_delay
+	}
+}
+
+#Diplomatic Parasite, Mythic: a neighbour is goaded. ROOT is the neighbour, FROM the Parasite.
+country_event = {
+	id = special_rulers.17
+	title = special_rulers.17.t
+	desc = special_rulers.17.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.17.a
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 0.25
+				check_variable = { num_of_factories > FROM.num_of_factories }
+			}
+		}
+		add_dynamic_modifier = { modifier = FOE_goaded_modifier }
+		set_variable = { FOE_goaded_by = FROM }
+		FROM = { country_event = { id = special_rulers.19 } }
+	}
+
+	option = {
+		name = special_rulers.17.b
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 3
+				check_variable = { num_of_factories > FROM.num_of_factories }
+			}
+			modifier = {
+				factor = 0.25
+				check_variable = { num_of_factories < FROM.num_of_factories }
+			}
+		}
+		declare_war_on = {
+			target = FROM
+			type = annex_everything
+		}
+		FROM = {
+			add_dynamic_modifier = { modifier = FOE_provoked_modifier days = 100 }
+			country_event = { id = special_rulers.18 }
+		}
+	}
+}
+
+#Diplomatic Parasite: the goaded neighbour took the bait
+country_event = {
+	id = special_rulers.18
+	title = special_rulers.18.t
+	desc = special_rulers.18.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.18.a
+	}
+}
+
+#Diplomatic Parasite: the goaded neighbour backed down
+country_event = {
+	id = special_rulers.19
+	title = special_rulers.19.t
+	desc = special_rulers.19.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.19.a
+	}
+}
+
+#Merchant Prince: the payments for a purchased state end, and the seller's offsite factories go with them.
+country_event = {
+	id = special_rulers.20
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		while_loop_effect = {
+			limit = { check_variable = { FOE_purchase_receipts > 0 } }
+			add_offsite_building = { type = industrial_complex level = -1 }
+			subtract_from_variable = { FOE_purchase_receipts = 1 }
+		}
+		clear_variable = FOE_purchase_receipts
+	}
+}
+
+#Blackout Opportunist: the black-market payments end, and the offsite factories go with them.
+country_event = {
+	id = special_rulers.21
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		while_loop_effect = {
+			limit = { check_variable = { FOE_black_market_factories > 0 } }
+			add_offsite_building = { type = industrial_complex level = -1 }
+			subtract_from_variable = { FOE_black_market_factories = 1 }
+		}
+		clear_variable = FOE_black_market_factories
+	}
+}
+
+#Voice of the Machine: the Priority runs out and the Mainframe assigns the next.
+country_event = {
+	id = special_rulers.22
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		FOE_is_voice_of_the_machine = yes
+		NOT = { has_country_flag = FOE_voice_priority_timer }
+	}
+
+	immediate = {
+		clr_country_flag = FOE_voice_petitioned
+		FOE_assign_voice_priority = yes
+	}
+}
+
+# Dedicated non-destructive debug menu: use a leader without an existing subclass.
+# event special_rulers.23
+country_event = {
+    id = special_rulers.23
+    title = special_rulers.23.t
+    desc = special_rulers.23.d
+    picture = GFX_event_NCR_startup
+    is_triggered_only = yes
+    fire_only_once = no
+
+    option = {
+        name = special_rulers.23.a
+        trigger = {
+            has_global_flag = FOE_campaign_great_leaders_enabled
+            NOT = { has_country_flag = FOE_march_committed }
+            var:country_leader = { NOT = { has_character_flag = FOE_great_leader_character } }
+        }
+        FOE_remove_class_traits = yes
+        add_country_leader_trait = great_leader_military_trait
+        FOE_initialize_long_march = yes
+    }
+    option = {
+        name = special_rulers.23.b
+        trigger = {
+            has_global_flag = FOE_campaign_great_leaders_enabled
+            NOT = { has_country_flag = FOE_march_committed }
+            var:country_leader = { NOT = { has_character_flag = FOE_great_leader_character } }
+        }
+        FOE_remove_class_traits = yes
+        add_country_leader_trait = legendary_leader_military_trait
+        FOE_initialize_long_march = yes
+    }
+    option = {
+        name = special_rulers.23.c
+        trigger = {
+            has_global_flag = FOE_campaign_great_leaders_enabled
+            NOT = { has_country_flag = FOE_march_committed }
+            var:country_leader = { NOT = { has_character_flag = FOE_great_leader_character } }
+        }
+        FOE_remove_class_traits = yes
+        add_country_leader_trait = mythic_leader_military_trait
+        FOE_initialize_long_march = yes
+    }
+    option = {
+        name = special_rulers.23.e
+        trigger = { FOE_is_lord_of_the_long_march = yes }
+        FOE_update_long_march = yes
+    }
+    option = {
+        name = special_rulers.23.f
+        trigger = { FOE_is_lord_of_the_long_march = yes }
+        add_political_power = 100
+    }
+    # Hands over the next waypoint at peace, as a peace deal would. The weekly update then moves the camp.
+    option = {
+        name = special_rulers.23.g
+        trigger = {
+            FOE_is_lord_of_the_long_march = yes
+            check_variable = { FOE_march_phase = 1 }
+            has_war = no
+            var:FOE_march_next = { NOT = { is_owned_by = ROOT } }
+        }
+        var:FOE_march_next = { transfer_state_to = ROOT }
+    }
+    option = { name = special_rulers.23.close }
+}
+
+#Deep Mine Sovereign: what the shaft found. Human players only.
+country_event = {
+	id = special_rulers.24
+	title = special_rulers.24.t
+	desc = { text = special_rulers.24.d_metal trigger = { check_variable = { FOE_mine_last_find = 1 } } }
+	desc = { text = special_rulers.24.d_energy trigger = { check_variable = { FOE_mine_last_find = 2 } } }
+	desc = { text = special_rulers.24.d_water trigger = { check_variable = { FOE_mine_last_find = 3 } } }
+	desc = { text = special_rulers.24.d_composites trigger = { check_variable = { FOE_mine_last_find = 4 } } }
+	desc = { text = special_rulers.24.d_circuitry trigger = { check_variable = { FOE_mine_last_find = 5 } } }
+	desc = { text = special_rulers.24.d_advanced trigger = { check_variable = { FOE_mine_last_find = 6 } } }
+	desc = { text = special_rulers.24.d_crystals trigger = { check_variable = { FOE_mine_last_find = 7 } } }
+	desc = { text = special_rulers.24.d_dry trigger = { check_variable = { FOE_mine_last_find = 0 } } }
+	desc = { text = special_rulers.24.d_cave_in trigger = { check_variable = { FOE_mine_last_find = -1 } } }
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.24.a
+	}
+}
+
+#Just Monarch: a human neighbour is offered elevation. ROOT is the human, FROM the Monarch.
+# The Monarch's weekly update aborts it once the offer is declined or its 30 days run out.
+country_event = {
+	id = special_rulers.25
+	title = special_rulers.25.t
+	desc = special_rulers.25.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.25.a
+		clr_country_flag = FOE_elevation_offer_pending
+		if = {
+			limit = {
+				FROM = {
+					FOE_is_just_monarch = yes
+					has_country_flag = FOE_monarch_offer_pending
+					has_variable = FOE_monarch_offer_target
+					var:FOE_monarch_offer_target = { tag = ROOT }
+				}
+				NOT = { FOE_is_bonded = yes }
+				FOE_offer_answer_still_valid = yes
+				# The Monarch's faction rule, as at the choice.
+				if = {
+					limit = { FROM = { is_in_faction = yes } }
+					is_in_faction_with = FROM
+				}
+				else = {
+					is_in_faction = no
+					is_subject = no
+				}
+			}
+			set_variable = { FOE_general_monarch = FROM }
+			FOE_make_loyal_general = yes
+		}
+		else = {
+			custom_effect_tooltip = special_rulers.25.expired_tt
+		}
+	}
+	option = {
+		name = special_rulers.25.b
+		clr_country_flag = FOE_elevation_offer_pending
+		# An old event must not cancel a newer offer made to someone else.
+		FROM = {
+			if = {
+				limit = {
+					has_variable = FOE_monarch_offer_target
+					var:FOE_monarch_offer_target = { tag = ROOT }
+				}
+				clr_country_flag = FOE_monarch_offer_pending
+			}
+		}
+	}
+}
+
+#Retired: the Royal Endowment used to end here. It is now counted down by FOE_update_loyal_general and reclaimed on
+# release. Kept as a no-op so copies still pending in older saves cannot take factories away.
+country_event = {
+	id = special_rulers.26
+	hidden = yes
+	is_triggered_only = yes
+}
+
+#Just Monarch: a human General is summoned to war. ROOT is the General, FROM the Monarch.
+country_event = {
+	id = special_rulers.27
+	title = special_rulers.27.t
+	desc = special_rulers.27.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.27.a
+		FROM = { FOE_summon_loyal_general = yes }
+	}
+	option = {
+		name = special_rulers.27.b
+		add_stability = -0.15
+	}
+}
+
+#DEBUG: Nemesis menu (console "event special_rulers.28"). Debug paths skip the roll gate.
+country_event = {
+	id = special_rulers.28
+	title = special_rulers.28.t
+	desc = special_rulers.28.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	# Swaps any class trait, Mythic included, for Great Conqueror, so the victory rank-up can be seen.
+	# Needs a bordering AI Rival candidate; without one the log says "found no Rival" and nothing else happens.
+	option = {
+		name = special_rulers.28.a
+		trigger = {
+			NOT = { FOE_has_active_reckoning = yes }
+			NOT = { FOE_is_nemesis = yes }
+		}
+		FOE_remove_class_traits = yes
+		if = { limit = { has_country_leader_with_trait = mythic_leader_military_trait } remove_country_leader_trait = mythic_leader_military_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_admin_trait } remove_country_leader_trait = mythic_leader_admin_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_industry_trait } remove_country_leader_trait = mythic_leader_industry_trait }
+		add_country_leader_trait = great_leader_military_trait
+		FOE_initialize_nemesis = yes
+	}
+
+	option = {
+		name = special_rulers.28.b
+		trigger = { FOE_is_preparing_for_reckoning = yes }
+		set_variable = { FOE_nemesis_preparation = 20 }
+	}
+
+	# Day 800 now: the pact ends, war is declared (or a draw is called) and Preparation is spent.
+	option = {
+		name = special_rulers.28.c
+		trigger = { FOE_is_preparing_for_reckoning = yes }
+		FOE_nemesis_reckoning_due = yes
+	}
+
+	# As if the Rival had capitulated, then a white peace ends the war. The weekly update then resolves both sides:
+	# we win, and the Rival survives as the loser.
+	option = {
+		name = special_rulers.28.e
+		trigger = {
+			FOE_has_active_reckoning = yes
+			has_country_flag = FOE_nemesis_war_started
+			has_war_with = var:FOE_nemesis_rival
+		}
+		set_country_flag = FOE_nemesis_rival_fell
+		var:FOE_nemesis_rival = {
+			set_country_flag = FOE_nemesis_we_fell
+			PREV = { white_peace = PREV }
+		}
+	}
+
+	# Every Rival state becomes ours, so the Rival is gone. Next week we win; a Mythic victor cores them.
+	option = {
+		name = special_rulers.28.f
+		trigger = {
+			FOE_has_active_reckoning = yes
+			has_country_flag = FOE_nemesis_war_started
+			var:FOE_nemesis_rival = { exists = yes }
+		}
+		var:FOE_nemesis_rival = {
+			every_owned_state = { transfer_state_to = ROOT }
+		}
+	}
+
+	# One Conqueror rank up (Great, Legendary, Mythic), e.g. to test a Mythic victor's cores.
+	option = {
+		name = special_rulers.28.g
+		trigger = {
+			FOE_is_nemesis = yes
+			NOT = { has_country_leader_with_trait = mythic_leader_military_trait }
+		}
+		FOE_nemesis_rank_up = yes
+		FOE_update_nemesis_rank = yes
+	}
+
+	# Runs this week's update now instead of waiting.
+	option = {
+		name = special_rulers.28.h
+		trigger = { FOE_has_active_reckoning = yes }
+		FOE_update_nemesis = yes
+	}
+
+	option = { name = special_rulers.28.close }
+}
+
+#Industrial Consortium: a human neighbour is offered the charter. ROOT is the human, FROM the Chairman.
+# The Chairman's monthly update treats a declined or expired offer as "no Partner" and tries again in 180 days.
+country_event = {
+	id = special_rulers.29
+	title = special_rulers.29.t
+	desc = special_rulers.29.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.29.a
+		clr_country_flag = FOE_elevation_offer_pending
+		if = {
+			limit = {
+				FROM = {
+					FOE_is_consortium_chairman = yes
+					has_country_flag = FOE_consortium_offer_pending
+					has_variable = FOE_consortium_offer_target
+					var:FOE_consortium_offer_target = { tag = ROOT }
+				}
+				NOT = { FOE_is_bonded = yes }
+				FOE_offer_answer_still_valid = yes
+				is_subject = no
+			}
+			set_variable = { FOE_consortium_other = FROM }
+			FOE_make_consortium_partner = yes
+		}
+		else = {
+			custom_effect_tooltip = special_rulers.29.expired_tt
+		}
+	}
+	option = {
+		name = special_rulers.29.b
+		clr_country_flag = FOE_elevation_offer_pending
+		# An old event must not cancel a newer offer made to someone else.
+		FROM = {
+			if = {
+				limit = {
+					has_variable = FOE_consortium_offer_target
+					var:FOE_consortium_offer_target = { tag = ROOT }
+				}
+				clr_country_flag = FOE_consortium_offer_pending
+			}
+		}
+	}
+}
+
+#Industrial Consortium: a merger is proposed. ROOT is asked, FROM proposes. Accepting integrates ROOT into FROM, as
+# the Unifier absorbs a nation: its states arrive as cores. FROM's leader rises one Industrialist rank.
+country_event = {
+	id = special_rulers.30
+	title = special_rulers.30.t
+	desc = special_rulers.30.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.30.a
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 3
+				check_variable = { num_owned_states < FROM.num_owned_states }
+			}
+			modifier = {
+				factor = 0.2
+				check_variable = { num_owned_states > FROM.num_owned_states }
+			}
+		}
+		# Annexation cannot be undone: the proposal only stands while the two are still each other's charter
+		# partners, at peace, and sharing a border.
+		if = {
+			limit = {
+				FROM = {
+					exists = yes
+					has_variable = FOE_consortium_other
+					var:FOE_consortium_other = { tag = ROOT }
+					NOT = { has_war_with = ROOT }
+					is_neighbor_of = ROOT
+				}
+				has_variable = FOE_consortium_other
+				var:FOE_consortium_other = { tag = FROM }
+			}
+			FROM = {
+				FOE_industrialist_rank_up = yes
+				FOE_update_consortium_rank = yes
+				log = "FOE_CONSORTIUM [THIS.GetTag] merged with [PREV.GetTag]"
+			}
+			every_owned_state = { add_core_of = FROM }
+			FROM = { annex_country = { target = PREV transfer_troops = yes } }
+		}
+		else = {
+			custom_effect_tooltip = special_rulers.30.expired_tt
+		}
+	}
+	option = {
+		name = special_rulers.30.b
+		ai_chance = { base = 50 }
+		FROM = {
+			if = {
+				limit = { is_ai = no }
+				country_event = { id = special_rulers.31 }
+			}
+		}
+	}
+}
+
+#Industrial Consortium: a human's merger proposal was turned down. ROOT is the proposer, FROM the other side.
+country_event = {
+	id = special_rulers.31
+	title = special_rulers.31.t
+	desc = special_rulers.31.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.31.a
+	}
+}
+
+#DEBUG: Industrial Consortium menu (console "event special_rulers.32"). Debug paths skip the roll gate.
+country_event = {
+	id = special_rulers.32
+	title = special_rulers.32.t
+	desc = special_rulers.32.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	# Swaps any class trait, Mythic and Multiclass included, for Great Industrialist, so promotions can be seen.
+	# Needs a bordering candidate; without one the log says "found no Partner" and the Chairman waits 180 days.
+	option = {
+		name = special_rulers.32.a
+		trigger = {
+			NOT = { has_country_flag = FOE_consortium_chairman_country }
+			NOT = { has_variable = FOE_consortium_other }
+		}
+		FOE_remove_class_traits = yes
+		if = { limit = { has_country_leader_with_trait = mythic_leader_military_trait } remove_country_leader_trait = mythic_leader_military_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_admin_trait } remove_country_leader_trait = mythic_leader_admin_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_industry_trait } remove_country_leader_trait = mythic_leader_industry_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_ruler_trait } remove_country_leader_trait = mythic_leader_ruler_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_exploiter_trait } remove_country_leader_trait = mythic_leader_exploiter_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_magnate_trait } remove_country_leader_trait = mythic_leader_magnate_trait }
+		add_country_leader_trait = great_leader_industry_trait
+		FOE_initialize_consortium_chairman = yes
+	}
+
+	# Three ventures at once, on both sides, and the promotion a third venture brings.
+	option = {
+		name = special_rulers.32.b
+		trigger = { FOE_has_valid_consortium = yes }
+		add_to_variable = { FOE_consortium_ventures = 3 }
+		var:FOE_consortium_other = { set_variable = { FOE_consortium_ventures = PREV.FOE_consortium_ventures } }
+		FOE_consortium_promote_partner = yes
+	}
+
+	# Ten ventures on both sides: Propose Merger becomes visible (if this side has not proposed yet).
+	option = {
+		name = special_rulers.32.c
+		trigger = {
+			FOE_has_valid_consortium = yes
+			check_variable = { FOE_consortium_ventures < 10 }
+		}
+		set_variable = { FOE_consortium_ventures = 10 }
+		var:FOE_consortium_other = { set_variable = { FOE_consortium_ventures = 10 } }
+	}
+
+	# This month's update now: Shared Supply, the Common Market, suspension and breaks.
+	option = {
+		name = special_rulers.32.e
+		trigger = {
+			OR = {
+				has_country_flag = FOE_consortium_chairman_country
+				has_variable = FOE_consortium_other
+			}
+		}
+		FOE_update_consortium = yes
+	}
+
+	# Ends the charter for both sides, as a break would. A Chairman then waits 180 days for a new Partner.
+	option = {
+		name = special_rulers.32.f
+		trigger = { has_variable = FOE_consortium_other }
+		var:FOE_consortium_other = {
+			if = {
+				limit = { exists = yes }
+				FOE_end_consortium = yes
+			}
+		}
+		FOE_end_consortium = yes
+	}
+
+	# Our leader rises one Industrialist rank, e.g. to a Mythic Chairman for the Common Market.
+	option = {
+		name = special_rulers.32.g
+		trigger = {
+			FOE_has_any_industrialist_tier = yes
+			NOT = { has_country_leader_with_trait = mythic_leader_industry_trait }
+		}
+		FOE_industrialist_rank_up = yes
+		FOE_update_consortium_rank = yes
+	}
+
+	option = { name = special_rulers.32.close }
+}
+
+#Mentor and Heir: a human neighbour is offered to become the Heir. ROOT is the human, FROM the Mentor.
+# The Mentor's monthly update treats a declined or expired offer as "no Heir" and tries again in 180 days.
+country_event = {
+	id = special_rulers.33
+	title = special_rulers.33.t
+	desc = special_rulers.33.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.33.a
+		clr_country_flag = FOE_elevation_offer_pending
+		if = {
+			limit = {
+				FROM = {
+					FOE_is_mentor = yes
+					has_country_flag = FOE_mentor_offer_pending
+					has_variable = FOE_mentor_offer_target
+					var:FOE_mentor_offer_target = { tag = ROOT }
+					FOE_has_free_mentorship_slot = yes
+				}
+				NOT = { FOE_is_bonded = yes }
+				FOE_offer_answer_still_valid = yes
+				is_subject = no
+			}
+			set_variable = { FOE_heir_mentor = FROM }
+			FOE_make_heir = yes
+		}
+		else = {
+			custom_effect_tooltip = special_rulers.33.expired_tt
+		}
+	}
+	option = {
+		name = special_rulers.33.b
+		clr_country_flag = FOE_elevation_offer_pending
+		# An old event must not cancel a newer offer made to someone else.
+		FROM = {
+			if = {
+				limit = {
+					has_variable = FOE_mentor_offer_target
+					var:FOE_mentor_offer_target = { tag = ROOT }
+				}
+				clr_country_flag = FOE_mentor_offer_pending
+			}
+		}
+	}
+}
+
+#Mentor and Heir: the Mentor has fallen. ROOT is the human Heir, FROM the former Mentor's nation.
+country_event = {
+	id = special_rulers.34
+	title = special_rulers.34.t
+	desc = special_rulers.34.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = special_rulers.34.a
+	}
+}
+
+#DEBUG: Mentor and Heir menu (console "event special_rulers.35"). Debug paths skip the roll gate.
+country_event = {
+	id = special_rulers.35
+	title = special_rulers.35.t
+	desc = special_rulers.35.d
+	picture = GFX_event_NCR_startup
+	is_triggered_only = yes
+	fire_only_once = no
+
+	# Swaps any class trait, Mythic and Multiclass included, for the Magnate's, then picks an Heir.
+	# Needs a bordering candidate and a free research group; otherwise the log says why and the Mentor waits 180 days.
+	option = {
+		name = special_rulers.35.a
+		trigger = {
+			NOT = { FOE_is_mentor = yes }
+			NOT = { has_variable = FOE_mentor_heir }
+		}
+		FOE_remove_class_traits = yes
+		if = { limit = { has_country_leader_with_trait = mythic_leader_military_trait } remove_country_leader_trait = mythic_leader_military_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_admin_trait } remove_country_leader_trait = mythic_leader_admin_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_industry_trait } remove_country_leader_trait = mythic_leader_industry_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_ruler_trait } remove_country_leader_trait = mythic_leader_ruler_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_exploiter_trait } remove_country_leader_trait = mythic_leader_exploiter_trait }
+		if = { limit = { has_country_leader_with_trait = mythic_leader_magnate_trait } remove_country_leader_trait = mythic_leader_magnate_trait }
+		add_country_leader_trait = mythic_leader_magnate_trait
+		FOE_initialize_mentor = yes
+	}
+
+	option = {
+		name = special_rulers.35.b
+		trigger = {
+			FOE_has_valid_mentorship = yes
+			check_variable = { FOE_mentor_legacy < 1 }
+		}
+		add_to_variable = { FOE_mentor_legacy = 0.25 }
+		FOE_after_legacy_change = yes
+	}
+
+	option = {
+		name = special_rulers.35.c
+		trigger = { FOE_has_valid_mentorship = yes }
+		set_variable = { FOE_mentor_legacy = 1 }
+		FOE_after_legacy_change = yes
+	}
+
+	# As if our leader had left office before graduation: the Heir inherits everything and gets Avenge the Mentor.
+	option = {
+		name = special_rulers.35.e
+		trigger = {
+			FOE_is_mentor = yes
+			has_variable = FOE_mentor_heir
+		}
+		remove_country_leader_trait = FOE_mentor_trait
+		var:country_leader = { clr_character_flag = FOE_mentor_character }
+		FOE_mentor_falls = yes
+	}
+
+	# This month's update now, for us and for the other side.
+	option = {
+		name = special_rulers.35.f
+		trigger = {
+			OR = {
+				FOE_is_mentor = yes
+				has_variable = FOE_mentor_heir
+				has_variable = FOE_heir_mentor
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					FOE_is_mentor = yes
+					has_variable = FOE_mentor_heir
+				}
+			}
+			FOE_update_mentor = yes
+			if = {
+				limit = { has_variable = FOE_mentor_heir }
+				var:FOE_mentor_heir = { FOE_update_heir = yes }
+			}
+		}
+		else = {
+			FOE_update_heir = yes
+		}
+	}
+
+	# Safety valve while testing: marks all five research groups free again. It does not remove anyone from a group.
+	option = {
+		name = special_rulers.35.g
+		clr_global_flag = FOE_mentorship_slot_1
+		clr_global_flag = FOE_mentorship_slot_2
+		clr_global_flag = FOE_mentorship_slot_3
+		clr_global_flag = FOE_mentorship_slot_4
+		clr_global_flag = FOE_mentorship_slot_5
+	}
+
+	option = { name = special_rulers.35.close }
+}

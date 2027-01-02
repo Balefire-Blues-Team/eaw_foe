@@ -1,0 +1,959 @@
+add_namespace = flavour
+
+country_event = {
+ 	id = flavour.1
+ 	title = flavour.1.t
+ 	desc = flavour.1.d
+	picture = GFX_event_test
+
+	trigger = {
+		tag = TMS
+		has_war = no
+		has_government = visionary
+		num_of_civilian_factories > 4
+		NOT = { has_country_leader = { character = TMS_char_dawnlight } }
+	}
+ 	fire_only_once = yes
+
+	option = {
+		name = flavour.1.a
+		ai_chance = { factor = 20}
+		add_ideas = TMS_gold_dawn_society_1
+		custom_effect_tooltip = TMS_gold_dawn_society_no_backsies_tt
+		hidden_effect = {
+			DEP = {
+				country_event = flavour.2
+			}
+			TFL = {
+				country_event = flavour.2
+			}
+			VOI = {
+				country_event = flavour.2
+			}
+			country_event = { id = flavour.3 days = 300}
+		}
+	}
+	option = {
+		name = flavour.1.b
+		ai_chance = { factor = 80}
+		
+	}
+}
+
+country_event = {
+ 	id = flavour.2
+ 	title = flavour.2.t
+ 	desc = flavour.2.d
+	picture = GFX_event_test
+
+	is_triggered_only = yes
+ 	fire_only_once = no
+
+	option = {
+		name = flavour.2.a
+		ai_chance = { factor = 50}
+		add_ideas = TMS_gold_dawn_society_1
+		hidden_effect = {
+			country_event = { id = flavour.4 days = 365}
+		}
+	}
+}
+
+country_event = {
+ 	id = flavour.3
+ 	title = flavour.3.t
+ 	desc = flavour.3.d
+	picture = GFX_event_test
+
+	is_triggered_only = yes
+ 	fire_only_once = yes
+
+	option = {
+		name = flavour.3.a
+		ai_chance = { factor = 50}
+		swap_ideas = {remove_idea = TMS_gold_dawn_society_1 add_idea = TMS_gold_dawn_society_2 }
+		hidden_effect = {
+			country_event = { id = flavour.5 days = 365}
+		}
+	}
+}
+
+country_event = {
+ 	id = flavour.4
+ 	title = flavour.4.t
+ 	desc = flavour.4.d
+	picture = GFX_event_test
+
+	is_triggered_only = yes
+ 	fire_only_once = no
+
+	option = {
+		name = flavour.4.a
+		ai_chance = { factor = 60}
+		swap_ideas = {remove_idea = TMS_gold_dawn_society_1 add_idea = TMS_gold_dawn_society_2 }
+		custom_effect_tooltip = TMS_gold_dawn_society_warning_tt
+	}
+	
+	option = {
+		name = flavour.4.b
+		ai_chance = { factor = 40}
+		remove_ideas = TMS_gold_dawn_society_1
+	}
+}
+
+country_event = {
+ 	id = flavour.5
+ 	title = flavour.5.t
+ 	desc = flavour.5.d
+	picture = GFX_event_test
+
+	is_triggered_only = yes
+ 	fire_only_once = yes
+
+	option = {
+		name = flavour.5.a
+		ai_chance = { factor = 50}
+		set_cosmetic_tag = TMS_golden_dawn_cosm
+		set_nationality = {
+			target_country = TMS
+			character = GDS_char_wayfarer
+		}
+		set_nationality = {
+			target_country = TMS
+			character = GDS_char_thoughtguide
+		}
+		set_nationality = {
+			target_country = TMS
+			character = GDS_char_truthwatcher
+		}
+		set_nationality = {
+			target_country = TMS
+			character = GDS_char_dawneater
+		}
+		add_ideas = GDS_char_wayfarer_token
+		add_ideas = GDS_char_thoughtguide_token
+		add_ideas = GDS_char_truthwatcher_token
+		add_ideas = GDS_char_dawneater_token
+		add_ideas = limited_conscription
+		add_ideas = tot_economic_mobilisation
+		add_ideas = outsider_law_batallions
+		add_ideas = training_law_mercenaries
+		add_ideas = officer_law_professional_mercenaries
+		add_ideas = limited_exports
+		add_ideas = chems_banned
+		add_ideas = closed_borders
+		add_ideas = political_effort_censorship
+		hidden_effect = {
+			leave_faction = yes
+			add_country_leader_role = {
+				character = TMS_char_dawnlight
+				promote_leader = yes
+				country_leader={
+					desc=""
+					ideology=uniter
+					expire="1965.1.1.1"
+					traits = {
+						cult_leader_trait
+					}
+				}
+			}
+			add_popularity = {
+				ideology = visionary
+				popularity = 1
+			}
+			set_country_flag = TMS_golden_dawn_flag
+		}
+		set_politics = { ruling_party = visionary elections_allowed = no }
+		IF = {
+			limit = {DEP = {has_idea = TMS_gold_dawn_society_2}}
+			annex_country = { target = DEP transfer_troops = yes }
+		}
+		ELSE = {
+			declare_war_on = { 
+				type = annex_everything 
+				target = DEP 
+			}
+		}
+		Core_original_DEP = yes
+		IF = {
+			limit = {TFL = {has_idea = TMS_gold_dawn_society_2}}
+			annex_country = { target = TFL transfer_troops = yes }
+		}
+		ELSE = {
+			declare_war_on = { 
+				type = annex_everything 
+				target = TFL 
+			}
+		}
+		Core_original_TFL = yes
+		IF = {
+			limit = {VOI = {has_idea = TMS_gold_dawn_society_2}}
+			annex_country = { target = VOI transfer_troops = yes }
+		}
+		ELSE = {
+			declare_war_on = { 
+				type = annex_everything 
+				target = VOI 
+			}
+		}
+		Core_original_VOI = yes
+		
+	}
+}
+
+# Wraiths: the Nightwraiths offer to take over the gang. Fired 50 days after focus GR_our_boss.
+country_event = {
+	id = flavour.6
+	title = flavour.6.t
+	desc = flavour.6.d
+	picture = GFX_event_test
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# the Boss stays in charge: the Wraiths keep the generic raider tree
+	option = {
+		name = flavour.6.a
+		ai_chance = {
+			factor = 30
+		}
+		add_stability = 0.10
+	}
+
+	# the Nightwraiths take over: Winter Fox leads, and the Nightwraith branch is added to the focus tree
+	option = {
+		name = flavour.6.b
+		ai_chance = {
+			factor = 70
+		}
+		set_country_flag = WRA_expert_movement_flag
+		set_politics = {
+			ruling_party = visionary
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = visionary
+			popularity = 0.30
+		}
+		army_experience = 25
+		custom_effect_tooltip = WRA_nightwraith_branch_tt
+		hidden_effect = {
+			load_focus_tree = {
+				tree = genraiders_wra
+				keep_completed = yes
+			}
+		}
+	}
+}
+
+country_event = {
+	id = flavour.7
+	title = flavour.7.t
+	desc = flavour.7.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.7.a
+	   ai_chance = { factor = 60}
+	   set_country_flag = VOI_experienced_blight_flag
+	   add_stability = -0.02
+   	}
+}
+
+country_event = {
+	id = flavour.8
+	title = flavour.8.t
+	desc = flavour.8.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		check_variable = {
+			blight_percent > 7
+		}
+	}
+  	option = {
+	   name = flavour.8.a
+	   ai_chance = { factor = 60}
+		custom_effect_tooltip = VOI_ecrish_a_tt
+	   	subtract_from_variable = {
+			var = blight_percent
+			value = 3
+			}
+   	}
+	   option = {
+		name = flavour.8.b
+		ai_chance = { factor = 40}
+		custom_effect_tooltip = VOI_ecrish_b_tt	
+		add_political_power = -50
+			add_stability = -0.04
+			add_to_variable = {
+				var = blight_percent
+				value = 5
+				}
+			hidden_effect = {
+				set_country_flag = VOI_blightstudies_1
+			}
+		}
+}
+
+country_event = {
+	id = flavour.9
+	title = flavour.9.t
+	desc = flavour.9.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		check_variable = {
+			blight_percent > 24
+		}
+		tag = VOI
+	}
+  	option = {
+	   name = flavour.9.a
+	   ai_chance = { factor = 60}
+		custom_effect_tooltip = VOI_blightspeed_increase_tt
+	   	add_to_variable = {
+			var = blight_strength
+			value = 1
+			}
+		hidden_effect = {
+			country_event = { id = flavour.16 days = 250 }
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.10
+	title = flavour.10.t
+	desc = flavour.10.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		tag = VOI
+		date > 1236.03.01
+	}
+  	option = {
+	   name = flavour.10.a
+	   ai_chance = { factor = 60}
+		custom_effect_tooltip = VOI_blight_increase_6_tt
+	   	add_to_variable = {
+			var = blight_percent
+			value = 6
+			}
+		hidden_effect = {
+			IF = {
+				limit = {
+					NOT = { has_country_flag = VOI_blightstudies_1 }
+				}
+				country_event = { id = flavour.15 days = 100 }
+			}
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.11
+	title = flavour.11.t
+	desc = flavour.11.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		tag = VOI
+		date > 1236.05.01
+		has_country_flag = VOI_blightstudies_1
+	}
+  	option = {
+	   name = flavour.11.a
+	   ai_chance = { factor = 40}
+		custom_effect_tooltip = VOI_progress_a_tt
+	   	add_to_variable = {
+			var = blight_percent
+			value = -3
+			}
+   	}
+	option = {
+		name = flavour.11.b
+		ai_chance = { factor = 90}
+		custom_effect_tooltip = VOI_progress_b_tt
+			add_to_variable = {
+			 var = blight_percent
+			 value = 6
+			}
+		add_political_power = -50
+		add_stability = -0.05
+		hidden_effect = {
+			country_event = { id = flavour.12 days = 120 }
+		}
+	}
+}
+
+country_event = {
+	id = flavour.12
+	title = flavour.12.t
+	desc = flavour.12.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.12.a
+	   ai_chance = { factor = 20}
+		custom_effect_tooltip = VOI_progress_a_tt
+	   	add_to_variable = {
+			var = blight_percent
+			value = -3
+			}
+		add_stability = 0.10
+		add_political_power = 100
+		add_manpower = -15
+   	}
+	option = {
+		name = flavour.12.b
+		ai_chance = { factor = 180}
+		custom_effect_tooltip = VOI_synthesis_b_tt
+			add_to_variable = {
+			 var = blight_percent
+			 value = 15
+			}
+		add_stability = -0.15
+		add_political_power = -200
+		add_ideas = VOI_synthesis_project_idea
+		hidden_effect = {
+			set_country_flag = { flag = VOI_synthesis_funding_flag days = 365 }
+		}
+	}
+}
+
+country_event = {
+	id = flavour.13
+	title = flavour.13.t
+	desc = flavour.13.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		tag = VOI
+		has_idea = VOI_synthesis_project_idea
+		NOT = {
+			has_country_flag = VOI_synthesis_funding_flag
+		}
+		check_variable = {
+			blight_percent < 100
+		}
+	}
+  	option = {
+	   name = flavour.13.a
+	   ai_chance = { factor = 20}
+		remove_ideas = VOI_blighted_lands_idea
+		swap_ideas = {
+			remove_idea = VOI_synthesis_project_idea
+			add_idea = VOI_synthesis_idea
+		}
+		every_state = {
+			limit = {
+				OR = {
+					has_dynamic_modifier = {
+						modifier = VOI_blighted_lands_modifier
+					}
+					has_dynamic_modifier = {
+						modifier = VOI_blighted_lands_2_modifier
+					}
+					has_dynamic_modifier = {
+						modifier = VOI_blighted_lands_3_modifier
+					}
+				}
+			}
+			remove_dynamic_modifier = { modifier = VOI_blighted_lands_modifier }
+			remove_dynamic_modifier = { modifier = VOI_blighted_lands_2_modifier }
+			remove_dynamic_modifier = { modifier = VOI_blighted_lands_3_modifier }
+			set_variable = {
+				var = STATE_blight_infect
+				value = 0
+			}
+		}
+		hidden_effect = {
+			every_country = {
+				limit = {
+					OR = {
+						has_country_flag = VOI_experienced_blight_flag
+						has_country_flag = VOI_blight_assistance_flag
+						is_in_faction_with = VOI
+					}
+				}
+				news_event = flavour.14
+			}
+			
+		}
+   	}
+}
+
+news_event = {
+	id = flavour.14
+	title = flavour.14.t
+	desc = flavour.14.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.14.a
+	   ai_chance = { factor = 60}
+		IF = {
+			limit = { has_country_flag = VOI_experienced_blight_flag }
+			clr_country_flag = VOI_experienced_blight_flag
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.15
+	title = flavour.15.t
+	desc = flavour.15.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.15.a
+	   ai_chance = { factor = 60}
+		custom_effect_tooltip = VOI_blight_cleanse_capital_tt
+	   	add_to_variable = {
+			var = blight_percent
+			value = -4
+			}
+			add_stability = -0.04
+		capital_scope = {
+			add_manpower = -561
+			remove_dynamic_modifier = {
+				modifier = VOI_blighted_lands_modifier
+			}
+			hidden_effect = {
+			remove_dynamic_modifier = {
+				modifier = VOI_blighted_lands_2_modifier
+			}
+			remove_dynamic_modifier = {
+				modifier = VOI_blighted_lands_3_modifier
+			}
+			set_variable = {
+				var = STATE_blight_infect
+				value = 0
+			}
+			set_state_flag = {
+				flag = VOI_blight_cleansed_flag
+			}
+			}
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.16
+	title = flavour.16.t
+	desc = flavour.16.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.16.a
+	   ai_chance = { factor = 60}
+		custom_effect_tooltip = VOI_blight_wind_tt
+	   	subtract_from_variable = {
+			var = blight_speed
+			value = 15
+		}
+			
+   	}
+}
+
+country_event = {
+	id = flavour.17
+	title = flavour.17.t
+	desc = flavour.17.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		tag = VOI
+		NOT = { has_country_flag = VOI_blightstudies_1 }
+		check_variable = {
+			blight_percent > 49
+		}
+	}
+
+  	option = {
+	   	name = flavour.17.a
+	   	ai_chance = { factor = 20}
+		add_stability = 0.15
+		add_political_power = 150
+   	}
+	option = {
+		name = flavour.17.b
+		ai_chance = { factor = 20}
+		add_stability = 0.05
+		add_political_power = 50
+		every_country = {
+			limit = {
+				is_in_faction_with = ROOT
+			}
+			country_event = flavour.18
+		}
+		IF = {
+			limit = {
+				is_ai = yes
+			}
+			add_manpower = 400
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = 400
+			}
+		}
+	}
+	option = {
+		name = flavour.17.c
+		ai_chance = { factor = 60}
+		every_country = {
+			limit = {
+				OR = {
+					is_in_faction_with = ROOT
+					has_country_flag = VOI_experienced_blight_flag
+					tag = NII
+					tag = COM
+					tag = COC
+					tag = COL
+					tag = COR
+					tag = ARI
+					tag = WTC
+					tag = NOV
+					tag = DSB
+				}
+				NOT = { tag = VOI }
+			}
+			country_event = flavour.18
+		}
+		IF = {
+			limit = {
+				is_ai = yes
+			}
+			add_manpower = 800
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = 800
+			}
+		}
+	}
+}
+
+country_event = {
+	id = flavour.18
+	title = flavour.18.t
+	desc = flavour.18.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.18.a
+	   	ai_chance = { factor = 50
+			modifier = {
+				add = 50
+				has_country_flag = VOI_experienced_blight_flag
+			}
+			modifier = {
+				add = 50
+				is_in_faction_with = VOI
+			}
+		}
+		IF = {
+			limit = {
+				NOT = { has_country_flag = VOI_experienced_blight_flag }
+			}
+			set_country_flag = VOI_experienced_blight_flag
+		}
+		set_country_flag = VOI_blight_help_flag
+   	}
+	option = {
+		name = flavour.18.b
+		ai_chance = { factor = 50}
+		add_political_power = 20	 
+	}
+}
+
+news_event = {
+	id = flavour.19
+	title = flavour.19.t
+	desc = flavour.19.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+  	option = {
+	   name = flavour.19.a
+	   ai_chance = { factor = 60}
+		IF = {
+			limit = { has_country_flag = VOI_experienced_blight_flag }
+			clr_country_flag = VOI_experienced_blight_flag
+		}
+		IF = {
+			limit = { has_country_flag = VOI_blight_help_flag }
+			clr_country_flag = VOI_blight_help_flag
+			add_stability = 0.04
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.20
+	title = flavour.20.t
+	desc = flavour.20.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	trigger = {
+		tag = VOI
+		check_variable = {
+			blight_percent > 99
+		}
+	}
+	immediate = {
+		VOI = {
+			set_cosmetic_tag = VOI_blight_takeover_cosm
+			add_manpower = 3000
+			leave_faction = yes
+		}
+	}
+  	option = {
+	   name = flavour.20.a
+	   ai_chance = { factor = 60}
+		
+		every_country = {
+			limit = {
+				OR = {
+					has_country_flag = VOI_experienced_blight_flag
+					tag = DEP
+					tag = TFL
+					tag = TMS
+				}
+			}
+			ROOT = {
+				declare_war_on = {
+				target = PREV
+				type = annex_everything
+			}
+			}
+		}
+		set_technology = {
+			popup = no
+			COL_undead = 1
+			COL_undead_recycling = 1
+		}
+		division_template = {
+	        name = "Blight Horde"
+	            is_locked = no
+	                regiments = {
+		                skeletons = { x = 0 y = 0 }
+						skeletons = { x = 0 y = 1 }
+						skeletons = { x = 0 y = 2 }
+						skeletons = { x = 0 y = 3 }
+						skeletons = { x = 0 y = 4 }
+						skeletons = { x = 1 y = 0 }
+						skeletons = { x = 1 y = 1 }
+						skeletons = { x = 1 y = 2 }
+						skeletons = { x = 1 y = 3 }
+						skeletons = { x = 1 y = 4 }
+						skeletons = { x = 2 y = 0 }
+						skeletons = { x = 2 y = 1 }
+						skeletons = { x = 2 y = 2 }
+						skeletons = { x = 2 y = 3 }
+						skeletons = { x = 2 y = 4 }
+						skeletons = { x = 3 y = 0 }
+						skeletons = { x = 3 y = 1 }
+						skeletons = { x = 3 y = 2 }
+						skeletons = { x = 3 y = 3 }
+						skeletons = { x = 3 y = 4 }
+	                }
+        }
+		every_state = {
+			limit = {
+				OR = {
+					has_dynamic_modifier = {
+						modifier = VOI_blighted_lands_modifier
+					}
+					has_dynamic_modifier = {
+						modifier = VOI_blighted_lands_2_modifier
+					}
+					has_dynamic_modifier = {
+						modifier = VOI_blighted_lands_3_modifier
+					}
+					}
+			}
+			remove_dynamic_modifier = { modifier = VOI_blighted_lands_modifier }
+			remove_dynamic_modifier = { modifier = VOI_blighted_lands_2_modifier }
+			remove_dynamic_modifier = { modifier = VOI_blighted_lands_3_modifier }
+			set_variable = {
+				var = STATE_blight_infect
+				value = 0
+			}
+			create_unit = {
+				division = "name = \"Blight\" division_template = \"Blight Horde\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+				owner = VOI
+			}
+			create_unit = {
+				division = "name = \"Blight\" division_template = \"Blight Horde\" start_experience_factor = 0.35 start_equipment_factor = 1.0"					owner = ROOT
+				owner =VOI
+			}
+			create_unit = {
+				division = "name = \"Blight\" division_template = \"Blight Horde\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+				owner = VOI
+			}
+		}
+		remove_ideas = VOI_blighted_lands_idea
+		IF = {
+			limit = {
+				has_idea = VOI_synthesis_project_idea
+			}
+			remove_ideas = VOI_synthesis_project_idea
+		}
+		news_event = flavour.21
+   	}
+}
+
+news_event = {
+	id = flavour.21
+	title = flavour.21.t
+	desc = flavour.21.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	is_triggered_only = yes
+	major = yes
+  	option = {
+	   name = flavour.21.a
+	   ai_chance = { factor = 60}
+		IF = {
+			limit = { has_country_flag = VOI_experienced_blight_flag }
+			clr_country_flag = VOI_experienced_blight_flag
+		}
+		IF = {
+			limit = { has_country_flag = VOI_blight_help_flag }
+			clr_country_flag = VOI_blight_help_flag
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.22
+	title = flavour.22.t
+	desc = flavour.22.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	trigger = {
+		tag = SPA
+		date > 1237.01.01
+		has_war = no
+		SNS = { is_ai = yes }
+	}
+
+  	option = {
+	   	name = flavour.22.a
+	   	ai_chance = { factor = 60}
+		add_ideas = SPA_closer_union
+		SNS = { add_ideas = SPA_closer_union }
+		hidden_effect = {
+			country_event = {
+				id = flavour.23
+				days = 320
+			}
+		}
+   	}
+}
+
+country_event = {
+	id = flavour.23
+	title = flavour.23.t
+	desc = flavour.23.d
+   	picture = GFX_event_test
+
+    fire_only_once = yes
+	is_triggered_only = yes
+
+  	option = {
+	   	name = flavour.23.a
+	   	ai_chance = { factor = 60}
+		remove_ideas = SPA_closer_union
+		annex_country = {
+			target = SNS
+			transfer_troops = yes
+		}
+		add_state_core = 286
+   	}
+}
+
+country_event = {
+	id = flavour.24
+	title = flavour.24.t
+	desc = flavour.24.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+
+  	option = {
+	   	name = flavour.24.a
+	   	ai_chance = { factor = 30}
+		SFO = { puppet = PREV }
+		SFO = { country_event = flavour.25 }
+   	}
+
+	option = {
+		name = flavour.24.b
+		ai_chance = { factor = 70}
+		SFO = { country_event = flavour.26 }
+		SFO = {
+			ROOT = {
+				grant_wargoals_on_core_states_of_prev = yes
+			}
+		}
+	}
+}
+
+country_event = {
+	id = flavour.25
+	title = flavour.25.t
+	desc = flavour.25.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+
+  	option = {
+	   	name = flavour.25.a
+	   	ai_chance = { factor = 30}
+		
+   	}
+}
+
+country_event = {
+	id = flavour.26
+	title = flavour.26.t
+	desc = flavour.26.d
+   	picture = GFX_event_test
+
+    fire_only_once = no
+	is_triggered_only = yes
+
+  	option = {
+	   	name = flavour.26.a
+	   	ai_chance = { factor = 30}
+		add_war_support = 0.05
+   	}
+}
+
+

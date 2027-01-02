@@ -165,11 +165,13 @@ ai_army_building_minimum_puppet = { #Minimum Army Size Enforced
 default_unit_production = {
 	enable = {
 		always = yes
-		NOT = { original_tag = CAF }
-		NOT = { original_tag = EHT }
-		NOT = { original_tag = VEG }
-		is_chiconet_ai = no
+		NOT = { original_tag = UNI }
+		NOT = { original_tag = CAL }
+		NOT = { original_tag = FSR } # own ratios in FSR.txt
+		NOT = { original_tag = SEZ } # own ratios in SEZ.txt
 	}
+
+	abort = { always = no }
 
 	ai_strategy = {
 		type = role_ratio
@@ -214,6 +216,54 @@ default_unit_production = {
 }
 
 
+great_war_infantry_unit_production = { # Great War Infantry, about one division in six or seven
+	enable = {
+		has_tech = energy_weaponry_tech_1
+		NOT = { original_tag = CAL }
+		NOT = { original_tag = COC }
+		NOT = { original_tag = COL }
+		NOT = { original_tag = COM }
+		NOT = { original_tag = COR }
+		NOT = { original_tag = FSR }
+		NOT = { original_tag = SEZ }
+		NOT = { original_tag = SHA }
+		NOT = { original_tag = UNI }
+	}
+
+	abort = { always = no }
+
+	ai_strategy = {
+		type = role_ratio
+		id = great_war_infantry
+		value = 10
+	}
+}
+
+
+great_war_infantry_unit_production_late = { # adds to the one above: 15 from Energy Weapons 3
+	enable = {
+		has_tech = energy_weaponry_tech_3
+		NOT = { original_tag = CAL }
+		NOT = { original_tag = COC }
+		NOT = { original_tag = COL }
+		NOT = { original_tag = COM }
+		NOT = { original_tag = COR }
+		NOT = { original_tag = FSR }
+		NOT = { original_tag = SEZ }
+		NOT = { original_tag = SHA }
+		NOT = { original_tag = UNI }
+	}
+
+	abort = { always = no }
+
+	ai_strategy = {
+		type = role_ratio
+		id = great_war_infantry
+		value = 5
+	}
+}
+
+
 # stop making divisions
 stop_building_too_many_units = { # Please Stop Building Units
 	enable = {
@@ -237,6 +287,11 @@ stop_building_too_many_units = { # Please Stop Building Units
 	}
 	ai_strategy = {
 		type = role_ratio
+		id = great_war_infantry
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
 		id = motorized
 		value = -500
 	}
@@ -253,6 +308,11 @@ stop_building_too_many_units = { # Please Stop Building Units
 	ai_strategy = {
 		type = role_ratio
 		id = combat_robot
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
+		id = SEZ_heavy_robot
 		value = -500
 	}
 	ai_strategy = {
@@ -284,6 +344,11 @@ stop_building_units_reserve_manpower_500 = { # Please Stop Building Units
 	}
 	ai_strategy = {
 		type = role_ratio
+		id = great_war_infantry
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
 		id = motorized
 		value = -500
 	}
@@ -305,6 +370,11 @@ stop_building_units_reserve_manpower_500 = { # Please Stop Building Units
 	ai_strategy = {
 		type = role_ratio
 		id = combat_robot
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
+		id = SEZ_heavy_robot
 		value = -500
 	}
 }
@@ -331,6 +401,11 @@ stop_building_units_reserve_manpower_1000 = { # Please Stop Building Units
 	}
 	ai_strategy = {
 		type = role_ratio
+		id = great_war_infantry
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
 		id = motorized
 		value = -500
 	}
@@ -352,6 +427,11 @@ stop_building_units_reserve_manpower_1000 = { # Please Stop Building Units
 	ai_strategy = {
 		type = role_ratio
 		id = combat_robot
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
+		id = SEZ_heavy_robot
 		value = -500
 	}
 }
@@ -378,6 +458,11 @@ stop_building_units_reserve_manpower_2000 = { # Please Stop Building Units
 	}
 	ai_strategy = {
 		type = role_ratio
+		id = great_war_infantry
+		value = -500
+	}
+	ai_strategy = {
+		type = role_ratio
 		id = motorized
 		value = -500
 	}
@@ -401,6 +486,11 @@ stop_building_units_reserve_manpower_2000 = { # Please Stop Building Units
 		id = combat_robot
 		value = -500
 	}
+	ai_strategy = {
+		type = role_ratio
+		id = SEZ_heavy_robot
+		value = -500
+	}
 }
 
 # Robots
@@ -414,12 +504,6 @@ generic_boost_light_for_light_armor = {
 		has_template_ai_majority_unit = light_robot
 	}
 
-	# lets do changes more often during this period too
-	ai_strategy = {
-		type = template_xp_reserve
-		value = -125
-	}
-
 	# this is gateway
 	ai_strategy = {
 		type = template_prio
@@ -431,10 +515,11 @@ generic_boost_light_for_light_armor = {
 generic_boost_build_armor = {
 	enable = {
 		has_tech = robot_clockwork_automatons_tech
+		NOT = { original_tag = FSR } # own ratios in FSR.txt
+		NOT = { original_tag = SEZ } # own ratios in SEZ.txt
 	}
 
-	abort = {
-	}
+	abort = { always = no }
 
 	#
 	ai_strategy = {
@@ -509,6 +594,8 @@ build_intelligence_agency_as_major = {
 		}
 	}
 
+	abort = { always = no }
+
 	ai_strategy = {
 		type = intelligence_agency_usable_factories
 		value = 5
@@ -577,6 +664,8 @@ addintelligence_agency_normal_upgrade_prio = {
 		always = yes
 	}
 
+	abort = { always = no }
+
 	ai_strategy = {
 		type = intelligence_agency_branch_desire_factor
 		id = branch_intelligence
@@ -601,6 +690,48 @@ addintelligence_agency_normal_upgrade_prio = {
 		type = intelligence_agency_branch_desire_factor
 		id = branch_crypto
 		value = 2000
+	}
+}
+
+# Network building and counter-intelligence, re-enabled after La Resistance was switched off in the submod days. The mission scorer
+# (common/scorers/country/operative_mission_scorer.txt) only runs for missions a strategy enables; it then picks
+# targets among enemies, enemies of allies, neighbours and majors. Copied from vanilla's enable_operative_missions.
+enable_operative_network_building = {
+	allowed = { always = yes }
+	# enabled once the first operative has been recruited
+	enable = {
+		any_operative_leader = { always = yes }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 100
+	}
+
+	# Targets our own country, our subjects, overlord and faction members; stronger armies score higher.
+	ai_strategy = {
+		type = operative_mission
+		mission = counter_intelligence
+		value = 100
+	}
+}
+
+# Root out resistance. Its scorer has no weight of its own (base 0, and resistance isn't scored yet), so the mission
+# only switches on while a state we control actually has resistance above 10%. Otherwise operatives would idle on it.
+enable_operative_root_out_resistance = {
+	allowed = { always = yes }
+	enable = {
+		any_operative_leader = { always = yes }
+		any_controlled_state = { resistance > 10 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = operative_mission
+		mission = root_out_resistance
+		value = 100
 	}
 }
 
@@ -647,6 +778,8 @@ put_garrisons_on_high_prio = {
 		always = yes
 	}
 
+	abort = { always = no }
+
 	ai_strategy = {
 		type = garrison_reinforcement_priority
 		value = 100 # positive is high prio, negative is low prio
@@ -678,15 +811,17 @@ build_up_your_industry_early = {
 	}
 }
 
-bba_air_prod = {
-	allowed = {NOT = { original_tag = OWE }}
+# Air production by military factories (user, 2026-09-24): the AI needs a frontline before it builds planes.
+# Fighters 8, CAS 10, airships (tactical_bomber) 12, strategic bombers 30. Designs: ai_equipment/generic_planes.txt.
+bba_air_prod_fighter = {
+	allowed = { NOT = { original_tag = OWE } }
 	enable = {
 		date > 1236.1.1
+		num_of_military_factories > 7
 	}
 
 	abort_when_not_enabled = yes
 
-	#Air unit factors
 	ai_strategy = {
 		type = unit_ratio
 		id = fighter
@@ -704,14 +839,24 @@ bba_air_prod = {
 		id = fighter
 		value = 3
 	}
+}
+
+bba_air_prod_cas = {
+	allowed = { NOT = { original_tag = OWE } }
+	enable = {
+		date > 1236.1.1
+		num_of_military_factories > 9
+	}
+
+	abort_when_not_enabled = yes
 
 	ai_strategy = {
 		type = unit_ratio
 		id = cas
-		value = 100 
+		value = 100
 	}
 
- 	ai_strategy = {
+	ai_strategy = {
 		type = equipment_production_factor
 		id = cas
 		value = 10
@@ -722,6 +867,16 @@ bba_air_prod = {
 		id = cas
 		value = 2
 	}
+}
+
+bba_air_prod_airship = {
+	allowed = { NOT = { original_tag = OWE } }
+	enable = {
+		date > 1236.1.1
+		num_of_military_factories > 11
+	}
+
+	abort_when_not_enabled = yes
 
 	ai_strategy = {
 		type = unit_ratio
@@ -729,7 +884,7 @@ bba_air_prod = {
 		value = 10
 	}
 
- 	ai_strategy = {
+	ai_strategy = {
 		type = equipment_production_factor
 		id = tactical_bomber
 		value = 2
@@ -740,6 +895,16 @@ bba_air_prod = {
 		id = tactical_bomber
 		value = 1
 	}
+}
+
+# Below 30 military factories: no heavy frames at all (heavy fighters stay off for the AI in any case).
+bba_air_prod_no_heavy = {
+	allowed = { NOT = { original_tag = OWE } }
+	enable = {
+		num_of_military_factories < 30
+	}
+
+	abort_when_not_enabled = yes
 
 	ai_strategy = {
 		type = unit_ratio
@@ -750,9 +915,107 @@ bba_air_prod = {
 	ai_strategy = {
 		type = equipment_variant_production_factor
 		id = large_plane_airframe
-		value = 0
+		value = -100
+	}
+}
+
+bba_air_prod_strategic = {
+	allowed = { NOT = { original_tag = OWE } }
+	enable = {
+		date > 1236.1.1
+		num_of_military_factories > 29
 	}
 
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = unit_ratio
+		id = strategic_bomber
+		value = 10
+	}
+
+	ai_strategy = {
+		type = equipment_production_factor
+		id = strategic_bomber
+		value = 2
+	}
+}
+
+ai_motorized_production = {
+	enable = {
+		has_tech = bike_tech_1
+		num_of_military_factories > 4
+		NOT = { original_tag = SEZ } # robot roles only, SEZ.txt
+	}
+	abort = {
+		num_of_military_factories < 5
+	}
+
+	ai_strategy = {
+		type = role_ratio
+		id = motorized
+		value = 20
+	}
+}
+
+ai_increased_motorized_production = {
+	enable = {
+		has_tech = bike_tech_1
+		num_of_military_factories > 14
+		NOT = { original_tag = SEZ } # robot roles only, SEZ.txt
+	}
+	abort = {
+		num_of_military_factories < 15
+	}
+
+	ai_strategy = {
+		type = role_ratio
+		id = motorized
+		value = 10
+	}
 }
 
 
+default_build_couriers = {
+	enable = {
+		has_tech = courier_kit_tech
+		num_of_military_factories > 1
+		get_supply_vehicles_temp = {
+			var = FOE_couriers
+			type = truck
+		}
+		get_supply_vehicles_temp = {
+			var = FOE_couriers_needed
+			type = truck
+			need = yes
+		}
+		add_to_temp_variable = { FOE_couriers = num_equipment@courier_equipment }
+		check_variable = { FOE_couriers < FOE_couriers_needed }
+	}
+	abort = {
+		OR = {
+			num_of_military_factories < 2
+			AND = {
+				get_supply_vehicles_temp = {
+					var = FOE_couriers
+					type = truck
+				}
+				get_supply_vehicles_temp = {
+					var = FOE_couriers_needed
+					type = truck
+					need = yes
+				}
+				add_to_temp_variable = { FOE_couriers = num_equipment@courier_equipment }
+				multiply_temp_variable = { FOE_couriers_needed = 1.25 }
+				NOT = { check_variable = { FOE_couriers < 50 } }
+				NOT = { check_variable = { FOE_couriers < FOE_couriers_needed } }
+			}
+		}
+	}
+
+	ai_strategy = {
+		type = equipment_production_min_factories_archetype
+		id = courier_equipment
+		value = 1
+	}
+}

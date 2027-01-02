@@ -37,62 +37,29 @@ garrison_generic = {
 		target_template = {
 			
 			support = {
-				anti_tank_company = 1
+				dog_company = 1
 			}
 
 			regiments = {
-				militia = 5
+				militia = 10
 			}
 		}
 
 	}
 }
-power_armour_generic = {
-	role = power_armour
 
-	upgrade_prio = {
-		factor = 5
 
-		modifier = {
-			has_tech = stripped_pa_tech
-			factor = 3
-		}
+
+
+
+heavy_infantry_generic = {
+
+	blocked_for = {
+		FSR 
 	}
 
-	
-	power_armour_default = {
-		reinforce_prio = 2
-		custom_icon = 3
+	role = heavy_infantry
 
-		upgrade_prio = {
-			factor = 2
-
-			modifier = {
-				factor = 10
-			}
-		}
-		
-		target_template = {
-
-			support = {
-				medical_chem_company = 1
-				demolitions_support = 1
-				fireteam_support = 1
-				unicorn_company = 1
-				anti_tank_company = 1
-			}
-
-			regiments = {
-				power_armour = 8
-				power_armour_demolitions_infantry = 1
-				power_armour_fireteam_infantry = 1
-			}
-		}
-
-	}
-}
-mechanized_generic = {
-	role = mechanized
 	upgrade_prio = {
 		factor = 2
 
@@ -100,77 +67,179 @@ mechanized_generic = {
 			factor = 5
 		}
 	}
-	
-	motorized_default = {
+
+	infantry_default = {
+		reinforce_prio = 1
+		custom_icon = 3
+
 		upgrade_prio = {
 			factor = 2
 
 			modifier = {
 				factor = 5
 			}
+		}
+		
+		target_template = {
+			
+			support = {
+				medical_chem_company = 1
+				logistics_company  = 1
+				anti_tank_company = 1
+			}
+			regimental_support = {
+				demolitions_support = 1
+				fireteam_support = 1
+			}
+
+			regiments = {
+				heavy_infantry = 8
+				fireteam_infantry = 2
+			}
+		}
+	}
+}
+
+anti_armor_generic = {
+
+	blocked_for = {
+		FSR 
+	}
+
+	role = anti_armor
+
+	upgrade_prio = {
+		factor = 2
+
+		modifier = {
+			factor = 30
+			#has_war_with = SOV
+			any_enemy_country = {
+				ROOT = {
+					estimated_intel_max_armor = {
+						tag = PREV
+						value > 20
+					}
+				}
+			}
+		}
+	}
+
+	infantry_anti_armor_generic = {
+
+		upgrade_prio = {
+			factor = 2
+
+			modifier = {
+				factor = 30
+				has_tech = anti_tank_equipment_tech_1
+				any_enemy_country = {
+					ROOT = {
+						estimated_intel_max_armor = {
+							tag = PREV
+							value > 20
+						}
+					}
+				}
+			}
+		}
+
+	
+		target_template = {
+			
+			support = {
+				recon_company = 1
+				medical_chem_company = 1
+				anti_tank_company = 1
+			}
+			regimental_support = {
+				demolitions_support = 1
+				fireteam_support = 1
+			}
+
+			regiments = {
+				infantry = 8
+				demolitions_infantry = 2
+			}
+		}
+	}
+
+	light_robot_anti_armour_generic = {
+
+		upgrade_prio = {
+			factor = 2
+
+			modifier = {
+				factor = 50
+				has_tech = robot_makeshift_automatons_tech
+				any_enemy_country = {
+					ROOT = {
+						estimated_intel_max_armor = {
+							tag = PREV
+							value > 27
+						}
+					}
+				}
+			}
+		}
+
+		can_upgrade_in_field = {
+			has_equipment = { light_robot_equipment < 50 }
 		}
 
 		target_template = {
 			
 			support = {
 				anti_tank_company = 1
-				anti_personnel_company = 1
+				recon_company = 1
 				maintenance_company = 1
+				support_robot_off = 1
+				support_robot_def = 1
 			}
 
 			regiments = {
-				motorized = 8
+				light_robot = 10
 			}
 		}
 
-	
-		replace_at_match = 0.7
-		replace_with = mechanized_default
+		replace_at_match = 0.4
+		replace_with = medium_robot_anti_armour_generic
 		target_min_match = 0.5
 	}
-	
-	mechanized_default = {
-		reinforce_prio = 2
-		
+
+	medium_robot_anti_armour_generic = {
+
 		upgrade_prio = {
 			factor = 2
 
 			modifier = {
-				factor = 5
+				factor = 60
+				has_tech = robot_protectapony_tech
+				any_enemy_country = {
+					ROOT = {
+						estimated_intel_max_armor = {
+							tag = PREV
+							value > 35
+						}
+					}
+				}
 			}
 		}
-	
+
 		target_template = {
-	
+			
 			support = {
-				anti_personnel_company = 1
 				recon_company = 1
-				signal_company = 1
-				explosive_company = 1
-				anti_tank_company = 1
+				maintenance_company = 1
+				logistics_company = 1
+				support_robot_off = 1
+				support_robot_def = 1
 			}
 
 			regiments = {
-				apc = 8
-				motorized = 2
+				medium_robot = 10
 			}
 		}
 	}
 }
 
-
-#REGIMENTS
-	# infantry
-	# militia
-	# spec_ops
-	# motorized
-
-# SUPPORT
-	#medical_chem_company
-	#explosive_company
-	#anti_personnel_company
-	#flamer_company
-	#laser_company
-	#signal_company
-	#dog_company
-	#anti_tank_company

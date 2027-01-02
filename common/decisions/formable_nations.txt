@@ -15,13 +15,15 @@ formable_nations = {
 			controls_state  = 798
 			controls_state  = 550
 			is_subject = no
+			has_war = no
 		}
 		visible = { 
 			NOT = {
 				OR = {
+					has_country_flag = NCG_appleloosan_republic_formed_flg
 					has_completed_focus = LIT_MAS_equal_partnership
 					has_completed_focus = LIT_demand_old_lands
-					has_country_flag = NCG_appleloosan_republic_formed_flg
+					has_completed_focus = LIT_stab_in_back
 				}
 			}
 		}
@@ -166,7 +168,7 @@ formable_nations = {
 				all_cores_owned_by_ROOT_or_subject = yes
 			}
 			NOT = {
-					has_completed_focus = WNF_revanchist_strat
+				has_completed_focus = WNF_revanchist_strat
 			}
 		}
 
@@ -177,7 +179,10 @@ formable_nations = {
 		}
 
 		complete_effect = {
-			set_capital = { state = 410 }
+			set_capital = {
+				state = 410
+				remember_old_capital = no
+			}
 			if = {
 				limit = {
 					tag = GRV
@@ -239,7 +244,7 @@ formable_nations = {
 					name = Mountain_Citadel
 				}
 			}
-			
+			add_research_slot = 1
 			
 			hidden_effect = {
 				every_state = {
@@ -336,8 +341,6 @@ formable_nations = {
 				add_extra_state_shared_building_slots = 2
 			}
 			
-			
-			
 			hidden_effect = {
 				every_state = {
 					limit = {
@@ -352,11 +355,115 @@ formable_nations = {
 					add_core_of = ROOT
 				}
 				set_country_flag = EMP_true_empire_flag
+				set_country_flag = GEN_sunrise_formed_flag
 			}
-			
+			country_event = unification.35
+
 		}
 	}
-	
+
+	form_sunrise2	= {
+		allowed = {
+			OR = {
+				tag = RAR
+				tag = LGH
+				tag = FER
+			}
+		}
+		available = {
+			has_country_flag = GEN_sunrise_formed_flag
+			owns_state = 469
+			owns_state = 18
+			owns_state = 21
+			owns_state = 478
+			owns_state = 39
+			is_subject = no
+		}
+		visible = { 
+			NOT = { has_country_flag = summerfield_republic_flag }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			Core_original_MRA = yes
+			Core_original_MAR = yes
+			Core_original_TEN = yes
+			Core_original_GUT = yes
+			Core_original_FRI = yes
+			country_event = unification.36
+		}
+	}
+
+	form_sunrise3	= {
+		allowed = {
+			OR = {
+				tag = RAR
+				tag = LGH
+				tag = FER
+			}
+		}
+		available = {
+			has_country_flag = GEN_sunrise_formed_flag
+			owns_state = 448
+			owns_state = 532
+			owns_state = 45
+			owns_state = 48
+			is_subject = no
+		}
+		visible = { 
+			NOT = { has_country_flag = summerfield_republic_flag }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			add_state_core = 448
+			add_state_core = 532
+			add_state_core = 45
+			add_state_core = 48
+			add_stability = 0.10
+			country_event = unification.37
+		}
+	}
+
+	form_sunrise4	= {
+		allowed = {
+			OR = {
+				tag = RAR
+				tag = LGH
+				tag = FER
+			}
+		}
+		available = {
+			has_country_flag = GEN_sunrise_formed_flag
+			owns_state = 808
+			is_subject = no
+		}
+		visible = { 
+			NOT = { has_country_flag = summerfield_republic_flag }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			Core_original_sha = yes
+			country_event = unification.38
+		}
+	}
+
 	form_manehattan	= {
 		allowed = {
 			AND = {
@@ -404,7 +511,32 @@ formable_nations = {
 		complete_effect = {
 				set_cosmetic_tag = manehattan_nation
 				custom_effect_tooltip = form_manehattan_nation_tt
+				set_country_flag = has_united_manehattan_flag
 				set_capital = { state = 21 }
+				if = {
+					limit = {
+						tag = ARB
+					}
+					country_event = unification.29
+				}
+				if = {
+					limit = {
+						tag = MRA
+					}
+					country_event = unification.30
+				}
+				if = {
+					limit = {
+						tag = MAR
+					}
+					country_event = unification.31
+				}
+				if = {
+					limit = {
+						tag = GUT
+					}
+					country_event = unification.32
+				}
 				21 = {
 					set_state_name = CManehattan
 					add_manpower = 8000
@@ -463,69 +595,225 @@ formable_nations = {
 						add_core_of = ROOT
 					}
 					54 = {add_core_of = ROOT}
-				}
-			custom_effect_tooltip = form_manehattan_nation_tt
-			set_capital = { state = 21 }
-			21 = {
-				set_state_name = CManehattan
-				add_manpower = 8000
-			}
-			478 = {
-				add_manpower = -2000
-				add_extra_state_shared_building_slots = 2
-			}
-			15 = {
-				add_manpower = -2000
-				add_extra_state_shared_building_slots = 2
-			}
-			18 = {
-				add_manpower = -2000
-				add_extra_state_shared_building_slots = 2
-			}
-			set_province_name = {
-				id = 14776
-				name = MTower
-			}
-			set_province_name = {
-				id = 10322
-				name = Friedship_Island
-			}
-			if = {
-				limit = {
-					FRI = { is_puppet_of = TEN}
-				}
-				TEN = { annex_country = { target = FRI transfer_troops = yes  } }
-			}
-			
-			hidden_effect = {
-				if = {
-					limit = {
-						tag = GUT
-					}
-					country_event = {
-						id = gutterville.1
-						days = 80
-						random = 48
-						random_days = 15
-					}
-				}
-				every_state = {
-					limit = {
-						OR = {
-							is_core_of = FRI
-							is_core_of = GUT
-							is_core_of = ARB
-							is_core_of = TEN
-							is_core_of = MAR
-							is_core_of = MRA
+					if = {
+						limit = {
+							tag = FRI
 						}
+						country_event = unification.20
 					}
-					add_claim_by = ROOT
-					add_core_of = ROOT
 				}
-				54 = {add_core_of = ROOT}
-			}
 			
+		}
+	}
+
+	form_manehattan2	= {
+		allowed = {
+				OR = {
+					tag = FRI
+					tag = GUT
+					tag = ARB
+					tag = MAR
+					tag = MRA
+					tag = TEN
+				}
+		}
+		visible = {
+			AND = {
+				NOT = {
+					has_completed_focus = TEN_security_coup
+				}
+				NOT = {
+					has_completed_focus = TEN_ghoul_takeover
+				}
+			}
+		}
+		available = {
+			has_country_flag = has_united_manehattan_flag
+			owns_state = 601
+			owns_state = 51
+			owns_state = 49
+			is_subject = no
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			core_original_RAR = yes
+			Core_original_ABT = yes
+			Core_original_EMP = yes
+			add_state_claim = 812
+			add_state_claim = 532
+			add_state_claim = 538
+		}
+	}
+
+	form_manehattan3	= {
+		allowed = {
+				OR = {
+					tag = FRI
+					tag = ARB
+					tag = MAR
+					tag = MRA
+					tag = TEN
+				}
+		}
+		visible = {
+			AND = {
+				NOT = {
+					has_completed_focus = TEN_security_coup
+				}
+				NOT = {
+					has_completed_focus = TEN_ghoul_takeover
+				}
+			}
+		}
+		available = {
+			has_country_flag = has_united_manehattan_flag
+			owns_state = 812
+			owns_state = 532
+			owns_state = 538
+			owns_state = 48
+			owns_state = 45
+			owns_state = 536
+			owns_state = 542
+			owns_state = 545
+			is_subject = no
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			drop_cosmetic_tag = yes
+			IF = {
+				limit = {
+					has_government = destruction
+				}
+				set_cosmetic_tag = GEN_manehattan_destruction_cosm
+			}
+			ELSE_IF = {
+				limit = {
+					has_government = visionary
+				}
+				set_cosmetic_tag = GEN_manehattan_visionary_cosm
+			}
+			ELSE = {
+				set_cosmetic_tag = GEN_manehattan_cont_surv_cosm
+			}
+			812 = { add_manpower = -2000 add_compliance = 30}
+			532 = { add_manpower = -2000 add_compliance = 30}
+			538 = { add_manpower = -2000 add_compliance = 30}
+			48 = { add_manpower = -2000 add_compliance = 30}
+			45 = { add_manpower = -2000 add_compliance = 30}
+			536 = { add_manpower = -2000 add_compliance = 30}
+			542 = { add_manpower = -2000 add_compliance = 30}
+			543 = { add_manpower = -2000 add_compliance = 30}
+			55 = { add_manpower = 2000 }
+			469 = { add_manpower = 2000 }
+			18 = { add_manpower = 2000 }
+			680 = { add_manpower = 2000 }
+			21 = { add_manpower = 2000 }
+			478 = { add_manpower = 2000 }
+			642 = { add_manpower = 2000 }
+			19 = { add_manpower = 2000 }
+		}
+	}
+
+	form_manehattan_gut3	= {
+		allowed = {
+				tag = GUT
+		}
+
+		available = {
+			has_country_flag = has_united_manehattan_flag
+			EYE = { all_cores_owned_by_ROOT_or_subject = yes }
+			is_subject = no
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			country_event = unification.33
+			save_current_manpower = yes
+			every_state = {
+				limit = {
+					is_core_of = EYE
+				}
+				IF = {
+					limit = {
+						state_population > 20000
+					}
+					add_manpower = -15000
+				}
+				else_if = {
+					limit = { state_population > 15000 }
+					add_manpower = -10000
+				}
+				else_if = {
+					limit = { state_population > 10000 }
+					add_manpower = -8000
+				}
+				else_if = {
+					limit = { state_population > 7000 }
+					add_manpower = -5000
+				}
+				else_if = {
+					limit = { state_population > 5000 }
+					add_manpower = -3500
+				}
+				else_if = {
+					limit = { state_population > 1000 }
+					add_manpower = -700
+				}
+			}
+			restore_previous_manpower = yes
+			every_state = {
+				limit = {
+					is_core_of = EYE
+				}
+				add_core_of = GUT
+			}
+		}
+	}
+
+	form_manehattan_gut4	= {
+		allowed = {
+				tag = GUT
+		}
+
+		available = {
+			has_country_flag = has_united_manehattan_flag
+			all_state = {
+				OR = {
+					is_owned_by = OWE
+					is_owned_by = GUT
+					state_population < 2
+				}
+			}
+			is_subject = no
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			remove_ideas = manticore_problems
+			remove_ideas = hostile_spritebots
+			country_event = unification.34
 		}
 	}
 	
@@ -549,6 +837,7 @@ formable_nations = {
 		complete_effect = {
 			set_cosmetic_tag = grand_republic_nation
 			custom_effect_tooltip = form_grand_republic_nation_tt
+			country_event = unification.5
 			511 = {
 				add_manpower = 2000
 				add_extra_state_shared_building_slots = 2
@@ -619,6 +908,7 @@ formable_nations = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = eternal_republic_nation
 			custom_effect_tooltip = form_eternal_republic_nation_tt
+			country_event = unification.6
 			511 = {
 				add_manpower = 4000
 				add_extra_state_shared_building_slots = 4
@@ -669,11 +959,18 @@ formable_nations = {
 		}
 	}
 	
-	form_canterlot_nation	= {
+	form_canterlot_nation	= { # Unite Canterlot
 		allowed = {
 			OR = {
 				tag = SCI
 				tag = GLY
+			}
+		}
+		highlight_states = {
+			highlight_state_targets = { 
+				state = 180
+				state = 234 
+				state = 415 
 			}
 		}
 		available = {
@@ -689,16 +986,24 @@ formable_nations = {
 			base = 200
 		}
 
-		complete_effect = {
-			set_cosmetic_tag = canterlot_nation
-			If = {
-				limit = {
-					tag = CAL
+		complete_effect = {		
+
+			custom_effect_tooltip = form_canterlot_nation_tt
+			
+				IF = {
+					limit= {tag = SCI}
+					set_cosmetic_tag = canterlot_nation
+					set_country_flag = form_canterlot_nation_flag
+					country_event = unification.24
 				}
-				234 = { add_manpower = 2500 add_extra_state_shared_building_slots = 4}
-			}
-			else = {
-				custom_effect_tooltip = form_canterlot_nation_tt
+				ELSE = {
+					set_cosmetic_tag = GLY_glyphrealm_cosm
+					country_event = unification.21
+					PRA = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+					SPV = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+					UNI = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+					set_country_flag = expand_glyphmark_nation_flag
+				}
 				set_capital = { state = 180 }
 				234 = {
 					add_manpower = 500
@@ -736,9 +1041,483 @@ formable_nations = {
 					477 = {add_core_of = ROOT}
 					
 				}
+		}
+	}
+	
+	form_canterrealm	= { # The Mountain City
+	
+		allowed = {
+			tag = SCI
+		}
+		
+		available = {
+			has_country_flag = form_canterlot_nation_flag
+			custom_trigger_tooltip = {
+				tooltip = form_canterrealm_trigger_tt
+				owns_state = 475
+				owns_state = 480
+				owns_state = 473
+				owns_state = 474
+				owns_state = 410
+				owns_state = 479
+				
+				owns_state = 813
+				owns_state = 814
+				owns_state = 446
+				owns_state = 101
+				owns_state = 473
+				owns_state = 483
+				owns_state = 81
+				owns_state = 78
+				owns_state = 74
+				owns_state = 491
+				owns_state = 451
+				owns_state = 484
+				owns_state = 217
+				owns_state = 479
+				owns_state = 125
+				
+			}
+		}
+		
+		highlight_states = {
+			highlight_state_targets = { 
+				state = 475 
+				state = 480
+				state = 473
+				state = 474
+				state = 410
+				state = 479
+				state = 813
+				state = 814
+				state = 446
+				state = 101
+				state = 473
+				state = 483
+				state = 81
+				state = 78
+				state = 74
+				state = 491
+				state = 451
+				state = 484
+				state = 217
+				state = 479
+				state = 125				
+			}
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = form_canterrealm_tt 	
+			set_cosmetic_tag = SCI_canterrealm_cosm
+			clr_country_flag = form_canterlot_nation_flag
+			set_country_flag = form_canterrealm_nation_flag
+			country_event = unification.26
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							is_core_of = CCD
+							is_core_of = HIT
+							is_core_of = GRV
+							is_core_of = FTR
+							is_core_of = FTP
+							is_core_of = WNF
+						}
+					}
+					add_claim_by = ROOT
+					add_core_of = ROOT
+				}
 			}
 		}
 	}
+	form_settle_the_heartlands	= { # Settle The Heartlands
+	
+		allowed = {
+			tag = SCI
+		}
+		
+		available = {
+			has_country_flag = form_canterrealm_nation_flag
+	        custom_trigger_tooltip = { # maybe i should have made a scripted trigger instead of this
+				tooltip = form_settle_the_heartlands_EYE_tt
+				owns_state = 492
+				owns_state = 505
+				owns_state = 513
+				owns_state = 593
+				owns_state = 533
+				owns_state = 669
+				owns_state = 510
+				owns_state = 523
+				owns_state = 502
+				owns_state = 529
+				owns_state = 504
+				owns_state = 50
+				owns_state = 512
+				owns_state = 498
+				owns_state = 525
+				owns_state = 532
+				owns_state = 48
+				owns_state = 45
+				#sunnyshore
+				owns_state = 554
+				owns_state = 5
+				owns_state = 487
+				owns_state = 85
+				owns_state = 546
+				owns_state = 543
+				owns_state = 558
+			}
+	        custom_trigger_tooltip = {
+				tooltip = form_settle_the_heartlands_FSR_tt
+				owns_state = 542
+				owns_state = 545
+				owns_state = 536
+				owns_state = 538		
+			}
+		}
+		
+		highlight_states = {
+			highlight_state_targets = { 
+				state = 492
+				state = 505
+				state = 513
+				state = 593
+				state = 533
+				state = 669
+				state = 510
+				state = 523
+				state = 502
+				state = 529
+				state = 504
+				state = 50
+				state = 512
+				state = 498
+				state = 525
+				state = 532
+				state = 48
+				state = 45
+				state = 554
+				state = 5
+				state = 487
+				state = 85
+				state = 546
+				state = 543
+				state = 558
+				state = 542
+				state = 545
+				state = 536
+				state = 538
+			}
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			country_event = unification.27
+			532 = {
+				add_manpower = -1000
+				add_compliance = 20
+			}
+			48 = {
+				add_manpower = -2000
+				add_compliance = 20
+			}
+			45 = {
+				add_manpower = -1000
+				add_compliance = 20
+			}
+			538 = {
+				add_manpower = -2000	
+				add_compliance = 20
+			}
+			536 = {
+				add_manpower = -1000
+				add_compliance = 20
+			}
+			529 = {
+				add_manpower = -1000
+				add_compliance = 20				
+			}
+			525 = {
+				add_manpower = -1000			
+				add_compliance = 20
+			}
+			558 = {
+				add_manpower = -1000			
+				add_compliance = 20
+			}
+			5 = {
+				add_manpower = -1000			
+				add_compliance = 20
+			}
+			180 = {
+				add_manpower = -500			
+			}
+			415 = {
+				add_manpower = -500			# -12k
+			}
+			669 = {
+				add_manpower = 2000
+				add_core_of = ROOT
+			}			
+			50 = {
+				add_manpower = 2000
+				add_core_of = ROOT
+			}
+			487 = {
+				add_manpower = 1500
+				add_core_of = ROOT
+			}
+			85 = {
+				add_manpower = 1500
+				add_core_of = ROOT
+			}
+			510 = {
+				add_manpower = 1500
+				add_core_of = ROOT
+			}
+			504 = {
+				add_manpower = 1500
+				add_core_of = ROOT
+			}
+			512 = {
+				add_manpower = 1000
+				add_core_of = ROOT
+			}
+			502 = {
+				add_manpower = 1000
+				add_core_of = ROOT
+			}
+			set_cosmetic_tag = SCI_canterrealm_2_cosm
+			clr_country_flag = form_canterrealm_nation_flag
+		} 
+	}
+	
+	#glyphmark
+			
+	form_glyphrealm	= { # Expand the Realm
+	
+		allowed = {
+			OR = {
+				tag = GLY
+				tag = SCI
+			}
+		}
+		
+		available = {
+				owns_state = 65
+				owns_state = 458
+				owns_state = 476
+				owns_state = 477
+				owns_state = 518
+				owns_state = 797
+				owns_state = 486
+				owns_state = 481
+				owns_state = 134
+				OR = {
+					AND = {
+						tag = SCI
+						has_country_flag = form_canterrealm_nation_flag
+					}
+					AND = {
+						tag = GLY
+						has_country_flag = expand_glyphmark_nation_flag
+					}
+				}
+		}
+		
+		highlight_states = {
+			highlight_state_targets = { 
+				state = 65
+				state = 458
+				state = 476
+				state = 477
+				state = 518
+				state = 797
+				state = 486
+				state = 481
+				state = 134
+			}
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = form_canterlot_region_tt 	
+			
+			if = {
+				limit = { tag = GLY }
+				REP = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+				EVR = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+				BOG = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+				GOR = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+				PBN = { ROOT = { grant_wargoals_on_core_states_of_prev = yes } }
+			}
+			else_if = {
+				limit = { tag = SCI }				
+				swap_ideas = { remove_idea = canterlot_ghouls_idea add_idea = canterlot_ghouls_2_idea }
+				country_event = unification.25
+			}
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							is_core_of = PRA
+							is_core_of = SPV
+							is_core_of = UNI
+						}
+					}
+					add_claim_by = ROOT
+					add_core_of = ROOT
+				}
+				477 = {add_core_of = ROOT}
+			}
+		}
+	}
+	
+	form_GLY_repurpose_equipment = { # Repurpose Equipment
+	
+		allowed = {
+			tag = GLY
+		}
+		
+		available = {
+			owns_state = 303
+			owns_state = 557
+			owns_state = 511
+			owns_state = 528
+			owns_state = 544
+		}
+		
+		highlight_states = {
+			highlight_state_targets = {
+				state = 303
+				state = 557
+				state = 511
+				state = 528
+				state = 544
+
+			}
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = GLY_glyphrealm_2_cosm
+			country_event = unification.22
+			303 = {
+				add_manpower = -1000
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+			}
+			557 = {
+				add_manpower = -1000
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+			}
+			511 = {
+				add_manpower = -1000
+				remove_building = {
+					type = industrial_complex
+					level = 2
+				}
+			}
+			528 = {
+				add_manpower = -1000	
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+			}
+			799 = {
+				add_manpower = -1000	
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}			
+			}
+			544 = {
+				add_manpower = -1000			
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+			}
+			415 = {
+				add_manpower = 4500
+				add_extra_state_shared_building_slots = 6
+				add_building_construction = {
+					type = industrial_complex
+					level = 6
+				}
+			}
+			create_wargoal = { 
+				type = annex_everything
+				target = EYE
+			}
+		
+		}
+	}
+	
+	form_GLY_free_the_slaves = { # Free the Slaves
+	
+		allowed = {
+			tag = GLY
+		}
+		
+		available = {
+			owns_state = 525
+			owns_state = 532
+			owns_state = 48
+			owns_state = 45
+		}
+		
+		highlight_states = {
+			highlight_state_targets = {
+				state = 525
+				state = 532
+				state = 48
+				state = 45
+			}
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {			
+			country_event = unification.23
+			525 = {add_core_of = GLY}
+			532 = {add_core_of = GLY}
+			48 = {add_core_of = GLY}
+			45 = {add_core_of = GLY}
+		}
+	}
+	
 	
 	form_free_neocastle	= {
 		allowed = {
@@ -774,10 +1553,12 @@ formable_nations = {
 			}
 			set_province_name = {
 				id = 4264
-				name = Free_Neocastle
+				name = "Free Neocastle"
 			}
-			set_capital = { state = 747 }
-			
+			set_capital = {
+				state = 747
+				remember_old_capital = no
+			}
 			hidden_effect = {
 				add_state_core = 747
 				add_state_core = 597
@@ -808,6 +1589,7 @@ formable_nations = {
 		complete_effect = {
 			set_cosmetic_tag = STT_freeside_republic
 			custom_effect_tooltip = form_freeside_republic_nation_tt
+			country_event = unification.28
 			790 = {
 				add_manpower = 2000
 				add_extra_state_shared_building_slots = 4
@@ -862,6 +1644,375 @@ formable_nations = {
 			
 		}
 	}
+	form_united_hayseed_strider1	= {
+		allowed = {
+			tag = HSW
+		}
+		available = {
+			has_idea = HSC_united_tribe
+			owns_state = 187
+			owns_state = 581
+			owns_state = 789
+			owns_state = 553
+			owns_state = 549
+			owns_state = 804
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			add_state_core = 187
+			add_state_core = 581
+			MWS = {
+				transfer_state = 789
+				transfer_state = 553
+				transfer_state = 549
+				transfer_state = 804
+				set_cosmetic_tag = HSW_MWS_gators_cosm
+			}
+			puppet = MWS
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = MWY
+						is_core_of = ERA
+						is_core_of = NCG
+					}
+					NOT = { 
+						OR = {
+						is_core_of = BOG 
+						is_core_of = HSW
+					}
+					}
+				}
+				transfer_state_to = MWS
+				add_compliance = 50
+			}
+		}
+	}
+
+	form_united_hayseed_strider2	= {
+		allowed = {
+			tag = HSW
+		}
+		available = {
+			has_idea = HSC_united_tribe
+			owns_state = 26
+			owns_state = 571
+			owns_state = 575
+			owns_state = 794
+			owns_state = 220
+			owns_state = 594
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			LRA = {
+				set_cosmetic_tag = HSW_LRA_border_cosm
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = LRA
+						is_core_of = MAN
+					}
+				}
+				transfer_state_to = LRA
+			}
+			every_state = {
+				limit = {
+					is_owned_by = LRA
+				}
+				add_core_of = LRA
+			}
+			puppet = LRA
+		}
+	}
+
+	form_united_hayseed_strider3	= {
+		allowed = {
+			tag = HSW
+		}
+		available = {
+			has_idea = HSC_united_tribe
+			has_subject = MWS
+			any_owned_state = {
+				OR = {
+					is_core_of = NCG
+					is_core_of = BOG
+					is_core_of = MWY
+				}
+			}
+			is_subject = no
+		}
+		visible = {
+			any_state = {
+				OR = {
+					is_core_of = NCG
+					is_core_of = BOG
+					is_core_of = MWY
+				}
+				NOT = { is_owned_by = MWS }
+			}
+		}
+		
+		fire_only_once = no
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = NCG
+						is_core_of = BOG
+						is_core_of = MWY
+					}
+				}
+				transfer_state_to = MWS
+				add_core_of = MWS
+			}
+		}
+	}
+
+	form_united_hayseed_strider4	= {
+		allowed = {
+			tag = HSW
+		}
+		available = {
+			has_idea = HSC_united_tribe
+			has_subject = MWS
+			has_subject = LRA
+			NCG = { all_cores_owned_by_ROOT_or_subject = yes }
+			BOG = { all_cores_owned_by_ROOT_or_subject = yes }
+			MWY = { all_cores_owned_by_ROOT_or_subject = yes }
+			is_subject = no
+		}
+		
+		fire_only_once = no
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			annex_country = {
+				target = MWS
+				transfer_troops = yes
+			}
+			annex_country = {
+				target = LRA
+				transfer_troops = yes
+			}
+			every_state = {
+				limit = {
+					OR = {
+						is_core_of = MWS
+						is_core_of = LRA
+					}
+				}
+				add_core_of = HSW
+			}
+		}
+	}
+
+	form_united_hayseed_cult2	= {
+		allowed = {
+			tag = HSC
+		}
+		available = {
+			has_idea = HSC_united_tribe
+			MWY = { all_cores_owned_by_ROOT_or_subject = yes }
+			ERA = { all_cores_owned_by_ROOT_or_subject = yes }
+			NCG = { all_cores_owned_by_ROOT_or_subject = yes }
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			country_event = unification.17
+			IF = {
+				limit = {
+					has_idea = HSC_cult_myriad
+				}
+				swap_ideas = {
+					remove_idea = HSC_cult_myriad
+					add_idea = HSC_cult_myriad_2
+				}
+			}
+			else_if = {
+				limit = {has_idea = HSC_cult_myriad_2 }
+				swap_ideas = {
+					remove_idea = HSC_cult_myriad_2
+					add_idea = HSC_cult_myriad_3
+				}
+			}
+			add_state_core = 747
+			add_state_core = 69
+			add_state_core = 549
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = MWY
+						is_core_of = ERA
+						is_core_of = NCG
+					}
+					industrial_complex > 1
+				}
+				remove_building = {
+					type = industrial_complex
+					level = 2
+				}
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = MWY
+						is_core_of = ERA
+						is_core_of = NCG
+					}
+					arms_factory > 1
+				}
+				remove_building = {
+					type = arms_factory
+					level = 2
+				}
+			}
+			every_owned_state = {
+				limit = {
+					NOT = { is_core_of = HSC }
+					resistance > 10
+				}
+				add_resistance = -50
+			}
+		}
+	}
+
+	form_united_hayseed_cult3	= {
+		allowed = {
+			tag = HSC
+		}
+		available = {
+			has_idea = HSC_united_tribe
+			EVR = { all_cores_owned_by_ROOT_or_subject = yes }
+			BOG = { all_cores_owned_by_ROOT_or_subject = yes }
+			RAF = { all_cores_owned_by_ROOT_or_subject = yes }
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			country_event = unification.18
+			IF = {
+				limit = {
+					has_idea = HSC_cult_myriad
+				}
+				swap_ideas = {
+					remove_idea = HSC_cult_myriad
+					add_idea = HSC_cult_myriad_2
+				}
+			}
+			else_if = {
+				limit = {has_idea = HSC_cult_myriad_2 }
+				swap_ideas = {
+					remove_idea = HSC_cult_myriad_2
+					add_idea = HSC_cult_myriad_3
+				}
+			}
+			Core_original_EVR = yes
+			Core_original_BOG = yes
+			Core_original_RAF = yes
+		}
+	}
+
+	form_united_hayseed_cult4	= {
+		allowed = {
+			tag = HSC
+		}
+		available = {
+			has_idea = HSC_cult_myriad_3
+			OAP = { all_cores_owned_by_ROOT_or_subject = yes }
+			NAP = { all_cores_owned_by_ROOT_or_subject = yes }
+			ROK = { all_cores_owned_by_ROOT_or_subject = yes }
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			swap_ideas = {
+				remove_idea = HSC_cult_myriad_3
+				add_idea = HSC_cult_myriad_4
+			}
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = HSC_ascendant_cosm
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = OAP
+						is_core_of = NAP
+						is_core_of = ROK
+					}
+					industrial_complex > 1
+				}
+				remove_building = {
+					type = industrial_complex
+					level = 2
+				}
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = OAP
+						is_core_of = NAP
+						is_core_of = ROK
+					}
+					arms_factory > 1
+				}
+				remove_building = {
+					type = arms_factory
+					level = 2
+				}
+			}
+			every_owned_state = {
+				limit = {
+					NOT = { is_core_of = HSC }
+				}
+				add_compliance = 50
+				add_resistance = -20
+			}
+			hidden_effect = {
+				country_event = {id = unification.19 days = 3}
+			}
+		}
+	}
 	
 	form_platinum_kingdom = {
 		allowed = {
@@ -880,6 +2031,7 @@ formable_nations = {
 			OR = {
 				has_completed_focus = LIT_MAS_equal_partnership
 				has_completed_focus = LIT_demand_old_lands
+				has_completed_focus = LIT_stab_in_back
 			}
 		}
 
@@ -979,6 +2131,7 @@ formable_nations = {
 
 		complete_effect = {
 			set_cosmetic_tag = PBN_dustrealm_cosm
+			country_event = unification.11
 			swap_ideas = {
 				remove_idea = PBN_splinter_gangs
 				add_idea = PBN_splinter_gangs2
@@ -1000,6 +2153,129 @@ formable_nations = {
 				}
 			}
 			
+		}
+	}
+
+	form_realm_dust2 = {
+		allowed = {
+			tag = PBN
+		}
+		available = {
+			has_idea = PBN_splinter_gangs2
+			owns_state = 563
+			owns_state = 596
+			owns_state = 550
+			OAP = { exists = no }
+			NAP = { exists = no }
+			LIT = { exists = no }
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			country_event = unification.12
+			every_owned_state = {
+				limit = {
+					NOT = { is_core_of = PBN }
+					industrial_complex > 0
+				}
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+				save_current_manpower = yes
+				add_manpower = -400
+				restore_previous_manpower = yes
+				PBN = { 
+					add_equipment_to_stockpile = {
+					type = ballistic_equipment_2
+					amount = 150
+					producer = OWE
+					} 
+					add_equipment_to_stockpile = {
+					type = ballistic_fireteam_equipment_2
+					amount = 50
+					producer = OWE
+					} 
+					add_equipment_to_stockpile = {
+					type = explosive_demolitions_equipment_2
+					amount = 50
+					producer = OWE
+					} 
+					add_equipment_to_stockpile = {
+						type = support_equipment
+						amount = 50
+						producer = OWE
+					}
+					add_manpower = 200
+				}
+			}
+			custom_effect_tooltip = PBN_reaving_tt
+			
+		}
+	}
+
+	form_realm_dust3 = {
+		allowed = {
+			tag = PBN
+		}
+		available = {
+			has_idea = PBN_splinter_gangs2
+			owns_state = 36
+			owns_state = 42
+			owns_state = 808
+			owns_state = 575
+			owns_state = 795
+			ROK = { exists = no }
+			RAF = { exists = no }
+			SHA = { exists = no }
+			MAN = { exists = no }
+			LRA = { exists = no }
+			is_subject = no
+		}
+		
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			country_event = unification.13
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = ROK
+						is_core_of = RAF
+						is_core_of = SHA
+						is_core_of = MAN
+						is_core_of = LRA
+					}
+					industrial_complex > 0
+				}
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+				damage_building = {
+					type = infrastructure
+					damage = 5
+				}
+				add_compliance = 50
+				add_resistance = -20
+			}
+			save_current_manpower = yes
+			36 = { add_manpower = -2000 }
+			42 = { add_manpower = -2000 }
+			808 = { add_manpower = -6000 }
+			575 = { add_manpower = -3000 }
+			795 = { add_manpower = -6000 }
+			restore_previous_manpower = yes
 		}
 	}
 
@@ -1026,6 +2302,7 @@ formable_nations = {
 		complete_effect = {
 			release_puppet_on_controlled = PBN
 			PBN = {set_cosmetic_tag = FTA_PBN_subject_cosm}
+			country_event = unification.14
 			526 = {
 				add_manpower = 1000
 				add_extra_state_shared_building_slots = 1
@@ -1037,7 +2314,7 @@ formable_nations = {
 			add_state_core = 561
 			hidden_effect = {
 				transfer_state = 561
-				IF = {
+				if = {
 					limit = {
 						owns_state = 520
 					}
@@ -1065,6 +2342,7 @@ formable_nations = {
 		}
 
 		complete_effect = {
+			country_event = unification.15
 			526 = {
 				add_manpower = 1000
 				add_extra_state_shared_building_slots = 1
@@ -1076,7 +2354,7 @@ formable_nations = {
 			add_state_core = 303
 			add_state_core = 178
 			hidden_effect = {
-				IF = {
+				if = {
 					limit = {
 						any_subject_country = {
 							tag = PBN
@@ -1107,6 +2385,7 @@ formable_nations = {
 
 		complete_effect = {
 			set_cosmetic_tag = FTA_thunderway_federation_cosm
+			country_event = unification.16
 			526 = {
 				add_manpower = 2000
 				add_extra_state_shared_building_slots = 2
@@ -1132,25 +2411,25 @@ formable_nations = {
 					id = 1458
 					name = "Bunkersted"
 				}
-				IF = {
+				if = {
 					limit = {
 						owns_state = 527
 					}
 					FTA = { transfer_state = 527 add_state_core = 527 }
 				}
-				IF = {
+				if = {
 					limit = {
 						owns_state = 298
 					}
 					LIT = { transfer_state = 298 add_state_core = 298 }
 				}
-				IF = {
+				if = {
 					limit = {
 						owns_state = 563
 					}
 					LIT = { transfer_state = 563 add_state_core = 563 }
 				}
-				IF = {
+				if = {
 					limit = {
 						owns_state = 241
 					}
@@ -1297,20 +2576,21 @@ formable_nations = {
 			}
 			set_capital = {
 				state = 49
+				remember_old_capital = no
 			}
-			IF = {
+			if = {
 				limit = {
 					NOT = { tag = EMP }
 				}
 				Core_original_EMP = yes
 			}
-			IF = {
+			if = {
 				limit = {
 					NOT = { tag = RTA }
 				}
 				Core_original_RTA = yes
 			}
-			IF = {
+			if = {
 				limit = {
 					NOT = { tag = RAR }
 				}
@@ -1350,6 +2630,7 @@ formable_nations = {
 
 		complete_effect = {
 			set_cosmetic_tag = GOR_union_cosm
+			country_event = unification.10
 			303 = {
 				add_manpower = 5000
 				add_extra_state_shared_building_slots = 4
@@ -1382,6 +2663,7 @@ formable_nations = {
 
 		complete_effect = {
 			set_cosmetic_tag = BOG_darklands_cosm
+			country_event = unification.7
 			544 = {
 				add_manpower = 2000
 				add_extra_state_shared_building_slots = 2
@@ -1425,6 +2707,7 @@ formable_nations = {
 		}
 
 		complete_effect = {
+			country_event = unification.8
 			511 = {
 				add_manpower = 2000
 				add_extra_state_shared_building_slots = 2
@@ -1440,6 +2723,7 @@ formable_nations = {
 			}
 			set_capital = {
 				state = 511
+				remember_old_capital = no
 			}
 			GOR = {
 				BOG = {grant_wargoals_on_core_states_of_prev = yes}
@@ -1478,6 +2762,7 @@ formable_nations = {
 		}
 
 		complete_effect = {
+			country_event = unification.9
 			511 = {
 				add_manpower = 5000
 				add_extra_state_shared_building_slots = 4
@@ -1508,7 +2793,1901 @@ formable_nations = {
 			}
 		}
 	}
-}
-
-
 	
+	call_trottfield_conference	= {
+		allowed = {
+		OR = {
+			tag = TFL
+			tag = VOI
+			tag = DEP
+			tag = TMS
+		}
+		}
+		available = {
+			OR = {
+				AND = {
+					tag = TFL
+					date > 1240.1.1
+				}
+				num_of_factories > 25
+				has_army_manpower = {
+					size > 4000
+				}
+			}
+		}
+		visible = { OR = {tag = TFL  tag = VOI tag = DEP tag = TMS} NOT = { has_country_flag = Trottfield_unifier_flag }}
+		is_good = yes
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = trottfield_conference_tt
+			TFL = {
+				country_event = {
+					id = unification.41
+				}
+				set_country_flag = trottfield_conference_flag
+			}
+			VOI = {
+				country_event = {
+					id = unification.41
+				}
+				set_country_flag = trottfield_conference_flag
+			}
+			DEP = {
+				country_event = {
+					id = unification.41
+				}
+				set_country_flag = trottfield_conference_flag
+			}
+			TMS = {
+				country_event = {
+					id = unification.41
+				}
+				set_country_flag = trottfield_conference_flag
+			}
+			hidden_effect = {
+				country_event = {
+					id = unification.42
+					days = 15
+				}
+			}
+		}
+	}
+	
+	form_united_hollow_shades	= {
+		allowed = {
+		OR = {
+			tag = KNT
+			tag = NII
+			tag = SHP
+			tag = QEU
+			tag = FLB
+			tag = MOU
+			tag = HTK
+			tag = SUN
+		}
+		}
+		available = {
+			owns_state = 824
+			owns_state = 819
+			owns_state = 830
+			owns_state = 409
+
+		}
+		visible = {
+			OR = {
+				tag = KNT
+				tag = NII
+				tag = SHP
+				tag = QEU
+				tag = FLB
+				tag = MOU
+				tag = HTK
+				tag = SUN
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = hollow_shades_unity_tt
+			
+			if = {
+				limit = {
+					NOT = {
+						OR = {
+						tag = QEU 
+						tag = SHP
+						}
+					}
+				}
+				create_wargoal = { 
+					type = annex_everything 
+					target = QEU
+				}
+			}
+			if = {
+				limit = {tag = SHP}
+				set_cosmetic_tag = hollow_shades_nation_SHP
+				swap_ideas = { remove_idea = tribal_society add_idea = wasteland_society}
+				country_event = {
+					id = shapen_scylla.26
+				}
+			}
+			ELSE = {
+				set_cosmetic_tag = hollow_shades_nation
+			}
+			set_province_name = {
+				id = 11246
+				name = "Hollow Shades"
+			}
+			set_capital = {
+				state = 409
+				remember_old_capital = no
+			}
+			409 = {
+				add_manpower = 4000
+				add_extra_state_shared_building_slots = 4
+			}
+			add_victory_points = {
+				province = 11246
+				value = 15
+			}
+			
+			hidden_effect = {
+				Core_original_KNT = yes
+				Core_original_NII = yes
+				Core_original_SHP = yes
+				Core_original_QEU = yes
+				Core_original_FLB = yes
+				Core_original_MOU = yes
+				Core_original_HTK = yes
+				Core_original_SUN = yes
+			}
+			
+		}
+	}
+	
+	form_united_neighgara	= {
+		allowed = {
+		OR = {
+			tag = WTR
+			tag = NGU
+			tag = NOO
+			tag = DFF
+		}
+		}
+		available = {
+			owns_state = 857
+			owns_state = 863
+			owns_state = 301
+			owns_state = 706
+
+		}
+		visible = {
+			OR = {
+				tag = WTR
+				tag = NGU
+				tag = NOO
+				tag = DFF
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = neighgaran_unity_tt
+			if = {
+				limit = {
+					NOT = { tag = NGU }
+				}
+				set_cosmetic_tag = neighgara_nation
+			}
+			set_capital = {
+				state = 863
+				remember_old_capital = no
+			}
+			863 = {
+				add_manpower = 2000
+				add_extra_state_shared_building_slots = 4
+			}
+			NTF = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			
+			hidden_effect = {
+				Core_original_NGU = yes
+				Core_original_WTR = yes
+				Core_original_DFF = yes
+				Core_original_NOO = yes
+			}
+			
+		}
+	}
+	
+	form_united_nurior	= {
+		allowed = {
+		OR = {
+			tag = TMS
+			tag = TFL
+			tag = DEP
+			tag = VOI
+		}
+		}
+		available = {
+			owns_state = 371
+			owns_state = 330
+			owns_state = 874
+			owns_state = 341
+
+		}
+		visible = {
+			has_country_flag = trottfield_conference_flag
+			OR = {
+				tag = TMS
+				tag = TFL
+				tag = DEP
+				tag = VOI
+			}
+			NOT = { has_country_flag = Trottfield_unifier_flag }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = nurior_unity_tt
+			set_cosmetic_tag = Nurior_federation
+			capital_scope = {
+				add_manpower = 4000
+				add_extra_state_shared_building_slots = 4
+			}
+			NTF = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			
+			hidden_effect = {
+				Core_original_TMS = yes
+				Core_original_TFL = yes
+				Core_original_DEP = yes
+				Core_original_VOI = yes
+			}
+			
+		}
+	}
+	
+	form_united_albion	= {
+		allowed = {
+		OR = {
+			tag = ALB
+			tag = AUR
+		}
+		}
+		available = {
+			owns_state = 836
+			owns_state = 103
+		}
+		visible = {
+			OR = {
+				tag = ALB
+				tag = AUR
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = albion_unity_tt
+			if = {
+				limit = { tag = AUR}
+				set_cosmetic_tag = AUR_albion_cosmetic	
+				delete_unit_template_and_units = {
+					division_template = "Golden Battalions"
+					disband = yes
+				}
+			}
+			ELSE = {
+				delete_unit_template_and_units = {
+					division_template = "Mobilized Serfs"
+					disband = yes
+				}
+			}
+			
+			hidden_effect = {
+				Core_original_ALB = yes
+				Core_original_AUR = yes
+			}
+			
+		}
+	}
+	
+	form_salvation_army	= {
+		allowed = {
+			tag = PEN	
+		}
+		available = {
+			is_subject = no
+			owns_state = 837
+		}
+		visible = {
+			tag = PEN
+		}
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = PEN_salvation_cosmetic	
+			add_ideas = PEN_salvation_campaign_idea
+			Core_original_PAR = yes
+			Core_original_ACV = yes
+			hidden_effect = {
+				add_state_claim = 31
+				add_state_claim = 842
+				add_state_claim = 331
+			}
+		}
+	}
+
+	form_canine_empire = {
+		allowed = {
+			OR = {
+				tag = evr
+				tag = spv
+			}
+		}
+		available = {
+			owns_state = 458
+			owns_state = 528
+			is_subject = no
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+					
+		complete_effect = {
+			Core_original_SPV = yes
+			Core_original_EVR = yes
+			every_state = {
+				limit = {
+					is_core_of = CCD
+				}
+				add_claim_by = ROOT
+				add_core_of = ROOT
+			}
+		}
+	}
+	
+	consolidate_ntfp = {
+		allowed = {
+			tag = NTF
+		}
+		available = {
+			is_subject = no
+			BLC = {
+				is_subject_of = NTF
+			}		
+			date > 1238.1.1
+		}
+		visible = {
+			tag = NTF
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			NTF = { annex_country = { target = BLC transfer_troops = yes } }
+			Core_original_BLC = yes
+			hidden_effect = {
+				add_state_claim = 706
+				add_state_claim = 341
+			}
+		}
+	}
+	
+	form_clockwork_lands = {
+		allowed = {
+			tag = NTF
+		}
+		available = {
+			is_subject = no		
+			NGU = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			TFL = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			WTR = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			TMS = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			DEP = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			VOI = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			NOO = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+			DFF = {
+				all_core_land_owned_by_prev_sphere = yes
+			}
+		}
+		visible = {
+			tag = NTF
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = NTF_clockwork_cosmetic	
+			Core_original_NGU = yes
+			Core_original_WTR = yes
+			Core_original_NOO = yes
+			Core_original_DFF = yes
+			Core_original_TFL = yes
+			Core_original_TMS = yes
+			Core_original_DEP = yes
+			Core_original_VOI = yes
+		}
+	}
+	
+	form_hornsmith_contingent	= {
+		allowed = {
+			tag = LOS
+		}
+		available = {
+			is_subject = no		
+			owns_state = 847
+			owns_state = 145
+			owns_state = 31
+		}
+		visible = {
+			tag = LOS
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = LOS_horsmith_cosmetic	
+			Core_original_JAD = yes
+			Core_original_BOR = yes
+			Core_original_ACV = yes
+			add_state_core = 145
+			hidden_effect = {
+				add_state_claim = 846
+				add_state_claim = 845
+				add_state_claim = 843
+				add_state_claim = 844
+			}
+		}
+	}
+	
+	form_unite_legions	= {
+		allowed = {
+			OR = {
+				tag = WHJ
+				tag = BFS
+				tag = EXC
+				tag = EIL
+				tag = LAU
+			}
+		}
+		available = {
+			is_subject = no		
+			owns_state = 460
+			owns_state = 329
+			owns_state = 390
+			owns_state = 466
+		}
+		visible = {
+			OR = {
+				tag = WHJ
+				tag = BFS
+				tag = EXC
+				tag = EIL
+				tag = LAU
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					tag = WHJ
+				}
+				set_cosmetic_tag = petershoof_empire_cosm
+			}
+			ELSE = {
+				set_cosmetic_tag = petershoof_zebra_cosmetic	
+			}
+			Core_original_BFS = yes
+			Core_original_EXC = yes
+			Core_original_EIL = yes
+			Core_original_LAU = yes
+			hidden_effect = {
+				add_state_claim = 244
+				add_state_claim = 417
+				add_state_claim = 181
+				add_state_claim = 435
+			}
+		}
+	}
+	
+	form_greater_stratusburg = {
+		allowed = {
+			tag = DSB
+		}
+		available = {
+			is_subject = no		
+			controls_state = 140
+		}
+		visible = {
+			tag = DSB
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = DSB_greater_tt
+			set_cosmetic_tag = DSB_greater_cosm	
+			add_state_core = 140
+			every_controlled_state = {
+				limit = {OR = {is_core_of = COR is_core_of = COM}}
+				add_compliance = 30
+			}
+			add_stability = 0.10
+			add_war_support = 0.10
+		}
+	}
+	
+	form_commonwealth_mantle = {
+		allowed = {
+			OR = {
+				tag = NOV
+				tag = ARR
+			}
+		}
+		available = {
+			is_subject = no	
+			controls_state = 140
+			controls_state = 422
+			controls_state = 318
+		}
+		visible = {
+			OR = {
+				tag = ARR
+				tag = NOV
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = commonwealth_mantle_tt
+			set_cosmetic_tag = commonwealth_mantle_cosm	
+			Core_original_COM = yes
+			Core_original_COR = yes
+			Core_original_COC = yes
+			Core_original_COL = yes
+			add_stability = -0.10
+		}
+	}
+
+	form_hornsmith_minor	= {
+		allowed = {
+			OR = {
+				tag = ZEX
+				tag = BOR
+				tag = PCM
+				tag = JUD
+				tag = JAD
+				tag = ACV
+				tag = UND
+				tag = WTC
+				tag = BLN
+			}
+		}
+		available = {
+			controls_state = 845
+			controls_state = 842
+			controls_state = 837
+		}
+		visible = {
+			OR = {
+				tag = ZEX
+				tag = BOR
+				tag = PCM
+				tag = JUD
+				tag = JAD
+				tag = ACV
+				tag = UND
+				tag = WTC
+				tag = BLN
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = Minor_horsmith_cosmetic	
+			Core_original_JAD = yes
+			Core_original_BOR = yes
+			Core_original_ACV = yes
+			Core_original_LOS = yes
+			Core_original_ZEX = yes
+			Core_original_PCM = yes
+			Core_original_JUD = yes
+			Core_original_UND = yes
+			Core_original_PAR = yes
+			Core_original_NMZ = yes
+			Core_original_WTC = yes
+			Core_original_PEN = yes
+			Core_original_BLN = yes
+			set_capital = {
+				state = 837
+				remember_old_capital = no
+			}
+			hidden_effect = {
+				every_core_state = {
+					limit = {NOT = { is_owned_by = ROOT }}
+					add_claim_by = ROOT
+				}
+			}
+		}
+	}
+
+	form_azuria_gamerule = {
+		allowed = {
+			OR = {
+				tag = GTC
+				tag = TPU
+				tag = COT
+				tag = SHC
+				tag = SHA
+			}
+		}
+		available = {
+			is_subject = no		
+			controls_state = 808
+			controls_state = 588
+			controls_state = 254
+			controls_state = 578
+		}
+		visible = {
+			OR = {
+				tag = GTC
+				tag = TPU
+				tag = COT
+				tag = SHC
+				tag = SHA
+			}
+			has_game_rule = { rule = SHA_explosion_rule option = BREAKUP }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = azuria_mantle_tt
+			set_cosmetic_tag = azuria_formable_cosm	
+			Core_original_SHA = yes
+			add_stability = 0.10
+			set_capital = {
+				state = 808
+				remember_old_capital = no
+			}
+			808 = {
+				set_state_name = "Great Azur"
+			}
+			set_province_name = {
+				id = 4308
+				name = azurite_capital
+			}
+		}
+	}
+
+	form_sunnyshore_gamerule = {
+		allowed = {
+			OR = {
+				tag = SSR
+				tag = SSS
+				tag = SSC
+			}
+		}
+		available = {
+			is_subject = no
+			controls_state = 558
+			controls_state = 5
+			controls_state = 554
+		}
+		visible = {
+			OR = {
+				tag = SSR
+				tag = SSS
+				tag = SSC
+			}
+			has_game_rule = { rule = EYE_SSC_explosion_rule option = BREAKUP }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = sunnyshore_mantle_tt
+			set_cosmetic_tag = sunnyshore_formable_cosm	
+			Core_original_SSC = yes
+			add_stability = 0.10
+			set_capital = {
+				state = 558
+				remember_old_capital = no
+			}
+			FLT = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+		}
+	}
+
+	form_equestria_empire_gamerule = {
+		allowed = {
+			OR = {
+				tag = CAT
+				tag = FLT
+				tag = EYE
+			}
+		}
+		available = {
+			is_subject = no		
+			controls_state = 593
+			controls_state = 502
+			controls_state = 532
+		}
+		visible = {
+			OR = {
+				tag = CAT
+				tag = FLT
+				tag = EYE
+			}
+			has_game_rule = { rule = EYE_SSC_explosion_rule option = BREAKUP }
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = equestrian_empire_mantle_tt
+			set_cosmetic_tag = equestrian_empire_formable_cosm	
+			Core_original_EYE = yes
+			add_stability = 0.10
+			SSR = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+				}
+			SSS = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			SSC = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			FSR = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+				}
+		}
+	}
+
+	propose_three_tribe_union = {
+		cost = 150
+		allowed = {
+			tag = SFO
+		}
+		available = {
+			is_subject = no	
+			date > 1236.06.01
+		}
+		visible = {
+			tag = SFO
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			create_faction_from_template = faction_template_three_tribes_union
+			IFT = { country_event = flavour.24 }
+			SHT = { country_event = flavour.24 }
+		}
+	}
+
+	enact_three_tribe_union = {
+		allowed = {
+			tag = SFO
+		}
+		available = {
+			is_subject = no		
+			date > 1238.01.01
+			SHT = { all_core_land_owned_by_prev_sphere = yes }
+			IFT = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			tag = SFO
+			date > 1236.08.01
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			leave_faction = yes
+			set_cosmetic_tag = SFO_tribes_of_seer_cosm
+			if = {
+				limit = { SHT = { is_subject_of = SFO } }
+				annex_country = {
+					target = SHT
+					transfer_troops = yes
+				}
+			}
+			Core_original_SHT = yes
+			if = {
+				limit = { IFT = { is_subject_of = SFO } }
+				annex_country = {
+					target = IFT
+					transfer_troops = yes
+				}
+			}
+			Core_original_IFT = yes
+			KZR = { 
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+		}
+	}
+
+	unite_konzan = {
+		allowed = {
+			OR = {
+				tag = BRG
+				tag = KZR
+			}
+		}
+		available = {
+			is_subject = no		
+			BRG = { all_core_land_owned_by_prev_sphere = yes }
+			KZR = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			OR = {
+				tag = BRG
+				tag = KZR
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			if = {
+				limit = { tag = BRG }
+				core_original_KZR = yes
+			}
+			if = {
+				limit = { tag = KZR }
+				core_original_BRG = yes
+				set_capital = {
+					state = 521
+					remember_old_capital = no
+				}
+				521 = { set_state_name = "Konzan Bridge" }
+				set_province_name = {
+					id = 10577
+					name = "Konzan"
+				}
+			}
+			add_state_claim = 144
+			add_state_claim = 136
+		}
+	}
+
+	reclaim_stewards = {
+		allowed = {
+			tag = RSW
+
+		}
+		available = {
+			is_subject = no	
+			WHJ = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			tag = RSW
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			add_state_core = 244
+			swap_ideas = {
+				remove_idea = RSW_active_revanchism
+				add_idea = RSW_active_revanchism2
+			}
+			add_state_claim = 248
+			add_state_claim = 434
+		}
+	}
+
+	form_east_severyanan_collective = {
+		allowed = {
+			tag = SYT
+		}
+		available = {
+			owns_state = 149
+			owns_state = 716
+			owns_state = 521
+		}
+		visible = {
+			tag = SYT
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = SYT_eastern_collective	
+			core_original_KZR = yes
+			core_original_BRG = yes
+			set_capital = {
+				state = 521
+				remember_old_capital = no
+			}
+			521 = { set_state_name = "Konzan Bridge" }
+			set_province_name = {
+				id = 10577
+				name = "Konzan"
+			}
+			add_stability = 0.10
+			add_war_support = 0.10
+			add_state_claim = 450
+			add_state_claim = 275
+			add_state_claim = 191
+			add_state_claim = 172
+		}
+	}
+
+	form_last_cult_standing	= {
+		allowed = {
+			OR = {
+				tag = GAC
+				tag = NPL
+			}
+		}
+		available = {
+			owns_state = 144
+			owns_state = 136
+
+		}
+		visible = { 
+			OR = {
+				tag = GAC  
+				tag = NPL
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = superior_cult_tt
+			capital_scope = {
+				add_manpower = 2000
+				add_extra_state_shared_building_slots = 2
+			}
+			if = {
+				limit = {
+					original_tag = GAC
+				}
+				core_original_NPL = yes
+				add_ideas = NPL_stasinsk_arsenal
+			}
+			ELSE_IF = {
+				limit = {
+					original_tag = NPL
+				}
+				core_original_GAC = yes
+				add_ideas = GAC_cultish_exultation
+			}
+			add_state_claim = 141
+			add_state_claim = 628
+			add_state_claim = 741
+			add_state_claim = 147
+			add_state_claim = 149
+		}
+	}
+	form_march_griffenland	= {
+		allowed = {
+			OR = {
+				tag = GAC
+				tag = NPL
+			}
+		}
+		available = {
+			has_army_manpower = {
+				size > 3000
+			}
+			has_war = no
+		}
+		visible = { 
+			OR = {
+				tag = GAC  
+				tag = NPL
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			custom_effect_tooltip = cult_march_north_tt
+			BLA = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			MAW = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			MOO = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			MNT = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			PIG = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			COP = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+			KON = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+		}
+	}
+
+	adopt_slave_mines = {
+		allowed = {
+			tag = BLA
+		}
+		cost = 50
+		available = {
+			is_subject = no	
+			MAW = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			tag = BLA
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			add_ideas = MAW_slave_mines
+			core_original_MAW = yes
+		}
+	}
+
+	form_northern_coalition = {
+		allowed = {
+			OR = {
+				tag = BLA
+				tag = BAA
+				tag = SDR
+				tag = MOO
+				tag = MAW
+				tag = MNT
+				tag = COP
+				tag = KON
+			}
+		}
+		available = {
+			MAW = { all_core_land_owned_by_prev_sphere = yes }
+			BAA = { all_core_land_owned_by_prev_sphere = yes }
+			MNT = { all_core_land_owned_by_prev_sphere = yes }
+			MOO = { all_core_land_owned_by_prev_sphere = yes }
+			COP = { all_core_land_owned_by_prev_sphere = yes }
+			KON = { all_core_land_owned_by_prev_sphere = yes }
+			BLA = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			OR = {
+				tag = BLA
+				tag = BAA
+				tag = SDR
+				tag = MOO
+				tag = MAW
+				tag = MNT
+				tag = COP
+				tag = KON
+			}
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					tag = BLA
+				}
+				set_cosmetic_tag = novaria_empire_cosm
+			}
+			ELSE = { set_cosmetic_tag = northern_coalition_cosm }
+			if = {
+				limit = {
+					SDR = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = SDR
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					PIG = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = PIG
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					MAW = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = MAW
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					BAA = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = BAA
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					MNT = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = MNT
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					MOO = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = MOO
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					COP = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = COP
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					KON = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = KON
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					BLA = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = BLA
+					transfer_troops = yes
+				}
+			}
+			core_original_MAW = yes
+			core_original_BAA = yes
+			core_original_MNT = yes
+			core_original_MOO = yes
+			core_original_COP = yes
+			core_original_KON = yes
+			core_original_BLA = yes
+			if = {
+				limit = {
+					SDR = { all_core_land_owned_by_prev_sphere = yes }
+					NOT = { tag = SDR }
+				}
+				core_original_SDR = yes
+			}
+			if = {
+				limit = {
+					PIG = { all_core_land_owned_by_prev_sphere = yes }
+				}
+				core_original_PIG = yes
+			}
+		}
+	}
+
+	PIG_new_home = {
+		allowed = {
+			tag = PIG
+		}
+		cost = 50
+		available = {
+			is_subject = no	
+			COP = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			tag = PIG
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			swap_ideas = {
+				remove_idea = PIG_lost_expedition_1
+				add_idea = PIG_lost_expedition_2
+			}
+			139 = { add_compliance = 30 }
+			95 = { add_extra_state_shared_building_slots = 4 }
+		}
+	}
+
+	PIG_new_kingdom = {
+		allowed = {
+			tag = PIG
+		}
+		cost = 50
+		available = {
+			is_subject = no		
+			COP = { all_core_land_owned_by_prev_sphere = yes }
+			KON = { all_core_land_owned_by_prev_sphere = yes }
+			MNT = { all_core_land_owned_by_prev_sphere = yes }
+		}
+		visible = {
+			tag = PIG
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = PIG_new_pinglandia
+			swap_ideas = {
+				remove_idea = PIG_lost_expedition_2
+				add_idea = PIG_lost_expedition_3
+			}
+			if = {
+				limit = {
+					COP = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = COP
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					KON = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = KON
+					transfer_troops = yes
+				}
+			}
+			if = {
+				limit = {
+					MNT = { is_subject_of = PREV }
+				}
+				annex_country = {
+					target = MNT
+					transfer_troops = yes
+				}
+			}
+			core_original_COP = yes
+			core_original_KON = yes
+			core_original_MNT = yes
+			add_state_claim = 595
+			add_state_claim = 97
+			add_state_claim = 3
+		}
+	}
+	form_severyanan_combine = {
+		allowed = {
+			tag = SRC
+		}
+		available = {
+			owns_state = 460
+			owns_state = 390
+			owns_state = 466
+		}
+		visible = {
+			tag = SRC
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = SRC_severyana_combine	
+			core_original_LAU = yes
+			core_original_EIL = yes
+			core_original_EXC = yes
+			core_original_BFS = yes
+			390 = { set_state_name = "St. Petershoof" add_manpower = -2000 add_core_of = SRC}
+			set_province_name = {
+				id = 11311
+				name = "St. Petershoof"
+			}
+			460 = { set_state_name = "Lunaward" add_manpower = -2000 add_core_of = SRC}
+			set_province_name = {
+				id = 11700
+				name = "Lunaward"
+			}
+			466 = { set_state_name = "Invasion Memorial" add_manpower = -2000 add_core_of = SRC}
+			set_province_name = {
+				id = 3252
+				name = "Invasion Memorial"
+			}
+			add_victory_points = {
+				province = 3252
+				value = -5
+			}
+			417 = { add_manpower = 6000 add_extra_state_shared_building_slots = 4 }
+			add_victory_points = {
+				province = 12128
+				value = 10
+			}
+			add_state_claim = 244
+			add_state_claim = 181
+			add_state_claim = 17
+			add_state_claim = 12
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_variable = { coring_cost_country_factor = -0.75 }
+			}
+		}
+	}
+	form_our_nation = {
+		allowed = {
+			tag = KOE
+		}
+		available = {
+			controls_state = 419
+			controls_state = 128
+			controls_state = 115
+		}
+		visible = {
+			tag = KOE
+		}
+
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = KOE_our_nation_cosm	
+			core_original_RTH = yes
+			core_original_AAQ = yes
+			core_original_TDT = yes
+			388 = { set_state_name = "Our City" }
+			add_victory_points = {
+				province = 10853
+				value = 5
+			}
+			set_province_name = {
+				id = 10853
+				name = "Our City"
+			}
+
+			add_stability = 0.10
+			add_war_support = 0.10
+			ABO = {
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+		}
+	}
+
+	### Virgilian griffons: WLN, VRX, VRY, VRZ ###
+	VIR_press_the_claim = {
+		icon = GFX_decision_generic_nationalism
+		allowed = {
+			OR = {
+				original_tag = VRX
+				original_tag = VRY
+				original_tag = VRZ
+			}
+		}
+		visible = {
+			NOT = { has_country_flag = VIR_united_virgilia_flag }
+		}
+		available = {
+			date > 1236.6.30
+		}
+		cost = 25
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 50
+		}
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision VIR_press_the_claim"
+			custom_effect_tooltip = VIR_claims_on_virgilia_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 109
+							state = 102
+							state = 96
+							state = 257
+							state = 3
+						}
+						NOT = { is_owned_by = ROOT }
+					}
+					add_claim_by = ROOT
+				}
+			}
+		}
+	}
+
+	WLN_press_the_claim = {
+		icon = GFX_decision_generic_nationalism
+		allowed = {
+			original_tag = WLN
+		}
+		visible = {
+			NOT = { has_country_flag = WLN_nova_griffonia_flag }
+		}
+		available = {
+			date > 1236.6.30
+		}
+		cost = 25
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 50
+		}
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision WLN_press_the_claim"
+			custom_effect_tooltip = VIR_claims_on_virgilia_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 109
+							state = 102
+							state = 96
+							state = 257
+							state = 3
+						}
+						NOT = { is_owned_by = ROOT }
+					}
+					add_claim_by = ROOT
+				}
+			}
+		}
+	}
+
+	WLN_form_nova_griffonia = {
+		icon = GFX_decision_generic_nationalism
+		allowed = {
+			original_tag = WLN
+		}
+		available = {
+			is_subject = no
+			owns_state = 9
+			owns_state = 109
+			owns_state = 102
+			owns_state = 96
+			owns_state = 257
+			owns_state = 3
+		}
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision WLN_form_nova_griffonia"
+			set_cosmetic_tag = WLN_nova_griffonia
+			set_country_flag = WLN_nova_griffonia_flag
+			add_state_core = 109
+			add_state_core = 102
+			add_state_core = 96
+			add_state_core = 257
+			add_state_core = 3
+			remove_ideas = WLN_pony_griffon_tensions
+		}
+	}
+
+	VIR_unite_virgilia = {
+		icon = GFX_decision_generic_nationalism
+		allowed = {
+			OR = {
+				original_tag = VRX
+				original_tag = VRY
+				original_tag = VRZ
+			}
+		}
+		available = {
+			is_subject = no
+			owns_state = 109
+			owns_state = 102
+			owns_state = 96
+			owns_state = 257
+			owns_state = 3
+		}
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision VIR_unite_virgilia"
+			# the realm is named after the heir who united it
+			if = {
+				limit = { original_tag = VRX }
+				set_cosmetic_tag = VIR_kingdom_of_virgilia
+			}
+			else_if = {
+				limit = { original_tag = VRY }
+				set_cosmetic_tag = VIR_virgilian_legion
+			}
+			else = {
+				set_cosmetic_tag = VIR_virgils_horde
+			}
+			set_country_flag = VIR_united_virgilia_flag
+			add_state_core = 109
+			add_state_core = 102
+			add_state_core = 96
+			add_state_core = 257
+			add_state_core = 3
+			swap_ideas = {
+				remove_idea = VIR_legacy_of_virgil
+				add_idea = VIR_heir_of_virgil
+			}
+			custom_effect_tooltip = VIR_claims_on_novaria_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 109
+							state = 102
+							state = 96
+							state = 257
+							state = 3
+							state = 9
+							state = 95
+							state = 139
+							state = 698
+							state = 579
+							state = 692
+							state = 595
+							state = 758
+							state = 97
+							state = 630
+						}
+						NOT = { is_owned_by = ROOT }
+					}
+					add_claim_by = ROOT
+				}
+			}
+		}
+	}
+
+	VIR_form_novaria = {
+		icon = GFX_decision_generic_nationalism
+		allowed = {
+			OR = {
+				original_tag = VRX
+				original_tag = VRY
+				original_tag = VRZ
+			}
+		}
+		visible = {
+			has_country_flag = VIR_united_virgilia_flag
+		}
+		available = {
+			is_subject = no
+			owns_state = 109
+			owns_state = 102
+			owns_state = 96
+			owns_state = 257
+			owns_state = 3
+			owns_state = 9
+			owns_state = 95
+			owns_state = 139
+			owns_state = 698
+			owns_state = 579
+			owns_state = 692
+			owns_state = 595
+			owns_state = 758
+			owns_state = 97
+			owns_state = 630
+		}
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision VIR_form_novaria"
+			set_cosmetic_tag = VIR_novaria
+			custom_effect_tooltip = VIR_cores_on_novaria_tt
+			hidden_effect = {
+				add_state_core = 109
+				add_state_core = 102
+				add_state_core = 96
+				add_state_core = 257
+				add_state_core = 3
+				add_state_core = 9
+				add_state_core = 95
+				add_state_core = 139
+				add_state_core = 698
+				add_state_core = 579
+				add_state_core = 692
+				add_state_core = 595
+				add_state_core = 758
+				add_state_core = 97
+				add_state_core = 630
+			}
+			swap_ideas = {
+				remove_idea = VIR_heir_of_virgil
+				add_idea = VIR_virgil_reborn
+			}
+		}
+	}
+
+	BRI_unite_the_bright_isle = {
+		icon = GFX_decision_generic_nationalism
+		allowed = {
+			OR = {
+				original_tag = STE
+				original_tag = LGE
+				original_tag = BIT
+				original_tag = INF
+				original_tag = CLK
+				original_tag = SUD
+				original_tag = DON
+				original_tag = NTH
+				original_tag = TSR
+			}
+		}
+		available = {
+			is_subject = no
+			owns_state = 14
+			owns_state = 90
+			owns_state = 879
+			owns_state = 880
+			owns_state = 881
+			owns_state = 885
+			owns_state = 17
+			owns_state = 16
+			owns_state = 426
+			owns_state = 223
+			owns_state = 227
+			owns_state = 882
+			owns_state = 884
+			owns_state = 182
+			owns_state = 497
+			owns_state = 190
+			owns_state = 283
+			owns_state = 883
+			owns_state = 20
+			owns_state = 29
+			owns_state = 320
+		}
+		fire_only_once = yes
+
+		ai_will_do = {
+			base = 200
+		}
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision BRI_unite_the_bright_isle"
+			# the isle is named after the nation that united it
+			if = {
+				limit = { original_tag = STE }
+				set_cosmetic_tag = STE_order_of_the_bright_isle
+			}
+			else_if = {
+				limit = { original_tag = LGE }
+				set_cosmetic_tag = LGE_united_kingdoms
+			}
+			else_if = {
+				limit = { original_tag = BIT }
+				set_cosmetic_tag = BIT_empire_of_cosmic_tides
+			}
+			else_if = {
+				limit = { original_tag = INF }
+				set_cosmetic_tag = INF_the_darkness
+			}
+			else_if = {
+				limit = { original_tag = CLK }
+				set_cosmetic_tag = CLK_council_of_nobles
+			}
+			else_if = {
+				limit = { original_tag = SUD }
+				set_cosmetic_tag = SUD_westerreich
+			}
+			else_if = {
+				limit = { original_tag = DON }
+				set_cosmetic_tag = DON_kingdom_of_trottingham
+			}
+			else_if = {
+				limit = { original_tag = NTH }
+				set_cosmetic_tag = NTH_empire_of_trottingham
+			}
+			else_if = {
+				limit = { original_tag = TSR }
+				set_cosmetic_tag = TSR_bright_isle_contingent
+			}
+			set_country_flag = BRI_bright_isle_united_flag
+			Core_original_STE = yes
+			Core_original_LGE = yes
+			Core_original_BIT = yes
+			Core_original_INF = yes
+			Core_original_CLK = yes
+			Core_original_SUD = yes
+			Core_original_DON = yes
+			Core_original_NTH = yes
+			Core_original_TSR = yes
+		}
+	}
+}

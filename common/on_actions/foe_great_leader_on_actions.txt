@@ -1,0 +1,806 @@
+on_actions = {
+	# Skip subclass work when Great Leaders were disabled in campaign setup.
+	# Keep the gates outside scope changes and preserve cleanup checks within enabled campaigns.
+	# Each new incumbent gets one chance, even after a same-party scripted succession.
+	# The character marker also remembers failed rolls and returning former leaders.
+	on_weekly = {
+		effect = {
+			# Do not attempt succession checks unless the campaign enabled Great Leaders.
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_great_leaders_enabled
+					has_global_flag = FOE_campaign_setup_confirmed
+					NOT = { has_global_flag = FOE_campaign_setup_multiplayer }
+				}
+				FOE_check_great_leader_succession = yes
+			}
+		}
+	}
+
+	# ROOT = new controller, FROM = previous controller, FROM.FROM = state.
+	# Remove immediately on court loss rather than waiting for idea cancellation.
+	
+	#Nomadic Khan actions
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FROM = {
+					if = {
+						limit = {
+							has_idea = FOE_the_court_is_the_state
+							NOT = { FOE_nomadic_court_controlled = yes }
+						}
+						remove_ideas = FOE_the_court_is_the_state
+					}
+				}
+			}
+		}
+	}
+
+	#Slaving Despot actions
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						FOE_is_slaving_despot = yes
+						has_war_with = FROM
+						FROM.FROM = {
+							NOT = { is_core_of = ROOT }
+							NOT = { has_state_flag = FOE_despot_conquest_slaves_taken }
+						}
+					}
+					FOE_take_conquest_slaves = yes
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_mythic_slaving_despot = yes
+							has_dynamic_modifier = { modifier = FOE_empire_of_chains_modifier }
+						}
+					}
+					FOE_update_empire_of_chains = yes
+				}
+			}
+		}
+	}
+
+	#Carrion Marshal actions
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						FOE_is_mythic_carrion_marshal = yes
+						has_war_with = FROM
+						FROM.FROM = {
+							NOT = { is_owned_by = ROOT }
+							FOE_is_harvestable_state = yes
+						}
+					}
+					FROM.FROM = { FOE_carrion_harvest_state = yes }
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FOE_update_living_off_the_land = yes
+			}
+		}
+	}
+
+	#Iron Warden actions
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_mythic_iron_warden = yes
+							has_dynamic_modifier = { modifier = FOE_warden_works_modifier }
+						}
+					}
+					FOE_tick_warden_works = yes
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_iron_warden = yes
+							has_dynamic_modifier = { modifier = FOE_the_iron_line_modifier }
+						}
+					}
+					FOE_update_iron_warden = yes
+				}
+			}
+		}
+	}
+
+	#Saint of War actions
+	# ROOT is the army leader who won; FROM is the country they fight for.
+	on_army_leader_won_combat = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FROM = {
+					if = {
+						limit = { FOE_is_legendary_or_mythic_saint_of_war = yes }
+						FOE_count_saint_victory = yes
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FOE_update_saint_of_war = yes
+			}
+		}
+	}
+
+	#Chainbreaker actions
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						FOE_is_chainbreaker = yes
+						has_war_with = FROM
+						FROM.FROM = { NOT = { has_state_flag = FOE_chainbreaker_liberated } }
+						FROM = {
+							OR = {
+								check_variable = { foe_slaves_var > 0 }
+								check_variable = { loot > 0 }
+							}
+						}
+					}
+					FOE_chainbreaker_liberate_state = yes
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FOE_update_chainbreaker = yes
+			}
+		}
+	}
+
+	#Unifier actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FOE_update_one_nation = yes
+			}
+		}
+	}
+
+	#Puppetmaster actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_legendary_or_mythic_puppetmaster = yes
+							has_dynamic_modifier = { modifier = FOE_web_of_strings_modifier }
+						}
+					}
+					FOE_update_puppet_web = yes
+				}
+			}
+		}
+	}
+
+	#Architect of Order actions
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FROM = {
+					if = {
+						limit = {
+							FOE_is_mythic_architect_of_order = yes
+							NOT = { has_country_flag = FOE_centre_fallen }
+							has_variable = FOE_architect_heart_state
+							var:FOE_architect_heart_state = { NOT = { is_controlled_by = PREV } }
+						}
+						set_country_flag = FOE_centre_fallen
+						add_ideas = FOE_the_centre_has_fallen
+						FOE_update_planned_capital = yes
+					}
+				}
+				if = {
+					limit = {
+						has_country_flag = FOE_centre_fallen
+						has_variable = FOE_architect_heart_state
+						var:FOE_architect_heart_state = { is_controlled_by = PREV }
+					}
+					clr_country_flag = FOE_centre_fallen
+					remove_ideas = FOE_the_centre_has_fallen
+					FOE_update_planned_capital = yes
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_architect_of_order = yes
+							has_variable = FOE_planned_capital_state
+						}
+					}
+					FOE_update_planned_capital = yes
+				}
+			}
+		}
+	}
+
+	#Inward Perfectionist actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_inward_perfectionist = yes
+							has_dynamic_modifier = { modifier = FOE_perfection_modifier }
+						}
+					}
+					FOE_update_inward_perfectionist = yes
+				}
+			}
+		}
+	}
+
+	#Diplomatic Parasite actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_diplomatic_parasite = yes
+							has_dynamic_modifier = { modifier = FOE_parasite_industry_modifier }
+						}
+					}
+					FOE_update_diplomatic_parasite = yes
+				}
+			}
+		}
+	}
+
+	#Wild Heart actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = { FOE_is_wild_heart = yes }
+					FOE_wild_heart_migration = yes
+				}
+			}
+		}
+	}
+
+	#Reactor Prophet actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_reactor_prophet = yes
+							has_dynamic_modifier = { modifier = FOE_reactor_cult_modifier }
+						}
+					}
+					FOE_update_reactor_prophet = yes
+				}
+			}
+		}
+	}
+
+	#Autark actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_autark = yes
+							has_dynamic_modifier = { modifier = FOE_autarky_modifier }
+						}
+					}
+					FOE_update_autark = yes
+				}
+			}
+		}
+	}
+
+	#Merchant Prince actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_merchant_prince = yes
+							has_dynamic_modifier = { modifier = FOE_market_modifier }
+						}
+					}
+					FOE_update_merchant_prince = yes
+				}
+			}
+		}
+	}
+
+	#Biological Engineer actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_biological_engineer = yes
+							has_variable = FOE_biomass
+						}
+					}
+					FOE_update_biological_engineer = yes
+				}
+			}
+		}
+	}
+
+	#Blackout Opportunist actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_blackout_opportunist = yes
+							has_dynamic_modifier = { modifier = FOE_running_dark_modifier }
+						}
+					}
+					FOE_update_blackout_opportunist = yes
+				}
+			}
+		}
+	}
+
+	#Founder of Foundries actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_founder_of_foundries = yes
+							has_variable = FOE_foundry_stock
+						}
+					}
+					FOE_update_founder_of_foundries = yes
+				}
+			}
+		}
+	}
+
+	#Industrial Consortium actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_consortium_chairman = yes
+							FOE_is_consortium_partner = yes
+							has_country_flag = FOE_consortium_chairman_country
+							has_variable = FOE_consortium_other
+							has_variable = FOE_consortium_offer_target
+						}
+					}
+					FOE_update_consortium = yes
+				}
+			}
+		}
+	}
+
+	#Mentor and Heir actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_mentor = yes
+							has_variable = FOE_mentor_heir
+							has_variable = FOE_mentor_offer_target
+						}
+					}
+					FOE_update_mentor = yes
+				}
+				if = {
+					limit = {
+						OR = {
+							FOE_is_mentor_heir = yes
+							has_variable = FOE_heir_mentor
+							has_variable = FOE_heir_legacy
+						}
+					}
+					FOE_update_heir = yes
+				}
+			}
+		}
+	}
+
+	#Decadent Hedonist actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_decadent_hedonist = yes
+							has_variable = FOE_decadence
+							has_variable = FOE_hangover_months
+						}
+					}
+					FOE_update_decadent_hedonist = yes
+				}
+			}
+		}
+	}
+
+	#Oathkeeper actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = { FOE_is_oathkeeper = yes }
+					FOE_collect_oath_tribute = yes
+				}
+				if = {
+					limit = {
+						OR = {
+							FOE_is_oathkeeper = yes
+							has_variable = FOE_oaths_sworn
+						}
+					}
+					FOE_update_oathkeeper = yes
+				}
+			}
+		}
+	}
+
+	#Robber Baron actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_robber_baron = yes
+							has_variable = FOE_hoard_bonus
+						}
+					}
+					FOE_update_robber_baron = yes
+				}
+			}
+		}
+	}
+
+	#Railroad Tycoon actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_railroad_tycoon = yes
+							has_variable = FOE_arteries_bonus
+						}
+					}
+					FOE_update_railroad_tycoon = yes
+				}
+			}
+		}
+	}
+
+	#Deep Mine Sovereign actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_deep_mine_sovereign = yes
+							has_variable = FOE_mine_state
+						}
+					}
+					FOE_update_deep_mine_sovereign = yes
+					FOE_roll_bottomless_mine = yes
+				}
+			}
+		}
+	}
+
+	#Just Monarch and Loyal General actions
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_just_monarch = yes
+							has_variable = FOE_loyal_general
+							has_variable = FOE_monarch_offer_target
+						}
+					}
+					FOE_update_just_monarch = yes
+				}
+				if = {
+					limit = {
+						OR = {
+							FOE_is_loyal_general = yes
+							has_variable = FOE_general_monarch
+						}
+					}
+					FOE_update_loyal_general = yes
+				}
+			}
+		}
+	}
+
+	#Nemesis actions
+	on_weekly = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_great_leaders_enabled
+					FOE_has_active_reckoning = yes
+				}
+				FOE_update_nemesis = yes
+			}
+		}
+	}
+
+	# ROOT is the country that capitulated. Only a capitulation during the Reckoning, while the two are at war, counts.
+	on_capitulation = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_great_leaders_enabled
+					FOE_has_active_reckoning = yes
+					has_country_flag = FOE_nemesis_war_started
+				}
+				var:FOE_nemesis_rival = {
+					if = {
+						limit = { has_war_with = PREV }
+						set_country_flag = FOE_nemesis_rival_fell
+						PREV = { set_country_flag = FOE_nemesis_we_fell }
+					}
+				}
+			}
+		}
+	}
+
+	# FROM is the army leader's country. Every 25 wins while preparing: +1 Preparation.
+	on_army_leader_won_combat = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FROM = {
+					if = {
+						limit = {
+							FOE_is_nemesis = yes
+							FOE_is_preparing_for_reckoning = yes
+						}
+						FOE_count_nemesis_victory = yes
+					}
+				}
+			}
+		}
+	}
+
+	#Lawgiver actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_lawgiver = yes
+							has_variable = FOE_laws_in_force
+						}
+					}
+					FOE_tick_lawgiver = yes
+				}
+			}
+		}
+	}
+
+	#Steadfast Librarian actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_steadfast_librarian = yes
+							has_variable = FOE_catalogue_baseline
+						}
+					}
+					FOE_update_steadfast_librarian = yes
+				}
+			}
+		}
+	}
+
+	#Voice of the Machine actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_voice_of_the_machine = yes
+							has_variable = FOE_voice_priority
+						}
+					}
+					FOE_update_voice_of_the_machine = yes
+				}
+			}
+		}
+	}
+
+	#Whisper Broker actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_whisper_broker = yes
+							has_variable = FOE_dossier
+							has_variable = FOE_black_file
+							has_variable = FOE_insider_bonus
+							has_country_flag = FOE_ledger_payout_active
+							has_variable = FOE_ledger_payout
+							has_variable = FOE_ledger_victim
+						}
+					}
+					FOE_update_whisper_broker = yes
+				}
+			}
+		}
+	}
+
+	# THIS is the operation, ROOT the initiating country, FROM the target.
+	# An ordinary operation against the Black File adds field experience; the Broker's own two do not refund themselves.
+	on_operation_completed = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_great_leaders_enabled
+					NOT = { is_operation_type = FOE_operation_open_ledger }
+					NOT = { is_operation_type = FOE_operation_crossed_wires }
+				}
+				ROOT = {
+					if = {
+						limit = {
+							FOE_is_whisper_broker = yes
+							has_variable = FOE_black_file
+							var:FOE_black_file = { tag = FROM }
+							NOT = { has_country_flag = FOE_broker_alerted }
+						}
+						add_to_variable = { FOE_dossier = 1 }
+						clamp_variable = { var = FOE_dossier min = 0 max = 6 }
+						FOE_refresh_insider_knowledge = yes
+					}
+				}
+			}
+		}
+	}
+
+	#Machine Uprising cleanup
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				FOE_clean_up_machine_uprising = yes
+			}
+		}
+	}
+
+	#Dreamer in Steel actions
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = FOE_campaign_great_leaders_enabled }
+				if = {
+					limit = {
+						OR = {
+							FOE_is_dreamer_in_steel = yes
+							has_dynamic_modifier = { modifier = FOE_automation_modifier }
+						}
+					}
+					FOE_update_dreamer_in_steel = yes
+				}
+			}
+		}
+	}
+
+
+	# Peaceful packing runs outside state-control callbacks to avoid recursive transfers.
+	on_weekly = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = FOE_campaign_great_leaders_enabled
+					OR = {
+						FOE_is_lord_of_the_long_march = yes
+						has_country_flag = FOE_march_active
+					}
+				}
+				FOE_update_long_march = yes
+			}
+		}
+	}
+}

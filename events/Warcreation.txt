@@ -11,7 +11,7 @@ country_event = {
 	desc = war_creation.1.d
 	picture = GFX_event_generic_raider_1
 	trigger = {
-		date > "1235.1.6"
+		date > "1240.1.6"
 		eligible_wargoal_sender = yes
 	}
 	option = {
@@ -19,8 +19,11 @@ country_event = {
 		random_neighbor_country = {
 			limit = {
 				eligible_wargoal_receiver = yes
+				# same conditions as war_creation.3, so the announcement is always followed by a claim
 				any_owned_state = {
 					NOT = { has_state_flag = is_impassable }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { is_core_of = ROOT }
 					any_neighbor_state = {
 						is_owned_by = ROOT
 						NOT = { has_state_flag = is_impassable }
@@ -72,29 +75,22 @@ country_event = {
 	}
 }
 
+# The neighbour that made the announcement now holds a real claim, which the AI needs before it will justify a war.
+# ROOT is the claimant, FROM the country that was threatened in war_creation.2
 country_event = {
 	id = war_creation.3
-	title = war_creation.3.t
-	desc = war_creation.3.d
-	picture = GFX_event_generic_raider_1
+	hidden = yes
 	is_triggered_only = yes
-	option = {
-		name = war_creation.3.a
-		#FROM = { country_event = { days = 2 id = war_creation.4 } }
+	immediate = {
 		FROM = {
 			random_owned_state = {
 				limit = {
+					NOT = { has_state_flag = is_impassable }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { is_core_of = ROOT }
 					any_neighbor_state = {
 						is_owned_by = ROOT
-						AND = {
-							OR = {
-								free_building_slots = { building = industrial_complex size > 0 include_locked = no }
-								dockyard > 0
-								industrial_complex > 0
-								arms_factory > 0
-
-							}
-						}
+						NOT = { has_state_flag = is_impassable }
 					}
 				}
 				add_claim_by = ROOT

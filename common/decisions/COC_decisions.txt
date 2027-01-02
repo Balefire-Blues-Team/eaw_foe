@@ -1,0 +1,1578 @@
+COC_pol_crisis_cat = {
+	COC_test = {
+		icon = GFX_decision_stable_door
+		cost = 100
+		ai_will_do = {
+			base = 0
+		}
+		is_good = no
+		available = {
+			custom_trigger_tooltip = {
+                tooltip = COC_sub_20_loyalist_tt
+                   check_variable = {
+					COC_independant_influence < 20
+				}
+            }
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+		days_remove = 10
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_test"
+			custom_effect_tooltip = COC_dissolved_rada_tt
+			random_list = {
+				60 = {
+					custom_effect_tooltip = COC_raise_loyalist_12
+					add_to_variable = {
+						var = COC_independant_influence
+						value = 12
+					}
+					IF = {
+						limit = {
+							check_variable = {
+								COC_izbawi_influence > 10
+							}
+							check_variable = {
+								COC_hetponatist_influence > 10
+							}
+						}
+						custom_effect_tooltip = COC_lower_izbawi_6
+						subtract_from_variable = {
+							var = COC_izbawi_influence
+							value = 6
+						}
+						custom_effect_tooltip = COC_lower_hetpone_6
+						subtract_from_variable = {
+							var = COC_hetponatist_influence
+							value = 6
+						}
+					}
+					ELSE_IF = {
+						limit = {
+							check_variable = {
+								COC_izbawi_influence > 50
+							}
+						}
+						custom_effect_tooltip = COC_lower_izbawi_12
+						subtract_from_variable = {
+							var = COC_izbawi_influence
+							value = 12
+						}
+					}
+					ELSE_IF = {
+						limit = {
+							check_variable = {
+								COC_hetponatist_influence > 50
+							}
+						}
+						custom_effect_tooltip = COC_lower_hetpone_12
+						subtract_from_variable = {
+							var = COC_hetponatist_influence
+							value = 12
+						}
+					}
+					
+				}
+				40 = {
+					custom_effect_tooltip = COC_anarchy_ahead_tt
+					hidden_effect = {
+						country_event = utility.666
+					}
+				}
+			}
+		}
+	}
+	
+	COC_disarm_military = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			NOT = {
+				has_idea = disarmed_nation
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_disarm_military"
+			add_ideas = disarmed_nation
+			custom_effect_tooltip = COC_lower_izbawi_power
+			subtract_from_variable = {
+				var = COC_izbawi_power
+				value = 1
+			}
+			custom_effect_tooltip = COC_lower_hetpone_power
+			subtract_from_variable = {
+				var = COC_hetponatist_power
+				value = 1
+			}
+		}
+	}
+	
+	COC_bribe_hetpone_officers = {
+		icon = GFX_decision_stable_door
+		cost = 40
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			custom_trigger_tooltip = {
+                tooltip = COC_over_15_hetpone_tt
+                   check_variable = {
+					COC_hetponatist_influence > 14
+				}
+            }
+		}
+		visible = {
+			tag = COC
+		}
+		modifier = {
+			consumer_goods_factor = 0.10
+		}
+		fire_only_once = no
+
+		days_remove = 60
+		days_re_enable = 100 
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_bribe_hetpone_officers"
+			custom_effect_tooltip = COC_raise_loyalist_8
+			add_to_variable = {
+				var = COC_independant_influence
+				value = 8
+			}
+			custom_effect_tooltip = COC_lower_hetpone_8
+			subtract_from_variable = {
+				var = COC_hetponatist_influence
+				value = 8
+			}
+			custom_effect_tooltip = COC_lower_hetpone_power
+			subtract_from_variable = {
+				var = COC_hetponatist_power
+				value = 1
+			}
+		}
+	}
+	
+	COC_sway_izbawi_members = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			custom_trigger_tooltip = {
+                tooltip = COC_over_10_izbawi_tt
+                   check_variable = {
+					COC_izbawi_influence > 9
+				}
+            }
+		}
+		visible = {
+			tag = COC
+		}
+		modifier = {
+			stability_weekly = -0.004
+			political_power_cost = 0.20
+		}
+		fire_only_once = no
+
+		days_remove = 60
+		days_re_enable = 60 
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_sway_izbawi_members"
+			custom_effect_tooltip = COC_raise_loyalist_6
+			add_to_variable = {
+				var = COC_independant_influence
+				value = 6
+			}
+			custom_effect_tooltip = COC_lower_izbawi_6
+			subtract_from_variable = {
+				var = COC_izbawi_influence
+				value = 6
+			}
+		}
+	}
+	
+	COC_sway_hetponatist_members = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			custom_trigger_tooltip = {
+                tooltip = COC_over_10_hetpone_tt
+                   check_variable = {
+					COC_hetponatist_influence > 9
+				}
+            }
+		}
+		visible = {
+			tag = COC
+		}
+		modifier = {
+			war_support_weekly = -0.004
+			political_power_cost = 0.20
+		}
+		fire_only_once = no
+
+		days_remove = 60
+		days_re_enable = 60 
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_sway_hetponatist_members"
+			custom_effect_tooltip = COC_raise_loyalist_6
+			add_to_variable = {
+				var = COC_independant_influence
+				value = 6
+			}
+			custom_effect_tooltip = COC_lower_hetpone_6
+			subtract_from_variable = {
+				var = COC_hetponatist_influence
+				value = 6
+			}
+		}
+	}
+	
+}
+
+COC_northern_puppets_cat = {
+	COC_puppet_debug = {
+		icon = GFX_decision_stable_door
+		cost = 10
+		ai_will_do = {
+			base = 0
+			
+		}
+		visible = {
+			tag = COC
+			is_debug = yes
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_puppet_debug"
+			EPC = {
+				set_cosmetic_tag = COC_EPC_Northern_puppet
+			}
+			SEN = {
+				set_cosmetic_tag = COC_SEN_Northern_puppet
+			}
+			GCY = {
+				set_cosmetic_tag = COC_GCY_Northern_puppet
+			}
+			CBU = {
+				set_cosmetic_tag = COC_CBU_Northern_puppet
+			}
+			SMT = {
+				set_cosmetic_tag = COC_SMT_Northern_puppet
+			}
+			EXU = {
+				set_cosmetic_tag = COC_EXU_Northern_puppet
+			}
+			NKD = {
+				set_cosmetic_tag = COC_NKD_Northern_puppet
+			}
+			DPC = {
+				set_cosmetic_tag = COC_DPC_Northern_puppet
+			}
+			MFT = {
+				set_cosmetic_tag = COC_MFT_Northern_puppet
+			}
+			CRF = {
+				set_cosmetic_tag = COC_CRF_Northern_puppet
+			}
+			CDI = {
+				set_cosmetic_tag = COC_CDI_Northern_puppet
+			}
+		}
+	}
+	COC_repatriate = {
+		icon = GFX_decision_stable_door
+		cost = 10
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = EPC
+					is_core_of = SEN
+					is_core_of = GCY
+					is_core_of = CBU
+					is_core_of = SMT
+					is_core_of = EXU
+					is_core_of = NKD
+					is_core_of = DPC
+					is_core_of = MFT
+					is_core_of = CRF
+					is_core_of = CDI
+				}
+			}
+		}
+		visible = {
+			tag = COC
+			any_owned_state = {
+				OR = {
+					is_core_of = EPC
+					is_core_of = SEN
+					is_core_of = GCY
+					is_core_of = CBU
+					is_core_of = SMT
+					is_core_of = EXU
+					is_core_of = NKD
+					is_core_of = DPC
+					is_core_of = MFT
+					is_core_of = CRF
+					is_core_of = CDI
+				}
+			}
+		}
+		fire_only_once = no
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_repatriate"
+			every_owned_state = {
+				limit = {is_core_of = EPC}
+				transfer_state_to = EPC
+			}
+			every_owned_state = {
+				limit = {is_core_of = SEN}
+				transfer_state_to = SEN
+			}
+			every_owned_state = {
+				limit = {is_core_of = GCY}
+				transfer_state_to = GCY
+			}
+			every_owned_state = {
+				limit = {is_core_of = CBU}
+				transfer_state_to = CBU
+			}
+			every_owned_state = {
+				limit = {is_core_of = SMT}
+				transfer_state_to = SMT
+			}
+			every_owned_state = {
+				limit = {is_core_of = EXU}
+				transfer_state_to = EXU
+			}
+			every_owned_state = {
+				limit = {is_core_of = NKD}
+				transfer_state_to = NKD
+			}
+			every_owned_state = {
+				limit = {is_core_of = DPC}
+				transfer_state_to = DPC
+			}
+			every_owned_state = {
+				limit = {is_core_of = MFT}
+				transfer_state_to = MFT
+			}
+			every_owned_state = {
+				limit = {is_core_of = CRF}
+				transfer_state_to = CRF
+			}
+			every_owned_state = {
+				limit = {is_core_of = CDI}
+				transfer_state_to = CDI
+			}
+		}
+	}
+	COC_admin_polga = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = USC
+					is_core_of = SDF
+					is_core_of = RSW
+					is_core_of = WHJ
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_polga"
+			EPC = {
+				core_original_USC = yes
+				core_original_SDF = yes
+				core_original_RSW = yes
+				core_original_WHJ = yes
+				add_state_core = 131
+				add_state_core = 193
+				add_state_core = 199
+				add_state_core = 248
+				add_state_core = 434
+				add_state_core = 255
+			}
+			release_puppet = EPC
+		}
+	}
+	
+	COC_admin_petershoof = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = BFS
+					is_core_of = EXC
+					is_core_of = EIL
+					is_core_of = LAU
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_petershoof"
+			SEN = {
+				core_original_BFS = yes
+				core_original_EXC = yes
+				core_original_EIL = yes
+				add_state_core = 466
+				add_state_core = 252
+				add_state_core = 364
+			}
+			release_puppet = SEN
+		}
+	}
+	
+	COC_admin_stravropon = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = SRC
+					is_core_of = RVR
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_stravropon"
+			CDI = {
+				core_original_SRC = yes
+				core_original_RVR = yes
+				add_state_core = 253
+				add_state_core = 450
+				add_state_core = 181
+				add_state_core = 195
+				add_state_core = 91
+			}
+			release_puppet = CDI
+		}
+	}
+	
+	COC_admin_konzan = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = KZR
+					is_core_of = BRG
+					is_core_of = AMR
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_konzan"
+			NKD = {
+				core_original_KZR = yes
+				core_original_BRG = yes
+				core_original_AMR = yes
+				add_state_core = 149
+				add_state_core = 165
+				add_state_core = 275
+				add_state_core = 191
+				add_state_core = 172
+			}
+			release_puppet = NKD
+		}
+	}
+	
+	COC_admin_prizrak = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = VLC
+					is_core_of = PFI
+					is_core_of = SPA
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_prizrak"
+			EXU = {
+				core_original_VLC = yes
+				core_original_PFI = yes
+				core_original_SPA = yes
+				core_original_SNS = yes
+				add_state_core = 214
+				add_state_core = 270
+				add_state_core = 189
+				add_state_core = 104
+			}
+			release_puppet = EXU
+		}
+	}
+	
+	COC_admin_princessyn = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = SEZ
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_princessyn"
+			SMT = {
+				core_original_SEZ = yes
+			}
+			release_puppet = SMT
+		}
+	}
+	
+	COC_admin_koltyma = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = NPL
+					is_core_of = GAC
+					is_core_of = FOX
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_koltyma"
+			GCY = {
+				core_original_NPL = yes
+				core_original_GAC = yes
+				core_original_FOX = yes
+				core_original_STF = yes
+				core_original_BLA = yes
+				core_original_SFF = yes
+				add_state_core = 741
+			}
+			release_puppet = GCY
+		}
+	}
+	
+	COC_admin_nortrich = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = NVS
+					is_core_of = AAQ
+					is_core_of = KOE
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_nortrich"
+			DPC = {
+				core_original_NVS = yes
+				core_original_AAQ = yes
+				core_original_KOE = yes
+				core_original_RTH = yes
+				core_original_TDT = yes
+				core_original_SDR = yes
+				add_state_core = 411
+			}
+			release_puppet = DPC
+		}
+	}
+	
+	COC_admin_khrustal = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = BAA
+					is_core_of = ABO
+					is_core_of = MNT
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_khrustal"
+			CBU = {
+				core_original_BAA = yes
+				core_original_ABO = yes
+				core_original_MNT = yes
+				core_original_MAW = yes
+				core_original_MOO = yes
+				core_original_PIG = yes
+				core_original_COP = yes
+				core_original_KON = yes
+			}
+			release_puppet = CBU
+		}
+	}
+	
+	COC_admin_trottingham = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = STE
+					is_core_of = BIT
+					is_core_of = CLK
+					is_core_of = LGE
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_trottingham"
+			MFT = {
+				every_state = {
+					limit = {
+						OR = {
+							is_core_of = STE
+							is_core_of = BIT
+							is_core_of = CLK
+							is_core_of = DON
+							is_core_of = INF
+							is_core_of = LGE
+							is_core_of = SUD
+							is_core_of = NTH
+							is_core_of = TSR
+						}
+					}
+					add_core_of = MFT
+				}
+			}
+			release_puppet = MFT
+		}
+	}
+	
+	COC_admin_griffon = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 0
+			
+		}
+		available = {
+			any_owned_state = {
+				OR = {
+					is_core_of = WLN
+					is_core_of = NSR
+					is_core_of = VRZ
+				}
+			}
+		}
+		visible = {
+			tag = COC
+		}
+		fire_only_once = yes
+
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_admin_griffon"
+			CRF = {
+				core_original_NSR = yes
+				core_original_VRZ = yes
+				core_original_VRY = yes
+				core_original_VRX = yes
+				core_original_WLN = yes
+			}
+			release_puppet = CRF
+		}
+	}
+	
+}
+
+COC_bloody_prep_cat = {
+	COC_extend_hoof_NOV = {
+		icon = GFX_decision_stable_door
+		cost = 100
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			tag = COC
+			NOV = {exists = yes}
+		}
+		fire_only_once = yes
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_extend_hoof_NOV"
+			NOV = {
+				country_event = cossacksfree.21
+				
+			}
+		}
+	}
+	COC_extend_hoof_PEN = {
+		icon = GFX_decision_stable_door
+		cost = 100
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			tag = COC
+			PEN = {exists = yes}
+		}
+		fire_only_once = yes
+
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_extend_hoof_PEN"
+			PEN = {
+				country_event = cossacksfree.21
+				
+			}
+		}
+	}
+	COC_fund_collaborator_SDF = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 10
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+		}
+		visible = {
+			tag = COC
+			SDF = {exists = yes}
+		}
+		modifier = {
+			civilian_factory_use = 1
+		}
+		fire_only_once = no
+
+		days_remove = 80
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_SDF"
+			ROOT = {
+			add_collaboration = {
+				target = SDF
+				value = 0.10
+			}
+		}
+		}
+	}
+	COC_fund_collaborator_SPA = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 10
+		}
+		visible = {
+			tag = COC
+			SPA = {exists = yes}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+		}
+		modifier = {
+			civilian_factory_use = 1
+		}
+		fire_only_once = no
+
+		days_remove = 80
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_SPA"
+			ROOT = {
+			add_collaboration = {
+				target = SPA
+				value = 0.10
+			}
+		}
+		}
+	}
+	COC_fund_collaborator_USC = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 10
+		}
+		visible = {
+			tag = COC
+			USC = {exists = yes}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+		}
+		modifier = {
+			civilian_factory_use = 1
+		}
+		fire_only_once = no
+
+		days_remove = 80
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_USC"
+			ROOT = {
+			add_collaboration = {
+				target = USC
+				value = 0.10
+			}
+		}
+		}
+	}
+	COC_fund_collaborator_WHJ = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 10
+		}
+		visible = {
+			tag = COC
+			WHJ = {exists = yes}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+		}
+		modifier = {
+			civilian_factory_use = 1
+		}
+		fire_only_once = no
+
+		days_remove = 80
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_WHJ"
+			ROOT = {
+			add_collaboration = {
+				target = WHJ
+				value = 0.10
+			}
+		}
+		}
+	}
+	COC_fund_collaborator_EIL = {
+		icon = GFX_decision_stable_door
+		cost = 20
+		ai_will_do = {
+			base = 10
+		}
+		visible = {
+			tag = COC
+			EIL = {exists = yes}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+		}
+		modifier = {
+			civilian_factory_use = 1
+		}
+		fire_only_once = no
+
+		days_remove = 80
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_EIL"
+			ROOT = {
+			add_collaboration = {
+				target = EIL
+				value = 0.10
+			}
+		}
+		}
+	}
+	COC_militarize_fishing = {
+		icon = GFX_decision_stable_door
+		cost = 50
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			tag = COC
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 3
+		}
+		modifier = {
+			civilian_factory_use = 4
+		}
+		fire_only_once = yes
+
+		days_remove = 100
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_EIL"
+			load_oob = "COC_polga_navy"
+		}
+	}
+	COC_24_7_production = {
+		icon = GFX_decision_stable_door
+		cost = 10
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			tag = COC
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 0
+		}
+		modifier = {
+			civilian_factory_use = 1
+			industrial_capacity_factory = 0.08
+		}
+		fire_only_once = no
+
+		days_remove = 50
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fund_collaborator_EIL"
+			add_stability = -0.01
+		}
+	}
+	
+}
+
+
+COC_modernize_smoerbott_cat = {
+	
+	COC_polga_canals_1 = {
+		icon = generic_construction
+		is_good = yes
+
+		available = {
+			has_political_power > 24
+			num_of_civilian_factories_available_for_projects > 4
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		days_remove = 100
+		fire_only_once = yes
+		cost = 25
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_polga_canals_1 "
+			
+			422 = {add_resource = {type = water amount = 12}}
+			add_victory_points = {
+				province = 1622
+				value = 2
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+	COC_polga_airport_1 = {
+		icon = war_thunder
+		is_good = yes
+
+		available = {
+			has_political_power > 24
+			num_of_civilian_factories_available_for_projects > 2
+		}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		days_remove = 100
+		fire_only_once = yes
+		cost = 25
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_polga_airport_1 "
+			
+			422 = {add_building_construction = {type = air_base level = 5 instant_build = yes}}
+			add_victory_points = {
+				province = 1622
+				value = 2
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+	COC_smoerbott_foundries_1 = {
+		icon = steel
+		is_good = yes
+
+		available = {
+			has_political_power > 39
+			num_of_civilian_factories_available_for_projects > 5
+		}
+		modifier = {
+			civilian_factory_use = 6
+		}
+		days_remove = 120
+		fire_only_once = yes
+		cost = 40
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_smoerbott_foundries_1 "
+			
+			422 = {
+				add_building_construction = {type = arms_factory level = 1 instant_build = yes}
+				add_resource = {type = metal amount = 12}
+			}
+			add_victory_points = {
+				province = 1622
+				value = 2
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+	COC_smoerbott_arsenal_1 = {
+		icon = ger_military_buildup
+		is_good = yes
+
+		available = {
+			has_political_power > 49
+			num_of_civilian_factories_available_for_projects > 5
+		}
+		modifier = {
+			civilian_factory_use = 6
+		}
+		days_remove = 120
+		fire_only_once = yes
+		cost = 50
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_polga_airport_1 "
+			
+			422 = {
+				add_building_construction = {type = arms_factory level = 1 instant_build = yes}
+			}
+			add_offsite_building = { type = industrial_complex level = 3 }
+			add_victory_points = {
+				province = 1622
+				value = 2
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+	COC_smoerbott_great_city_1 = {
+		icon = generic_economy
+		is_good = yes
+
+		available = {
+			has_political_power > 49
+			num_of_civilian_factories_available_for_projects > 4
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		days_remove = 160
+		fire_only_once = yes
+		cost = 50
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_smoerbott_great_city_1 "
+			
+			422 = {
+				add_extra_state_shared_building_slots = 4
+				add_manpower = 2000
+			}
+			add_victory_points = {
+				province = 1622
+				value = 2
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+	COC_smoerbott_reclamation_1 = {
+		icon = research_memory_orb
+		is_good = yes
+
+		available = {
+			has_political_power > 59
+			num_of_civilian_factories_available_for_projects > 4
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		days_remove = 180
+		fire_only_once = yes
+		cost = 60
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_smoerbott_reclamation_1 "
+			
+			422 = {
+				add_resource = { type = circuitry amount = 18}
+				add_resource = { type = advanced amount = 10}
+			}
+			add_victory_points = {
+				province = 1622
+				value = 4
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+	COC_smoerbott_great_city_2 = {
+		icon = modern_city
+		is_good = yes
+
+		available = {
+			has_political_power > 79
+			num_of_civilian_factories_available_for_projects > 9
+			has_completed_focus = COC_industrial_wonders
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		days_remove = 200
+		fire_only_once = yes
+		cost = 80
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_smoerbott_great_city_2 "
+			
+			add_offsite_building = { type = industrial_complex level = 2 }
+			422 = {
+				add_manpower = 4000
+				set_state_category = megalopolis
+			}
+			add_victory_points = {
+				province = 1622
+				value = 6
+			}
+		}
+		ai_will_do = {
+			factor = 90
+		}
+	}
+	
+
+
+
+}
+
+
+COC_fed_debug_cat = {
+	
+	COC_fed_donate_manpower = {
+		icon = generic_construction
+		is_good = yes
+		visible = {
+			is_subject_of = COC
+		}
+		available = {
+			has_manpower > 200
+		}
+		days_re_enable = 60
+		days_remove = 60
+		modifier = {
+			mobilization_speed = -1
+		}
+		fire_only_once = no
+		cost = 1
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fed_donate_manpower "
+			IF = {
+				limit = {has_manpower > 1050}
+				ROOT = {
+					OVERLORD = {
+						add_manpower = 1000
+					}
+				}
+				add_manpower = -1000
+			}
+			ELSE_IF = {
+				limit = {has_manpower > 850 has_manpower < 1050}
+				ROOT = {
+					OVERLORD = {
+						add_manpower = 800
+					}
+				}
+				add_manpower = -800
+			}
+			ELSE_IF = {
+				limit = {has_manpower > 550 has_manpower < 850}
+				ROOT = {
+					OVERLORD = {
+						add_manpower = 500
+					}
+				}
+				add_manpower = -500
+			}
+			ELSE_IF = {
+				limit = {has_manpower > 200 has_manpower < 550}
+				ROOT = {
+					OVERLORD = {
+						add_manpower = 150
+					}
+				}
+				add_manpower = -150
+			}
+		}
+		ai_will_do = {
+			factor = 90000
+		}
+	}
+	
+	COC_fed_joined_training = {
+		icon = GFX_decision_army_unicorn
+		cost = 60
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			tag = COC
+			has_completed_focus = COC_centralize_fed_recruitment
+		}
+		fire_only_once = no
+		is_good = yes
+		days_remove = 100
+		days_re_enable = 250
+
+		modifier = {
+			experience_gain_army = 0.05
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fed_joined_training"
+			every_country = {
+				limit = {is_in_faction_with = ROOT}
+				army_experience  = 20
+			}
+		}
+	}
+	
+	COC_fed_recruitment_drive = {
+		icon = GFX_decision_megaphone
+		cost = 50
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			tag = COC
+			has_completed_focus = COC_centralize_fed_recruitment
+		}
+		fire_only_once = no
+		is_good = yes
+		days_remove = 100
+		days_re_enable = 200
+
+		modifier = {
+			political_power_cost = 0.20
+			weekly_manpower = 10
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_fed_recruitment_drive"
+			every_country = {
+				limit = {is_in_faction_with = ROOT NOT = {tag = COC}}
+				add_manpower  = 50
+			}
+		}
+	}
+
+	COC_steppe_will_be_free = {
+		icon = GFX_decision_rifles
+		cost = 50
+		fire_only_once = yes
+		visible = {
+			tag = COC
+			has_country_flag = COC_izbawi_tree_flag
+			has_completed_focus = COC_centralize_fed_recruitment
+		}
+		available = {
+			OR = {
+				date > 1242.1.1
+				KHA = { exists = no }
+			}
+			custom_trigger_tooltip = {
+				tooltip = COC_steppe_will_be_free_target_tt
+				any_other_country = {
+					OR = {
+						owns_state = 292
+						owns_state = 361
+						owns_state = 344
+						owns_state = 387
+					}
+					NOT = { is_in_faction_with = ROOT }
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_steppe_will_be_free"
+			custom_effect_tooltip = COC_steppe_will_be_free_tt
+			hidden_effect = {
+				every_other_country = {
+					limit = {
+						OR = {
+							owns_state = 292
+							owns_state = 361
+							owns_state = 344
+							owns_state = 387
+						}
+						NOT = { is_in_faction_with = ROOT }
+						NOT = { is_subject_of = ROOT }
+						NOT = { has_war_with = ROOT }
+					}
+					ROOT = {
+						create_wargoal = {
+							type = puppet_wargoal_focus
+							target = PREV
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					has_completed_focus = COC_towards_pacifism
+				}
+				add_stability = -0.05
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	COC_renew_call_for_liberty = {
+		icon = GFX_decision_megaphone
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 180
+		visible = {
+			tag = COC
+			has_completed_focus = COC_liberty_across_wasteland
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = COC_renew_call_for_liberty_target_tt
+				any_other_country = {
+					OR = {
+						has_idea = slaver_society
+						has_idea = raider_society
+					}
+					NOT = { is_ally_with = COC }
+					NOT = { has_war_with = ROOT }
+					ROOT = {
+						NOT = { has_wargoal_against = PREV }
+					}
+				}
+			}
+		}
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_renew_call_for_liberty"
+			every_other_country = {
+				limit = {
+					OR = {
+						has_idea = slaver_society
+						has_idea = raider_society
+					}
+					NOT = { is_ally_with = COC }
+					NOT = { has_war_with = ROOT }
+					ROOT = {
+						NOT = { has_wargoal_against = PREV }
+					}
+				}
+				ROOT = {
+					grant_wargoals_on_core_states_of_prev = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	
+
+	
+}
+
+
+COC_fed_civilian_cat = {
+
+	COC_civilian_help = {
+		target_array = allies
+		icon = GFX_decision_gear
+		cost = 50
+		available = {
+			has_political_power > 49
+			num_of_civilian_factories_available_for_projects > 4
+		}
+		visible = {
+			tag = COC
+			has_completed_focus = COC_deregulate_civilian_economy
+		}
+		ai_will_do = {
+			base = 100
+		}
+		fire_only_once = no
+		is_good = yes
+		days_remove = 80
+		days_re_enable = 40
+		
+		modifier = {
+			civilian_factory_use = 5
+			consumer_goods_factor = 0.02
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_civilian_help"
+			FROM = {
+				One_random_industrial_complex = yes
+			}
+		}
+	}
+}
+
+COC_fed_military_cat = {
+
+	COC_military_help = {
+		target_array = allies
+		icon = GFX_decision_rifles
+		cost = 50
+		available = {
+			has_political_power > 49
+			num_of_civilian_factories_available_for_projects > 2
+		}
+		visible = {
+			tag = COC
+			has_completed_focus = COC_deregulate_civilian_economy
+		}
+		ai_will_do = {
+			base = 100
+		}
+		fire_only_once = no
+		is_good = yes
+		days_remove = 80
+		days_re_enable = 40
+		
+		modifier = {
+			civilian_factory_use = 3
+			consumer_goods_factor = 0.02
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision COC_military_help"
+			FROM = {
+				One_random_arms_factory = yes
+			}
+		}
+	}
+}

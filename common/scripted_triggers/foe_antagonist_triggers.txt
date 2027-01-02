@@ -1,0 +1,863 @@
+###########################################################################
+# Antagonist System (Campaign Setup option Off / Hard / Brutal).
+###########################################################################
+
+#Distances come from the country distance table
+FOE_is_antagonist_candidate = {
+	is_ai = yes
+	is_subject = no
+	capital_scope = { is_owned_by = PREV is_controlled_by = PREV }
+	NOT = { is_neighbor_of = ROOT }
+	NOT = { is_in_faction_with = ROOT }
+	check_variable = { closest_distance_to@ROOT > 0 }
+}
+
+# Can still be picked: in the pool, not picked yet, not bordering an earlier pick, big enough
+FOE_is_antagonist_eligible = {
+	has_variable = FOE_antagonist_rank_pct
+	NOT = { has_country_flag = FOE_antagonist }
+	NOT = { any_neighbor_country = { has_country_flag = FOE_antagonist } }
+	OR = {
+		check_variable = { num_owned_states > 2 }
+		FOE_has_finished_lore_tree = yes
+	}
+	NOT = { tag = SSC }
+	# Refills
+	NOT = { has_country_flag = FOE_antagonist_excluded }
+	NOT = { FOE_is_lord_of_the_long_march = yes }
+	NOT = { FOE_is_nemesis = yes }
+	NOT = { FOE_is_consortium_chairman = yes }
+}
+
+# Country scope. Can take a fallen Antagonist's slot (step 8): the killer, or its overlord if the killer is a subject.
+# Distance and borders don't matter.
+FOE_can_inherit_antagonist_slot = {
+	exists = yes
+	is_ai = yes
+	is_subject = no
+	NOT = { has_country_flag = FOE_antagonist }
+	NOT = { tag = SSC }
+	NOT = { FOE_is_on_player_side = yes }
+	NOT = { FOE_is_lord_of_the_long_march = yes }
+	NOT = { FOE_is_nemesis = yes }
+	NOT = { FOE_is_consortium_chairman = yes }
+}
+
+#Ranked Antagonist choice-bnads
+FOE_is_antagonist_in_band = {
+	FOE_is_antagonist_eligible = yes
+	NOT = { check_variable = { FOE_antagonist_rank_pct < FOE_band_low } }
+	NOT = { check_variable = { FOE_antagonist_rank_pct > FOE_band_high } }
+}
+
+# Historical rivals: ROOT = player, THIS = candidate, temp FOE_ring = ring being picked.
+# In 2 of 3 campaigns that ring is drawn from these instead of the distance band.
+FOE_is_historical_rival = {
+	OR = {
+		# Rival
+		AND = {
+			check_variable = { FOE_ring = 1 }
+			OR = {
+				AND = {
+					ROOT = { tag = SHA }
+					OR = { tag = EYE tag = NEV }
+				}
+				AND = {
+					ROOT = { tag = NEV }
+					OR = { tag = SHA tag = FSR tag = EYE }
+				}
+				AND = {
+					ROOT = { tag = EYE }
+					OR = { tag = NEV tag = RWK tag = SHA }
+				}
+				AND = {
+					ROOT = { tag = FSR }
+					OR = { tag = EYE tag = NEV }
+				}
+				AND = {
+					ROOT = { tag = UNI }
+					OR = { tag = SHA tag = EYE }
+				}
+				AND = {
+					ROOT = { tag = RWK }
+					OR = { tag = MRA tag = TEN tag = MSR tag = EYE }
+				}
+				AND = {
+					ROOT = { tag = ERA }
+					tag = NEV
+				}
+				AND = {
+					ROOT = { tag = OAP }
+					OR = { tag = SHA tag = SLV }
+				}
+				AND = {
+					ROOT = { tag = SLV }
+					OR = { tag = NEV tag = OAP }
+				}
+				AND = {
+					ROOT = { tag = SEZ }
+					OR = { tag = LAU tag = SRC tag = BLA }
+				}
+			}
+		}
+		# Archenemy
+		AND = {
+			check_variable = { FOE_ring = 2 }
+			OR = {
+				AND = {
+					ROOT = { tag = FSR }
+					tag = UNI
+				}
+				AND = {
+					ROOT = { tag = MSR }
+					tag = NEV
+				}
+				AND = {
+					ROOT = { tag = NEV }
+					tag = MSR
+				}
+				AND = {
+					ROOT = { tag = SEZ }
+					tag = COM
+				}
+			}
+		}
+	}
+}
+
+#Prefer flavourful countries to be antagonists
+FOE_has_finished_lore_tree = {
+	OR = {
+		tag = CAL
+		tag = COM
+		tag = DEC
+		tag = ERA
+		tag = EYE
+		tag = FRT
+		tag = FSR
+		tag = KHA
+		tag = LIT
+		tag = MAS
+		tag = MRA
+		tag = MSR
+		tag = MWY
+		tag = NCG
+		tag = NEV
+		tag = NMZ
+		tag = OAP
+		tag = RWK
+		tag = SEZ
+		tag = SHA
+		tag = SHP
+		tag = SLV
+		tag = TEN
+		tag = UNI
+	}
+}
+
+# Strike countdown mission
+FOE_antagonist_strike_cancelled = {
+	OR = {
+		NOT = { has_country_flag = FOE_antagonist }
+		is_subject = yes
+		has_war_with = FROM
+		is_in_faction_with = FROM
+		FROM = { NOT = { is_neighbor_of = ROOT } }
+		# The player moved to another country
+		FROM = { NOT = { tag = var:global.FOE_antagonist_player } }
+	}
+}
+
+# The reserve brake
+FOE_antagonist_reserve_brake_on = {
+	has_country_flag = FOE_antagonist
+	OR = {
+		has_country_flag = FOE_antagonist_worn_down
+		AND = {
+			has_country_flag = FOE_antagonist_rebuilding
+			has_war = no
+		}
+	}
+	surrender_progress < 0.2
+	NOT = { check_variable = { num_divisions < FOE_antagonist_min_divisions } }
+}
+
+# Holds back the system's expansion wars (except the fallback war) and the AI's own wars: below the expansion
+# targets at the last monthly check, or resting after a war. Wars from focuses, events and decisions can still start.
+FOE_antagonist_holds_back_wars = {
+	has_country_flag = FOE_antagonist
+	OR = {
+		has_country_flag = FOE_antagonist_low_reserves
+		AND = {
+			has_war = no
+			check_variable = { FOE_antagonist_rest_months > 0 }
+		}
+	}
+}
+
+# Country scope, with the target as FROM. Used by DIPLOMACY_WAR_ENABLE_TRIGGER and DIPLOMACY_GENERATE_WARGOAL_ENABLE_TRIGGER
+# (diplomacy_scripted_triggers.txt): an Antagonist can't declare war or justify war goals while its own wars are held back,
+# and never against another Antagonist. The exceptions are wars that the story pushes with declare_war strategies
+# (common/ai_strategy/EYE.txt and ERA.txt).
+FOE_antagonist_cannot_start_war = {
+	has_country_flag = FOE_antagonist
+	OR = {
+		FOE_antagonist_holds_back_wars = yes
+		FROM = { has_country_flag = FOE_antagonist }
+	}
+	NOT = {
+		OR = {
+			AND = {
+				original_tag = EYE
+				has_country_flag = EYE_AI_attack_FTP
+				FROM = { tag = FTP }
+			}
+			AND = {
+				original_tag = EYE
+				has_country_flag = EYE_AI_attack_FTR
+				FROM = { tag = FTR }
+			}
+			AND = {
+				original_tag = ERA
+				has_country_flag = bloody_attack
+				FROM = { tag = MWY }
+			}
+		}
+	}
+}
+
+# Country scope. The player, its subjects, its faction, and countries at war on its side.
+FOE_is_on_player_side = {
+	OR = {
+		tag = var:global.FOE_antagonist_player
+		is_subject_of = var:global.FOE_antagonist_player
+		is_in_faction_with = var:global.FOE_antagonist_player
+		has_war_together_with = var:global.FOE_antagonist_player
+	}
+}
+
+# Country scope; ROOT is an Antagonist. The head of an enemy side in a long war (FOE_update_antagonist_long_wars): at war
+# with ROOT, not on the player's side, and neither its overlord nor its faction leader is at war with ROOT.
+FOE_is_long_war_head = {
+	has_war_with = ROOT
+	NOT = { FOE_is_on_player_side = yes }
+	NOT = {
+		AND = {
+			is_subject = yes
+			OVERLORD = { has_war_with = ROOT }
+		}
+	}
+	NOT = {
+		AND = {
+			is_faction_leader = no
+			any_other_country = {
+				is_faction_leader = yes
+				is_in_faction_with = PREV
+				has_war_with = ROOT
+			}
+		}
+	}
+}
+
+# Country scope, a country of an enemy side; ROOT is an Antagonist. Long wars that get the push but no peace: civil wars,
+# and story wars whose peace conferences run story effects (common/on_actions/foe_on_actions.txt).
+FOE_long_war_without_peace = {
+	OR = {
+		has_civil_war = yes
+		ROOT = { has_civil_war = yes }
+		AND = {
+			original_tag = SSC
+			ROOT = { original_tag = EYE }
+		}
+		AND = {
+			original_tag = EYE
+			ROOT = { original_tag = SSC }
+		}
+		AND = {
+			original_tag = MWY
+			ROOT = { original_tag = ERA }
+		}
+		AND = {
+			original_tag = ERA
+			ROOT = { original_tag = MWY }
+		}
+		AND = {
+			original_tag = MWN
+			ROOT = { original_tag = MWY }
+		}
+		AND = {
+			original_tag = MWY
+			ROOT = { original_tag = MWN }
+		}
+	}
+}
+
+# Country scope, a neighbour of ROOT. True if at least one of their shared borders isn't just a sea crossing.
+FOE_has_land_border_with_root = {
+	any_controlled_state = {
+		any_neighbor_state = {
+			is_controlled_by = ROOT
+			NOT = { FOE_only_crossing_from_prev = yes }
+		}
+	}
+}
+
+# State scope, with its neighbour state as PREV. Pairs that only a sea crossing in map/adjacencies.csv connects, both ways.
+FOE_only_crossing_from_prev = {
+	OR = {
+		AND = { state = 3 PREV = { state = 95 } }
+		AND = { state = 95 PREV = { state = 3 } }
+		AND = { state = 12 PREV = { state = 136 } }
+		AND = { state = 136 PREV = { state = 12 } }
+		AND = { state = 12 PREV = { state = 141 } }
+		AND = { state = 141 PREV = { state = 12 } }
+		AND = { state = 12 PREV = { state = 142 } }
+		AND = { state = 142 PREV = { state = 12 } }
+		AND = { state = 12 PREV = { state = 435 } }
+		AND = { state = 435 PREV = { state = 12 } }
+		AND = { state = 17 PREV = { state = 364 } }
+		AND = { state = 364 PREV = { state = 17 } }
+		AND = { state = 17 PREV = { state = 883 } }
+		AND = { state = 883 PREV = { state = 17 } }
+		AND = { state = 18 PREV = { state = 19 } }
+		AND = { state = 19 PREV = { state = 18 } }
+		AND = { state = 29 PREV = { state = 320 } }
+		AND = { state = 320 PREV = { state = 29 } }
+		AND = { state = 29 PREV = { state = 884 } }
+		AND = { state = 884 PREV = { state = 29 } }
+		AND = { state = 31 PREV = { state = 835 } }
+		AND = { state = 835 PREV = { state = 31 } }
+		AND = { state = 48 PREV = { state = 536 } }
+		AND = { state = 536 PREV = { state = 48 } }
+		AND = { state = 51 PREV = { state = 58 } }
+		AND = { state = 58 PREV = { state = 51 } }
+		AND = { state = 84 PREV = { state = 425 } }
+		AND = { state = 425 PREV = { state = 84 } }
+		AND = { state = 139 PREV = { state = 257 } }
+		AND = { state = 257 PREV = { state = 139 } }
+		AND = { state = 139 PREV = { state = 698 } }
+		AND = { state = 698 PREV = { state = 139 } }
+		AND = { state = 145 PREV = { state = 837 } }
+		AND = { state = 837 PREV = { state = 145 } }
+		AND = { state = 149 PREV = { state = 350 } }
+		AND = { state = 350 PREV = { state = 149 } }
+		AND = { state = 151 PREV = { state = 163 } }
+		AND = { state = 163 PREV = { state = 151 } }
+		AND = { state = 168 PREV = { state = 658 } }
+		AND = { state = 658 PREV = { state = 168 } }
+		AND = { state = 188 PREV = { state = 256 } }
+		AND = { state = 256 PREV = { state = 188 } }
+		AND = { state = 204 PREV = { state = 228 } }
+		AND = { state = 228 PREV = { state = 204 } }
+		AND = { state = 232 PREV = { state = 262 } }
+		AND = { state = 262 PREV = { state = 232 } }
+		AND = { state = 249 PREV = { state = 407 } }
+		AND = { state = 407 PREV = { state = 249 } }
+		AND = { state = 256 PREV = { state = 416 } }
+		AND = { state = 416 PREV = { state = 256 } }
+		AND = { state = 307 PREV = { state = 370 } }
+		AND = { state = 370 PREV = { state = 307 } }
+		AND = { state = 340 PREV = { state = 875 } }
+		AND = { state = 875 PREV = { state = 340 } }
+		AND = { state = 347 PREV = { state = 460 } }
+		AND = { state = 460 PREV = { state = 347 } }
+		AND = { state = 362 PREV = { state = 453 } }
+		AND = { state = 453 PREV = { state = 362 } }
+		AND = { state = 371 PREV = { state = 830 } }
+		AND = { state = 830 PREV = { state = 371 } }
+		AND = { state = 377 PREV = { state = 401 } }
+		AND = { state = 401 PREV = { state = 377 } }
+		AND = { state = 389 PREV = { state = 838 } }
+		AND = { state = 838 PREV = { state = 389 } }
+		AND = { state = 402 PREV = { state = 831 } }
+		AND = { state = 831 PREV = { state = 402 } }
+		AND = { state = 416 PREV = { state = 425 } }
+		AND = { state = 425 PREV = { state = 416 } }
+		AND = { state = 440 PREV = { state = 815 } }
+		AND = { state = 815 PREV = { state = 440 } }
+		AND = { state = 469 PREV = { state = 646 } }
+		AND = { state = 646 PREV = { state = 469 } }
+		AND = { state = 478 PREV = { state = 642 } }
+		AND = { state = 642 PREV = { state = 478 } }
+		AND = { state = 519 PREV = { state = 802 } }
+		AND = { state = 802 PREV = { state = 519 } }
+		AND = { state = 522 PREV = { state = 552 } }
+		AND = { state = 552 PREV = { state = 522 } }
+		AND = { state = 522 PREV = { state = 897 } }
+		AND = { state = 897 PREV = { state = 522 } }
+		AND = { state = 562 PREV = { state = 807 } }
+		AND = { state = 807 PREV = { state = 562 } }
+		AND = { state = 571 PREV = { state = 747 } }
+		AND = { state = 747 PREV = { state = 571 } }
+		AND = { state = 658 PREV = { state = 720 } }
+		AND = { state = 720 PREV = { state = 658 } }
+		AND = { state = 676 PREV = { state = 718 } }
+		AND = { state = 718 PREV = { state = 676 } }
+		AND = { state = 692 PREV = { state = 698 } }
+		AND = { state = 698 PREV = { state = 692 } }
+		AND = { state = 819 PREV = { state = 848 } }
+		AND = { state = 848 PREV = { state = 819 } }
+		AND = { state = 835 PREV = { state = 839 } }
+		AND = { state = 839 PREV = { state = 835 } }
+	}
+}
+
+# PAR scope. Its PCM and LOS decisions (common/decisions/AI_Conquest_decisions.txt) check this when taken, and again when
+# the war is due. As an Antagonist, it needs the rest and the expansion targets, or 12 full peaceful months below the
+# targets (the fallback war's timer: either war starts it again).
+FOE_PAR_can_start_war = {
+	has_war = no
+	OR = {
+		NOT = { FOE_antagonist_holds_back_wars = yes }
+		AND = {
+			check_variable = { FOE_antagonist_low_months > 12 }
+			NOT = { check_variable = { FOE_antagonist_rest_months > 0 } }
+		}
+	}
+}
+
+# The same for its finale against five countries, with the full strike targets (never halved)
+FOE_PAR_can_start_finale = {
+	has_war = no
+	OR = {
+		NOT = { has_country_flag = FOE_antagonist }
+		AND = {
+			NOT = { check_variable = { FOE_antagonist_rest_months > 0 } }
+			OR = {
+				has_country_flag = FOE_antagonist_finale_reserves
+				check_variable = { FOE_antagonist_finale_months > 12 }
+			}
+		}
+	}
+}
+
+# Country scope. Enough spare demolitions to upgrade a tenth of the army, or at least one division (150 each). What the
+# army is still missing doesn't count as spare, so upgrades wait until the last ones are equipped. Below this,
+# FOE_update_antagonist_factories reserves a factory for them, and free weapons can add to them.
+FOE_antagonist_has_upgrade_demolitions = {
+	set_temp_variable = { FOE_upgrade_demolitions = num_divisions }
+	multiply_temp_variable = { FOE_upgrade_demolitions = 15 }
+	clamp_temp_variable = { var = FOE_upgrade_demolitions min = 150 }
+	set_temp_variable = { FOE_upgrade_spare = num_equipment@demolitions_equipment }
+	add_to_temp_variable = { FOE_upgrade_spare = num_equipment_in_armies@demolitions_equipment }
+	subtract_from_temp_variable = { FOE_upgrade_spare = num_target_equipment_in_armies@demolitions_equipment }
+	NOT = { check_variable = { FOE_upgrade_spare < FOE_upgrade_demolitions } }
+}
+
+# Country scope. Shared limits for field upgrades; each early target also checks its own weapons. Only needs the tech
+# every design is built on: others can take years (dogs), or never come (unicorns).
+FOE_antagonist_can_upgrade_divisions = {
+	has_country_flag = FOE_antagonist
+	has_tech = demolitions_weaponry_tech
+	NOT = { has_country_flag = FOE_antagonist_worn_down }
+	# Enough manpower for a tenth of the army (UPGRADE_PERCENTAGE_OF_FORCES), but at least one division
+	set_temp_variable = { FOE_upgrade_count = num_divisions }
+	multiply_temp_variable = { FOE_upgrade_count = 0.1 }
+	clamp_temp_variable = { var = FOE_upgrade_count min = 1 }
+	# About 325 more manpower a division, and free manpower must stay at 10% of the larger army
+	set_temp_variable = { FOE_upgrade_manpower = FOE_upgrade_count }
+	multiply_temp_variable = { FOE_upgrade_manpower = 358 }
+	set_temp_variable = { FOE_upgrade_army = deployed_army_manpower_k }
+	multiply_temp_variable = { FOE_upgrade_army = 100 }
+	add_to_temp_variable = { FOE_upgrade_manpower = FOE_upgrade_army }
+	set_temp_variable = { FOE_upgrade_free = has_manpower }
+	NOT = { check_variable = { FOE_upgrade_free < FOE_upgrade_manpower } }
+	FOE_antagonist_has_upgrade_demolitions = yes
+}
+
+# Country scope. Temp FOE_type_index = a type number of FOE_calculate_army_equipment. True if the country has a tech
+# for at least one model of that type, so it can make them (the help gives the best one it has). Rifles and energy
+# weapons always count: the help always has a model for them. Dragons never: no tech makes them.
+FOE_can_make_equipment_type = {
+	OR = {
+		# Rifles
+		check_variable = { FOE_type_index = 0 }
+		# Energy weapons
+		check_variable = { FOE_type_index = 9 }
+		# Bikes and cars
+		AND = {
+			check_variable = { FOE_type_index = 1 }
+			OR = {
+				has_tech = bike_tech_1
+				has_tech = bike_tech_2
+				has_tech = car_tech_1
+				has_tech = car_tech_2
+				has_tech = car_tech_3
+			}
+		}
+		# Special forces
+		AND = {
+			check_variable = { FOE_type_index = 2 }
+			OR = {
+				has_tech = spec_ops_equipment_tech_1
+				has_tech = spec_ops_equipment_tech_2
+				has_tech = spec_ops_equipment_tech_3
+				has_tech = spec_ops_equipment_tech_4
+				has_tech = spec_ops_equipment_tech_5
+			}
+		}
+		# Heavy infantry
+		AND = {
+			check_variable = { FOE_type_index = 3 }
+			OR = {
+				has_tech = heavy_infantry_tech_1
+				has_tech = heavy_infantry_tech_4
+				has_tech = heavy_infantry_tech_6
+			}
+		}
+		# Demolitions
+		AND = {
+			check_variable = { FOE_type_index = 4 }
+			OR = {
+				has_tech = demolitions_weaponry_tech
+				has_tech = explosive_demolitions_weaponry_tech_2
+				has_tech = explosive_demolitions_weaponry_tech_3
+				has_tech = explosive_demolitions_weaponry_tech_4
+			}
+		}
+		# Dogs
+		AND = {
+			check_variable = { FOE_type_index = 5 }
+			OR = {
+				has_tech = dog_equipment_tech_1
+				has_tech = dog_equipment_tech_2
+				has_tech = dog_equipment_tech_3
+			}
+		}
+		# Support equipment
+		AND = {
+			check_variable = { FOE_type_index = 6 }
+			OR = {
+				has_tech = support_weaponry
+			}
+		}
+		# Light robots
+		AND = {
+			check_variable = { FOE_type_index = 7 }
+			OR = {
+				has_tech = robot_clockwork_automatons_tech
+				has_tech = robot_makeshift_automatons_tech
+				has_tech = robot_spritebot_tech
+				has_tech = robot_mr_handy_tech
+				has_tech = robot_mr_gutsy_tech
+			}
+		}
+		# Flamers
+		AND = {
+			check_variable = { FOE_type_index = 8 }
+			OR = {
+				has_tech = flamer_demolitions_weaponry_tech_2
+				has_tech = flamer_demolitions_weaponry_tech_3
+				has_tech = flamer_demolitions_weaponry_tech_4
+			}
+		}
+		# Fireteams
+		AND = {
+			check_variable = { FOE_type_index = 10 }
+			OR = {
+				has_tech = fireteam_weaponry_tech
+				has_tech = ballistic_fireteam_weaponry_tech_2
+				has_tech = ballistic_fireteam_weaponry_tech_3
+				has_tech = ballistic_fireteam_weaponry_tech_4
+			}
+		}
+		# Energy fireteams
+		AND = {
+			check_variable = { FOE_type_index = 11 }
+			OR = {
+				has_tech = energy_fireteam_weaponry_tech_2
+				has_tech = energy_fireteam_weaponry_tech_3
+				has_tech = energy_fireteam_weaponry_tech_4
+			}
+		}
+		# Trucks and APCs
+		AND = {
+			check_variable = { FOE_type_index = 12 }
+			OR = {
+				has_tech = truck_tech_1
+				has_tech = truck_tech_2
+				has_tech = apc_tech_1
+				has_tech = apc_tech_2
+				has_tech = apc_tech_3
+			}
+		}
+		# Defensive support robots
+		AND = {
+			check_variable = { FOE_type_index = 13 }
+			OR = {
+				has_tech = robot_guardian_tech
+				has_tech = robot_custodian_tech
+				has_tech = robot_warden_tech
+			}
+		}
+		# Offensive support robots
+		AND = {
+			check_variable = { FOE_type_index = 14 }
+			OR = {
+				has_tech = robot_liberator_tech_1
+				has_tech = robot_liberator_tech_2
+				has_tech = robot_liberator_tech_3
+			}
+		}
+		# Anti-tank
+		AND = {
+			check_variable = { FOE_type_index = 15 }
+			OR = {
+				has_tech = anti_tank_equipment_tech_1
+				has_tech = anti_tank_equipment_tech_2
+				has_tech = anti_tank_equipment_tech_3
+			}
+		}
+		# Behemoths
+		AND = {
+			check_variable = { FOE_type_index = 16 }
+			OR = {
+				has_tech = super_mutant_behemoth
+			}
+		}
+		# Power armour
+		AND = {
+			check_variable = { FOE_type_index = 17 }
+			OR = {
+				has_tech = stripped_pa_tech
+				has_tech = scav_pa_tech
+				has_tech = knight_pa_tech
+				has_tech = earlywar_pa_tech
+				has_tech = latewar_pa_tech
+				has_tech = talon_pa_tech
+				has_tech = juggernaut_pa_tech
+				has_tech = x01_pa_tech
+				has_tech = x02_pa_tech
+			}
+		}
+		# Alicorns
+		AND = {
+			check_variable = { FOE_type_index = 18 }
+			OR = {
+				has_tech = tech_alicorn_eq
+				has_tech = tech_alicorn_eq2
+				has_tech = alicorn_imp_0
+			}
+		}
+		# Vertibucks
+		AND = {
+			check_variable = { FOE_type_index = 19 }
+			OR = {
+				has_tech = bfb_air_cavalry_tech
+				has_tech = bfb_transport_vertibuck_tech
+			}
+		}
+		# Medium robots
+		AND = {
+			check_variable = { FOE_type_index = 20 }
+			OR = {
+				has_tech = robot_protectapony_tech
+				has_tech = robot_assaultron_tech
+				has_tech = robot_robobrain_tech
+			}
+		}
+		# Heavy robots
+		AND = {
+			check_variable = { FOE_type_index = 21 }
+			OR = {
+				has_tech = robot_industrial_robots_tech
+				has_tech = robot_sentinel_tech
+				has_tech = robot_ultra_sentinel_tech
+				has_tech = robot_jumla_kifo_tech
+			}
+		}
+		# Tanks
+		AND = {
+			check_variable = { FOE_type_index = 22 }
+			OR = {
+				has_tech = tank_tech_1
+				has_tech = tank_tech_2
+				has_tech = tank_tech_3
+			}
+		}
+	}
+}
+
+# Antagonist schemes
+
+# Country scope.
+FOE_can_raise_warband = {
+	OR = {
+		has_template = "Talon Assault Division"
+		has_template = "Legion Assault Division"
+		has_tech = tech_pegasi
+		has_tech = tech_ironpaws
+		has_tech = tech_yaks
+		has_tech = COL_universal_combat_drugs_tech
+		has_template = "Power Armour Assault Division"
+		has_template = "Special Forces Assault Division"
+	}
+}
+
+# Country scope. Skyshield
+FOE_has_scheme_fighter_design = {
+	OR = {
+		has_country_flag = foe_ai_air_light_plane_airframe_5_bba_fighter_1248
+		has_country_flag = foe_ai_air_light_plane_airframe_4_bba_fighter_1248
+		has_country_flag = foe_ai_air_light_plane_airframe_4_bba_fighter_1246
+		has_country_flag = foe_ai_air_light_plane_airframe_3_bba_fighter_1248
+		has_country_flag = foe_ai_air_light_plane_airframe_3_bba_fighter_1244
+		has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1248
+		has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1246
+		has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1244
+		has_country_flag = foe_ai_air_light_plane_airframe_2_bba_fighter_1241
+		has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1248
+		has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1246
+		has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1244
+		has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1241
+		has_country_flag = foe_ai_air_light_plane_airframe_1_bba_fighter_1239
+		has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1248
+		has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1246
+		has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1244
+		has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1241
+		has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1239
+		has_country_flag = foe_ai_air_light_plane_airframe_0_bba_fighter_1236
+	}
+}
+
+# Country scope, Fortress Capital
+FOE_player_nears_capital = {
+	capital_scope = {
+		any_neighbor_state = {
+			OR = {
+				is_controlled_by = var:global.FOE_antagonist_player
+				any_neighbor_state = { is_controlled_by = var:global.FOE_antagonist_player }
+			}
+		}
+	}
+}
+
+# Country scope, the facility schemes
+FOE_controls_arcane_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = arcane_facility
+			level > 0
+		}
+	}
+}
+
+# Country scope, the facility schemes
+FOE_controls_industry_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = industry_facility
+			level > 0
+		}
+	}
+}
+
+# Country scope, an Antagonist: a state it controls borders one the player controls (Supply Collapse)
+FOE_has_front_with_player = {
+	any_controlled_state = {
+		any_neighbor_state = {
+			is_controlled_by = var:global.FOE_antagonist_player
+		}
+	}
+}
+
+# Country scope, the facility schemes
+FOE_controls_machines_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = air_facility
+			level > 0
+		}
+	}
+}
+
+FOE_controls_arms_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = land_facility
+			level > 0
+		}
+	}
+}
+
+FOE_controls_naval_facility = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = naval_facility
+			level > 0
+		}
+	}
+}
+
+# Country scope, an Antagonist: it controls a naval base, so ships it gets have a port (Iron Armada's fleet)
+FOE_controls_naval_base = {
+	any_controlled_state = {
+		any_province_building_level = {
+			province = { all_provinces = yes }
+			building = naval_base
+			level > 0
+		}
+	}
+}
+
+# Country scope, an Antagonist: the Machine Uprising (XYZ) can rise against both it and the player (Override Signal). XYZ is
+# neither of them, and if it already exists, it isn't in a faction with either.
+FOE_can_unleash_uprising = {
+	NOT = { tag = XYZ }
+	var:global.FOE_antagonist_player = {
+		NOT = { tag = XYZ }
+	}
+	OR = {
+		NOT = { country_exists = XYZ }
+		XYZ = {
+			NOT = { is_in_faction_with = PREV }
+			NOT = { is_in_faction_with = var:global.FOE_antagonist_player }
+		}
+	}
+}
+
+# Country scope, the player
+FOE_has_barrage_target = {
+	any_controlled_state = {
+		OR = {
+			industrial_complex > 0
+			arms_factory > 0
+			dockyard > 0
+		}
+	}
+}
+
+# Country scope, the player: owns and controls a state with factories that isn't its capital (Override Signal)
+FOE_has_uprising_target = {
+	any_controlled_state = {
+		is_owned_by = var:global.FOE_antagonist_player
+		NOT = { is_capital = yes }
+		OR = {
+			industrial_complex > 0
+			arms_factory > 0
+			dockyard > 0
+		}
+	}
+}
+
+# Country scope, the player: it controls its own capital state (Steel Rain)
+FOE_holds_own_capital = {
+	capital_scope = {
+		is_controlled_by = var:global.FOE_antagonist_player
+	}
+}
+
+# Country scope, the player: owns and controls a coastal state that isn't its capital (Iron Armada lands there; without
+# one, the Behemoth Column comes through the front instead)
+FOE_has_armada_coast = {
+	any_controlled_state = {
+		is_owned_by = var:global.FOE_antagonist_player
+		NOT = { is_capital = yes }
+		is_coastal = yes
+	}
+}

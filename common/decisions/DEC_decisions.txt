@@ -1,0 +1,470 @@
+DEC_loyalty_influence_cat = {
+	DEC_influence_monthly = {
+		icon = GFX_decision_unknown
+		### Never "complete" success
+		activation  = {
+			tag = DEC
+			has_completed_focus = DEC_the_city_of_motors
+			is_in_faction_with = KHA
+		}
+		available = {
+			has_global_flag = KHA_khaganate_united_flag
+		}
+		priority = 10
+		allowed = {
+			tag = DEC
+		}
+		days_mission_timeout = 60
+		fire_only_once = no
+		is_good = yes
+		###Add points to actual number
+		timeout_effect = {
+			DEC_increase_influence_1 = yes
+		}
+		days_re_enable = 0
+		days_remove = 1
+	}
+	DEC_agitate_autonomy = {
+		icon = megaphone
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			is_in_faction_with = KHA
+		}
+		available = {
+			custom_trigger_tooltip = {
+                tooltip = KHA_over_min_loyalty_tt
+                DEC = {
+					check_variable = {
+						DEC_khan_loyalty > 0
+					}
+				}
+            }
+		}
+		custom_cost_trigger = {
+			check_variable = { DEC_khan_influence > 1 }
+		}
+		custom_cost_text = KHA_influence_cost_2_tt
+		fire_only_once = no
+		is_good = yes
+		
+		modifier = {
+			political_power_cost = 0.40
+		}
+		complete_effect = {
+			subtract_from_variable = {
+				var = DEC_khan_influence
+				value = 2
+			}
+		}
+		days_remove = 30
+		days_re_enable = 100
+		remove_effect = {
+			DEC_decrease_loyalty = yes
+		}
+	}
+	DEC_agitate_military = {
+		icon = megaphone
+		ai_will_do = {
+			base = 1000
+		}
+		visible = {
+			is_in_faction_with = KHA
+		}
+		available = {
+			custom_trigger_tooltip = {
+                tooltip = KHA_over_min_loyalty_tt
+                DEC = {
+					check_variable = {
+						DEC_khan_loyalty > 0
+					}
+				}
+            }
+			strength_ratio = {
+				tag = KHA
+				ratio > 1
+			}
+		}
+		custom_cost_trigger = {
+			check_variable = { DEC_khan_influence > 0 }
+		}
+		custom_cost_text = KHA_influence_cost_1_tt
+		fire_only_once = no
+		is_good = yes
+		
+		modifier = {
+			army_org_factor = -0.05
+		}
+		complete_effect = {
+			subtract_from_variable = {
+				var = DEC_khan_influence
+				value = 1
+			}
+		}
+		days_remove = 30
+		days_re_enable = 100
+		remove_effect = {
+			DEC_decrease_loyalty = yes
+		}
+	}
+	DEC_forcebuild_infrastructure = {
+		icon = railroad
+		ai_will_do = {
+			base = 0
+		}
+		visible = {
+			always = yes
+		}
+		custom_cost_trigger = {
+			check_variable = { DEC_khan_influence > 0 }
+		}
+		available = {
+			has_war = no
+			any_owned_state = {
+				infrastructure < 10
+			}
+		}
+		custom_cost_text = KHA_influence_cost_1_tt
+		fire_only_once = no
+		is_good = yes
+		
+		modifier = {
+			production_speed_buildings_factor = -0.05
+		}
+		complete_effect = {
+			subtract_from_variable = {
+				var = DEC_khan_influence
+				value = 1
+			}
+		}
+		days_remove = 60
+		days_re_enable = 40
+		remove_effect = {
+			One_random_infrastructure = yes
+		}
+	}
+	DEC_forcebuild_civfactory = {
+		icon = hammer
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		custom_cost_trigger = {
+			check_variable = { DEC_khan_influence > 2 }
+		}
+		available = {
+			has_war = no
+		}
+		custom_cost_text = KHA_influence_cost_3_tt
+		fire_only_once = no
+		is_good = yes
+		
+		modifier = {
+			production_speed_buildings_factor = -0.05
+		}
+		complete_effect = {
+			subtract_from_variable = {
+				var = DEC_khan_influence
+				value = 3
+			}
+		}
+		days_remove = 100
+		days_re_enable = 100
+		remove_effect = {
+			One_random_industrial_complex = yes
+		}
+	}
+	DEC_forcebuild_milfactory = {
+		icon = bunker
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		custom_cost_trigger = {
+			check_variable = { DEC_khan_influence > 1 }
+		}
+		custom_cost_text = KHA_influence_cost_2_tt
+		fire_only_once = no
+		is_good = yes
+		
+		modifier = {
+			production_speed_buildings_factor = -0.05
+		}
+		complete_effect = {
+			subtract_from_variable = {
+				var = DEC_khan_influence
+				value = 2
+			}
+		}
+		days_remove = 100
+		days_re_enable = 100
+		remove_effect = {
+			One_random_arms_factory = yes
+		}
+	}
+	
+}
+
+DEC_operation_starswirl_cat = {
+	DEC_steal_air = {
+		icon = GFX_decision_eyeball
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		cost = 100
+		fire_only_once = yes
+		is_good = yes
+		available = {
+			OR = {
+				network_strength = {
+					target = SKY
+					value > 90
+				}
+				network_strength = {
+					target = DSB
+					value > 90
+				}
+				network_strength = {
+					target = NEV
+					value > 90
+				}
+			}
+		}
+
+		modifier = {
+			research_speed_factor = -0.05
+			consumer_goods_factor = 0.05
+			intel_network_gain_factor = -1
+		}
+		days_remove = 100
+		remove_effect = {
+			set_technology = {
+				air_tech_level_scientific = 1
+			}
+		}
+	}
+
+	DEC_steal_support = {
+		icon = GFX_decision_syringe
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		cost = 100
+		fire_only_once = yes
+		is_good = yes
+		available = {
+			OR = {
+				network_strength = {
+					target = PAR
+					value > 90
+				}
+				network_strength = {
+					target = MSR
+					value > 90
+				}
+				network_strength = {
+					target = SRC
+					value > 90
+				}
+			}
+		}
+
+		modifier = {
+			research_speed_factor = -0.05
+			consumer_goods_factor = 0.05
+			intel_network_gain_factor = -1
+		}
+		days_remove = 100
+		remove_effect = {
+			set_technology = {
+				support_tech_level_scientific = 1
+			}
+		}
+	}
+
+	DEC_steal_robot_med = {
+		icon = documents_1
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		cost = 100
+		fire_only_once = yes
+		is_good = yes
+		available = {
+			OR = {
+				network_strength = {
+					target = LOS
+					value > 70
+				}
+				network_strength = {
+					target = NTF
+					value > 70
+				}
+				network_strength = {
+					target = RTZ
+					value > 70
+				}
+			}
+		}
+
+		modifier = {
+			research_speed_factor = -0.05
+			consumer_goods_factor = 0.05
+			intel_network_gain_factor = -1
+		}
+		days_remove = 50
+		remove_effect = {
+			set_technology = {
+				robotics_tech_level_settler = 1
+			}
+		}
+	}
+
+	DEC_steal_robot = {
+		icon = GFX_decision_research_memory_orb
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		available = {
+			has_tech = robotics_tech_level_settler
+			OR = {
+				network_strength = {
+					target = LOS
+					value > 90
+				}
+				network_strength = {
+					target = NTF
+					value > 90
+				}
+				network_strength = {
+					target = RTZ
+					value > 90
+				}
+			}
+		}
+		cost = 100
+		fire_only_once = yes
+		is_good = yes
+		
+
+		modifier = {
+			research_speed_factor = -0.05
+			consumer_goods_factor = 0.05
+			intel_network_gain_factor = -1
+		}
+		days_remove = 100
+		remove_effect = {
+			set_technology = {
+				robotics_tech_level_scientific = 1
+			}
+		}
+	}
+
+	DEC_steal_navy = {
+		icon = GFX_decision_generic_construction
+		ai_will_do = {
+			base = 100
+		}
+		visible = {
+			always = yes
+		}
+		available = {
+			OR = {
+				network_strength = {
+					target = EIL
+					value > 90
+				}
+				network_strength = {
+					target = ARI
+					value > 90
+				}
+				network_strength = {
+					target = RWK
+					value > 90
+				}
+			}
+		}
+		cost = 100
+		fire_only_once = yes
+		is_good = yes
+		
+
+		modifier = {
+			research_speed_factor = -0.05
+			consumer_goods_factor = 0.05
+			intel_network_gain_factor = -1
+		}
+		days_remove = 100
+		remove_effect = {
+			set_technology = {
+				naval_tech_level_scientific = 1
+			}
+		}
+	}
+
+
+}
+
+DEC_deathbloom_cat = {
+	# Runs as long as DEC_the_consortium_contract, days added to or taken from the contract count here too
+	DEC_deathbloom_countdown = {
+		icon = GFX_decision_pony_skull
+		allowed = {
+			tag = DEC
+		}
+		activation = {
+			has_idea = DEC_the_consortium_contract
+			has_idea = DEC_deathbloom_raiders_1
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DEC_deathbloom_countdown_tt
+				NOT = {
+					OR = {
+						has_idea = DEC_deathbloom_raiders_1
+						has_idea = DEC_deathbloom_raiders_3
+					}
+				}
+			}
+		}
+		cancel_trigger = {
+			has_war_with = DBB
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				OR = {
+					state = 359
+					state = 68
+				}
+			}
+		}
+		days_mission_timeout = 200
+		fire_only_once = yes
+		is_good = no
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName]: Mission DEC_deathbloom_countdown timed out"
+			custom_effect_tooltip = DEC_deathbloom_civil_war_tt
+			hidden_effect = {
+				remove_ideas = DEC_the_consortium_contract
+				country_event = detrotevent.17
+			}
+		}
+	}
+}

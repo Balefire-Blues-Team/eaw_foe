@@ -1,0 +1,3553 @@
+GEN_great_leader_decisions = {
+	
+	GEN_expand_industry = {
+		icon = GFX_decision_unknown
+		cost = 10
+		ai_will_do = {
+			base = 1000
+		}
+		fire_only_once = no
+		is_good = yes
+		available = {
+			has_political_power > 9
+			FOE_has_any_industrialist_tier = yes
+		}
+		days_re_enable = 365
+		
+		complete_effect = {
+			add_offsite_building = {
+				type = arms_factory
+				level = 1
+			}
+			add_offsite_building = {
+				type = industrial_complex
+				level = 1
+			}
+		}
+	}
+	GEN_gain_wargoal = {
+		icon = GFX_decision_unknown
+		cost = 50
+		ai_will_do = {
+			base = 1000
+		}
+		fire_only_once = no
+		is_good = yes
+		available = {
+			has_political_power > 49
+			FOE_has_any_conqueror_tier = yes
+		}
+		days_re_enable = 365
+		days_remove = 100
+		remove_effect = {
+			random_neighbor_country = {
+				limit = {
+					is_ai = yes
+					is_major = no
+					NOT = { is_in_faction_with = ROOT }
+					NOT = { is_subject_of = ROOT }
+					# Never our own Nemesis Rival: the Reckoning already takes everything it owns.
+					NOT = {
+						AND = {
+							has_variable = FOE_nemesis_rival
+							var:FOE_nemesis_rival = { tag = ROOT }
+						}
+					}
+				}
+				every_core_state = {
+					add_claim_by = ROOT
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 400
+				producer = OWE
+			}
+		}
+	}
+
+	GEN_integrate_state = {
+		icon = GFX_decision_unknown
+		cost = 25
+		ai_will_do = {
+			base = 1000
+		}
+		fire_only_once = no
+		is_good = yes
+		visible = {
+			NOT = { FOE_is_unifier = yes }
+		}
+		available = {
+			has_political_power > 24
+			any_owned_state = {
+				FOE_is_integrable_state = yes
+			}
+			FOE_has_any_administrator_tier = yes
+		}
+		days_re_enable = 365
+		days_remove = 1
+		remove_effect = {
+			random_owned_state = {
+				limit = {
+					FOE_is_integrable_state = yes
+				}
+				add_core_of = ROOT
+			}
+		}
+	}
+	
+	FOE_move_nomadic_court_great = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = core_states
+		on_map_mode = map_and_decisions_view
+		cost = 10
+		fire_only_once = no
+		days_re_enable = 100
+		visible = { FOE_is_great_nomadic_khan = yes }
+		target_root_trigger = { FOE_is_great_nomadic_khan = yes }
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				NOT = { is_capital = yes }
+				is_core_of = ROOT
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_nomadic_court_cooldown_tt
+				NOT = { has_country_flag = FOE_nomadic_court_cooldown }
+			}
+			FROM = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				NOT = { is_capital = yes }
+				is_core_of = ROOT
+			}
+		}
+		complete_effect = {
+			FOE_relocate_nomadic_court = yes
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+		}
+	}
+
+	FOE_move_nomadic_court_legendary = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 10
+		fire_only_once = no
+		days_re_enable = 100
+		visible = { FOE_is_legendary_nomadic_khan = yes }
+		target_root_trigger = { FOE_is_legendary_nomadic_khan = yes }
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				NOT = { is_capital = yes }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_nomadic_court_cooldown_tt
+				NOT = { has_country_flag = FOE_nomadic_court_cooldown }
+			}
+			FROM = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				NOT = { is_capital = yes }
+			}
+		}
+		complete_effect = {
+			FOE_relocate_nomadic_court = yes
+			FOE_integrate_nomadic_frontier = yes
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 20
+				FROM = { NOT = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+		}
+	}
+
+	FOE_move_nomadic_court_mythic = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 10
+		fire_only_once = no
+		days_re_enable = 100
+		visible = { FOE_is_mythic_nomadic_khan = yes }
+		target_root_trigger = { FOE_is_mythic_nomadic_khan = yes }
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				NOT = { is_capital = yes }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_nomadic_court_cooldown_tt
+				NOT = { has_country_flag = FOE_nomadic_court_cooldown }
+			}
+			FROM = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				NOT = { is_capital = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_nomadic_court_controlled_tt
+				FOE_nomadic_court_controlled = yes
+			}
+		}
+		complete_effect = {
+			FOE_relocate_nomadic_court = yes
+			FOE_integrate_nomadic_frontier = yes
+			if = {
+				limit = { NOT = { has_idea = FOE_the_court_is_the_state } }
+				add_ideas = FOE_the_court_is_the_state
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 20
+				FROM = { NOT = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+		}
+	}
+
+	FOE_carrion_harvest_great = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_great_carrion_marshal = yes }
+		target_root_trigger = { FOE_is_great_carrion_marshal = yes }
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				FOE_is_harvestable_state = yes
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_by = ROOT
+				FOE_is_harvestable_state = yes
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_carrion_harvest_tt
+			hidden_effect = {
+				FROM = { FOE_carrion_harvest_state = yes }
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				num_of_civilian_factories < 6
+				FROM = { check_variable = { industrial_complex_level > 0 } }
+			}
+			modifier = {
+				factor = 0.25
+				FROM = { is_core_of = ROOT }
+			}
+
+			modifier = {
+				factor = 2
+				FROM = { state_population > 10000 }
+			}
+		}
+	}
+
+	FOE_carrion_harvest_legendary = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = controlled_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_carrion_marshal = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_carrion_marshal = yes }
+		target_trigger = {
+			FROM = { FOE_is_harvestable_state = yes }
+		}
+		available = {
+			FROM = { FOE_is_harvestable_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_carrion_harvest_tt
+			hidden_effect = {
+				FROM = { FOE_carrion_harvest_state = yes }
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				num_of_civilian_factories < 6
+				FROM = {
+					is_owned_by = ROOT
+					check_variable = { industrial_complex_level > 0 }
+				}
+			}
+			modifier = {
+				factor = 3
+				FROM = { NOT = { is_owned_by = ROOT } }
+			}
+			modifier = {
+				factor = 0.25
+				FROM = { is_core_of = ROOT }
+			}
+
+			modifier = {
+				factor = 2
+				FROM = { state_population > 10000 }
+			}
+		}
+	}
+
+	#Iron Warden: lock a conquest down
+	FOE_warden_secure_state = {
+		icon = GFX_decision_generic_fortification
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_iron_warden = yes }
+		target_root_trigger = { FOE_is_iron_warden = yes }
+		target_trigger = {
+			FROM = { FOE_is_securable_state = yes }
+		}
+		available = {
+			FROM = {
+				is_owned_by = ROOT
+				is_fully_controlled_by = ROOT
+			}
+		}
+		days_remove = 50
+		days_re_enable = 30
+		modifier = {
+			civilian_factory_use = 3
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_warden_secure_state_tt
+			hidden_effect = {
+				FROM = { set_state_flag = { flag = FOE_warden_securing value = 1 days = 60 } }
+			}
+		}
+		remove_effect = {
+			FROM = { FOE_secure_state = yes }
+			FOE_update_iron_warden = yes
+		}
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 2
+				FROM = { NOT = { is_core_of = ROOT } }
+			}
+		}
+	}
+
+	#Saint of War: raise an elite host
+	FOE_saint_consecrate_host = {
+		icon = GFX_decision_generic_military
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_saint_of_war = yes }
+		available = {
+			has_army_experience > 4
+			has_manpower > 249
+			capital_scope = { is_controlled_by = ROOT }
+		}
+		complete_effect = {
+			army_experience = -5
+			add_manpower = -250
+			custom_effect_tooltip = FOE_saint_consecrate_host_tt
+			hidden_effect = { FOE_spawn_sainted_host = yes }
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				has_manpower < 1000
+			}
+		}
+	}
+
+	#Chainbreaker: The Freed March With Us
+	FOE_chainbreaker_freed_march = {
+		icon = GFX_decision_SWI_support_humanitarian_efforts
+		cost = 10
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_chainbreaker = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_chainbreaker_refugees_present_tt
+				check_variable = { unassimilated_refugees > 999 }
+			}
+		}
+		days_re_enable = 30
+		complete_effect = {
+			custom_effect_tooltip = FOE_chainbreaker_freed_march_tt
+			hidden_effect = {
+				subtract_from_variable = { unassimilated_refugees = 1000 }
+				on_refugee_change = yes
+				FOE_create_chainbreaker_templates = yes
+				# Four groups, each choosing for themselves.
+				FOE_chainbreaker_freed_choice = yes
+				FOE_chainbreaker_freed_choice = yes
+				FOE_chainbreaker_freed_choice = yes
+				FOE_chainbreaker_freed_choice = yes
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Chainbreaker: Crusade
+	FOE_chainbreaker_crusade = {
+		icon = GFX_decision_border_war
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_mythic_chainbreaker = yes }
+		target_root_trigger = { FOE_is_mythic_chainbreaker = yes }
+		target_trigger = {
+			FROM = { FOE_is_crusade_target = yes }
+		}
+		available = {
+			FROM = { FOE_is_crusade_target = yes }
+		}
+		days_re_enable = 180
+		complete_effect = {
+			create_wargoal = {
+				type = annex_everything
+				target = FROM
+			}
+		}
+		ai_will_do = {
+			base = 50
+			modifier = {
+				factor = 0.25
+				has_war = yes
+			}
+		}
+	}
+
+	FOE_unifier_integrate_state = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_unifier = yes }
+		target_root_trigger = { FOE_is_unifier = yes }
+		target_trigger = {
+			FROM = { FOE_is_unifier_integration_target = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_unifier_integration_cooldown_tt
+				NOT = { has_country_flag = FOE_unifier_integration_cooldown }
+			}
+			FROM = { FOE_is_unifier_integration_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_unifier_integrate_tt
+			hidden_effect = {
+				FROM = { FOE_unifier_integrate_state = yes }
+				if = {
+					limit = { FOE_is_legendary_or_mythic_unifier = yes }
+					set_country_flag = { flag = FOE_unifier_integration_cooldown value = 1 days = 30 }
+				}
+				else = {
+					set_country_flag = { flag = FOE_unifier_integration_cooldown value = 1 days = 60 }
+				}
+				FOE_update_one_nation = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 2
+				FROM = { state_population > 10000 }
+			}
+
+			modifier = {
+				factor = 3
+				FROM = { any_neighbor_state = { is_owned_by = ROOT is_controlled_by = ROOT NOT = { is_core_of = ROOT } } }
+			}
+		}
+	}
+
+	FOE_unifier_call_the_provinces = {
+		icon = GFX_decision_unknown
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_unifier = yes }
+		days_remove = 70
+		days_re_enable = 295
+		complete_effect = {
+			custom_effect_tooltip = FOE_unifier_levy_tt
+			hidden_effect = {
+				set_variable = { FOE_unifier_levy_manpower = num_core_states }
+				add_dynamic_modifier = { modifier = FOE_unifier_levy_modifier days = 70 }
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 5
+				has_war = yes
+			}
+		}
+	}
+
+	FOE_unifier_absorb = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = neighbors
+		cost = 150
+		fire_only_once = no
+		visible = { FOE_is_mythic_unifier = yes }
+		target_root_trigger = { FOE_is_mythic_unifier = yes }
+		target_trigger = {
+			FROM = { FOE_is_unifier_absorption_target = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_unifier_absorb_cooldown_tt
+				NOT = { has_country_flag = FOE_unifier_absorb_cooldown }
+			}
+			FROM = { FOE_is_unifier_absorption_target = yes }
+		}
+		complete_effect = {
+			FOE_unifier_absorb_country = yes
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	#Puppetmaster: Strings Attached
+	FOE_puppet_release_state = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_puppetmaster = yes }
+		target_root_trigger = { FOE_is_puppetmaster = yes }
+		target_trigger = {
+			FROM = { FOE_is_puppet_release_target = yes }
+		}
+		available = {
+			FROM = { FOE_is_puppet_release_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_puppet_release_state_tt
+			hidden_effect = {
+				FROM = { FOE_release_puppet_from_state = yes }
+				FOE_update_puppet_web = yes
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	FOE_puppet_tighten_strings = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 90
+		visible = { FOE_is_puppetmaster = yes }
+		target_root_trigger = { FOE_is_puppetmaster = yes }
+		target_trigger = {
+			FROM = { is_subject_of = ROOT }
+		}
+		available = {
+			FROM = { is_subject_of = ROOT }
+		}
+		complete_effect = {
+			FROM = { add_autonomy_ratio = { value = -0.1 } }
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				FROM = { compare_autonomy_progress_ratio < 0.1 }
+			}
+
+			modifier = {
+				factor = 3
+				FROM = { compare_autonomy_progress_ratio > 0.6 }
+			}
+		}
+	}
+
+	FOE_puppet_build_workshops = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 25
+		fire_only_once = no
+		days_remove = 120
+		days_re_enable = 60
+		visible = { FOE_is_puppetmaster = yes }
+		target_root_trigger = { FOE_is_puppetmaster = yes }
+		target_trigger = {
+			FROM = { is_subject_of = ROOT }
+		}
+		available = {
+			num_of_available_civilian_factories > 4
+			FROM = {
+				is_subject_of = ROOT
+				any_owned_state = {
+					is_controlled_by = PREV
+					FOE_has_free_factory_slot = yes
+				}
+			}
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		remove_effect = {
+			custom_effect_tooltip = FOE_puppet_build_workshops_tt
+			hidden_effect = {
+				FROM = {
+					random_owned_controlled_state = {
+						limit = { FOE_has_free_factory_slot = yes }
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				num_of_civilian_factories < 11
+			}
+		}
+	}
+
+	#Puppetmaster: Proxy Armies
+	FOE_puppet_arm_proxy = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 75
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_puppetmaster = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_puppetmaster = yes }
+		target_trigger = {
+			FROM = { is_subject_of = ROOT }
+		}
+		available = {
+			OR = {
+				has_equipment = { infantry_equipment > 149 }
+				has_equipment = { mew_equipment > 149 }
+			}
+			FROM = {
+				is_subject_of = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FOE_puppet_arm_proxy_cooldown_tt
+					NOT = { has_country_flag = FOE_proxy_armed_cooldown }
+				}
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = { has_equipment = { infantry_equipment > 149 } }
+				add_equipment_to_stockpile = { type = infantry_equipment amount = -150 }
+			}
+			else = {
+				add_equipment_to_stockpile = { type = mew_equipment amount = -150 }
+			}
+			custom_effect_tooltip = FOE_puppet_arm_proxy_tt
+			hidden_effect = {
+				FROM = {
+					set_country_flag = { flag = FOE_proxy_armed_cooldown value = 1 days = 180 }
+					FOE_create_proxy_template = yes
+					capital_scope = {
+						create_unit = {
+							division = "name = \"Proxy Infantry\" division_template = \"Proxy Infantry\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = FROM
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 0
+				has_equipment = { infantry_equipment < 300 }
+				has_equipment = { mew_equipment < 300 }
+			}
+			modifier = {
+				factor = 2
+				FROM = { has_war = yes }
+			}
+		}
+	}
+
+	#Puppetmaster: The Hidden Hand
+	FOE_puppet_install_regime = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 100
+		fire_only_once = no
+		visible = { FOE_is_mythic_puppetmaster = yes }
+		target_root_trigger = { FOE_is_mythic_puppetmaster = yes }
+		target_trigger = {
+			FROM = { FOE_is_puppet_install_target = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_puppet_install_cooldown_tt
+				NOT = { has_country_flag = FOE_puppet_install_cooldown }
+			}
+			FROM = { FOE_is_puppet_install_target = yes }
+		}
+		complete_effect = {
+			puppet = FROM
+			hidden_effect = {
+				set_country_flag = { flag = FOE_puppet_install_cooldown value = 1 days = 730 }
+				FOE_update_puppet_web = yes
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	#Architect of Order: Resettlement Order
+	FOE_architect_resettle = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 10
+		fire_only_once = no
+		visible = { FOE_is_architect_of_order = yes }
+		target_root_trigger = { FOE_is_architect_of_order = yes }
+		target_trigger = {
+			FROM = { FOE_is_resettlement_source = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_resettlement_cooldown_tt
+				NOT = { has_country_flag = FOE_resettlement_cooldown }
+			}
+			FROM = { FOE_is_resettlement_source = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_architect_resettle_tt
+			hidden_effect = { FOE_resettle_to_capital = yes }
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 3
+				FROM = { state_population > 5000 }
+			}
+			modifier = {
+				factor = 0
+				capital_scope = { OR = { NOT = { is_controlled_by = ROOT } any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } } }
+			}
+		}
+	}
+
+	#Architect of Order: The Grand Plan
+	FOE_architect_relocate_industry = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_architect_of_order = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_architect_of_order = yes }
+		target_trigger = {
+			FROM = { FOE_is_industry_relocation_source = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_industry_relocation_cooldown_tt
+				NOT = { has_country_flag = FOE_industry_relocation_cooldown }
+			}
+			FROM = { FOE_is_industry_relocation_source = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_architect_relocate_industry_tt
+			hidden_effect = { FOE_relocate_industry_to_capital = yes }
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				capital_scope = { OR = { NOT = { is_controlled_by = ROOT } any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } } }
+			}
+			modifier = {
+				factor = 3
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+		}
+	}
+
+	FOE_architect_raise_capital = {
+		icon = GFX_decision_unknown
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_architect_of_order = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_capital_can_rise_tt
+				capital_scope = { FOE_capital_can_rise = yes }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_architect_raise_capital_tt
+			hidden_effect = {
+				capital_scope = { FOE_raise_capital_status = yes }
+				FOE_update_planned_capital = yes
+			}
+		}
+		ai_will_do = {
+			base = 100
+			modifier = {
+				factor = 0
+				capital_scope = { OR = { NOT = { is_controlled_by = ROOT } any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } } }
+			}
+		}
+	}
+
+	#Inward Perfectionist: Perfect the Heartland
+	FOE_perfectionist_perfect_heartland = {
+		icon = GFX_dec_construct_fortified_housing_complexes
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_inward_perfectionist = yes }
+		target_root_trigger = { FOE_is_inward_perfectionist = yes }
+		target_trigger = {
+			FROM = { FOE_is_heartland_candidate = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_heartland_cooldown_tt
+				NOT = { has_country_flag = FOE_heartland_cooldown }
+			}
+			FROM = { FOE_is_heartland_candidate = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_perfect_heartland_tt
+			hidden_effect = {
+				FROM = { FOE_raise_heartland = yes }
+				set_country_flag = { flag = FOE_heartland_cooldown value = 1 days = 60 }
+			}
+		}
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 2
+				FROM = { is_capital = yes }
+			}
+		}
+	}
+
+	#Inward Perfectionist: Cede the Periphery
+	FOE_perfectionist_cede_periphery = {
+		icon = GFX_decision_generic_break_treaty
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_mythic_inward_perfectionist = yes }
+		target_root_trigger = { FOE_is_mythic_inward_perfectionist = yes }
+		target_trigger = {
+			FROM = { FOE_is_cedable_state = yes }
+		}
+		available = {
+			FROM = { FOE_is_cedable_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_cede_periphery_tt
+			hidden_effect = {
+				FOE_cede_periphery = yes
+				FOE_update_inward_perfectionist = yes
+			}
+		}
+		ai_will_do = {
+			base = 5
+			modifier = {
+				factor = 10
+				check_variable = { num_owned_states > 10 }
+			}
+			modifier = {
+				factor = 0.1
+				FROM = { is_core_of = ROOT }
+			}
+		}
+	}
+
+	#Diplomatic Parasite: Leech Their Industry
+	FOE_parasite_leech_industry = {
+		icon = GFX_decision_hol_drain_water_lines
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_diplomatic_parasite = yes }
+		target_root_trigger = { FOE_is_diplomatic_parasite = yes }
+		target_trigger = {
+			FROM = {
+				FOE_is_leech_target = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_leeched_industry_modifier } }
+			}
+		}
+		available = {
+			FROM = {
+				FOE_is_leech_target = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_leeched_industry_modifier } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_parasite_leech_industry_tt
+			hidden_effect = {
+				FROM = {
+					add_dynamic_modifier = { modifier = FOE_leeched_industry_modifier days = 200 }
+					set_variable = { FOE_industry_leeched_by = ROOT }
+				}
+				FOE_update_diplomatic_parasite = yes
+			}
+		}
+		ai_will_do = {
+			base = 30
+		}
+	}
+
+	#Diplomatic Parasite: Siphon Their Levies
+	FOE_parasite_siphon_levies = {
+		icon = GFX_decision_generic_army_support
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_diplomatic_parasite = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_diplomatic_parasite = yes }
+		target_trigger = {
+			FROM = {
+				FOE_is_leech_target = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_leeched_levies_modifier } }
+			}
+		}
+		available = {
+			FROM = {
+				FOE_is_leech_target = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_leeched_levies_modifier } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_parasite_siphon_levies_tt
+			hidden_effect = {
+				FROM = {
+					add_dynamic_modifier = { modifier = FOE_leeched_levies_modifier days = 200 }
+					set_variable = { FOE_levies_leeched_by = ROOT }
+				}
+				FOE_update_diplomatic_parasite = yes
+			}
+		}
+		ai_will_do = {
+			base = 30
+		}
+	}
+
+	#Diplomatic Parasite: Goad
+	FOE_parasite_goad = {
+		icon = GFX_decision_border_war
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_mythic_diplomatic_parasite = yes }
+		target_root_trigger = { FOE_is_mythic_diplomatic_parasite = yes }
+		target_trigger = {
+			FROM = { FOE_is_goad_target = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_parasite_goad_cooldown_tt
+				NOT = { has_country_flag = FOE_parasite_goad_cooldown }
+			}
+			FROM = { FOE_is_goad_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_parasite_goad_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_parasite_goad_cooldown value = 1 days = 300 }
+				FROM = { country_event = { id = special_rulers.17 } }
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+	#Leeched countries with a Great Leader, or a player, can throw the Parasites off
+	FOE_purge_the_parasites = {
+		icon = GFX_decision_generic_break_treaty
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_leeched = yes
+			OR = {
+				is_ai = no
+				var:country_leader = { has_character_flag = FOE_great_leader_character }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_purge_the_parasites_tt
+			hidden_effect = {
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FOE_leeched_industry_modifier } }
+					remove_dynamic_modifier = { modifier = FOE_leeched_industry_modifier }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FOE_leeched_levies_modifier } }
+					remove_dynamic_modifier = { modifier = FOE_leeched_levies_modifier }
+				}
+				clear_variable = FOE_industry_leeched_by
+				clear_variable = FOE_levies_leeched_by
+				set_country_flag = { flag = FOE_leech_immunity value = 1 days = 365 }
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Reactor Prophet: Kindle the Reactors
+	FOE_reactor_overcharge_grid = {
+		icon = GFX_decision_unknown
+		fire_only_once = no
+		days_re_enable = 120
+		visible = { FOE_is_reactor_prophet = yes }
+		available = {
+			has_fuel > 999
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_reactor_fuel_cost_tt
+			custom_effect_tooltip = FOE_reactor_overcharge_grid_tt
+			hidden_effect = {
+				FOE_spend_reactor_fuel = yes
+				FOE_roll_reactor_economy_surge = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				fuel_ratio < 0.5
+			}
+		}
+	}
+
+	#Reactor Prophet: The Grid Expands
+	FOE_reactor_energised_offensive = {
+		icon = GFX_decision_unknown
+		fire_only_once = no
+		days_re_enable = 120
+		visible = { FOE_is_legendary_or_mythic_reactor_prophet = yes }
+		available = {
+			has_fuel > 999
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_reactor_fuel_cost_tt
+			custom_effect_tooltip = FOE_reactor_energised_offensive_tt
+			hidden_effect = {
+				FOE_spend_reactor_fuel = yes
+				FOE_roll_reactor_military_surge = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				fuel_ratio < 0.5
+			}
+		}
+	}
+
+	FOE_reactor_raise_reactor = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		days_remove = 90
+		visible = { FOE_is_legendary_or_mythic_reactor_prophet = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_reactor_prophet = yes }
+		target_trigger = {
+			FROM = { FOE_is_reactor_site = yes }
+		}
+		available = {
+			has_fuel > 999
+			custom_trigger_tooltip = {
+				tooltip = FOE_reactor_raise_cooldown_tt
+				NOT = { has_country_flag = FOE_reactor_raise_cooldown }
+			}
+			FROM = { FOE_is_reactor_site = yes }
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_reactor_fuel_cost_tt
+			hidden_effect = {
+				FOE_spend_reactor_fuel = yes
+				set_country_flag = { flag = FOE_reactor_raise_cooldown value = 1 days = 180 }
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = FOE_reactor_raise_reactor_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = { FOE_is_reactor_site = yes }
+						add_building_construction = {
+							type = electricity_generator
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				num_of_available_civilian_factories < 6
+			}
+
+			modifier = {
+				factor = 0
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+			modifier = {
+				factor = 0
+				fuel_ratio < 0.5
+			}
+		}
+	}
+
+	#Reactor Prophet: The Reactor Sings
+	FOE_reactor_unleash_the_sun = {
+		icon = GFX_decision_unknown
+		fire_only_once = no
+		visible = { FOE_is_mythic_reactor_prophet = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_reactor_charge_ready_tt
+				check_variable = { FOE_reactor_charge > 19 }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_reactor_unleash_the_sun_tt
+			hidden_effect = {
+				set_temp_variable = { FOE_reactor_power = FOE_reactor_charge }
+				set_temp_variable = { FOE_reactor_cap_mult = 2 }
+				set_temp_variable = { FOE_reactor_days = 90 }
+				FOE_roll_reactor_economy_surge = yes
+				FOE_roll_reactor_military_surge = yes
+				set_variable = { FOE_reactor_charge = 0 }
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { FOE_reactor_charge > 39 }
+			}
+			modifier = {
+				factor = 3
+				has_war = yes
+			}
+		}
+	}
+
+	#Autark: Self-Reliance
+	FOE_autark_secure_supply = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		days_remove = 90
+		visible = { FOE_is_autark = yes }
+		target_root_trigger = { FOE_is_autark = yes }
+		target_trigger = {
+			FROM = { FOE_is_autark_supply_site = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_autark_supply_cooldown_tt
+				NOT = { has_country_flag = FOE_autark_supply_cooldown }
+			}
+			FROM = { FOE_is_autark_supply_site = yes }
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = FOE_autark_supply_cooldown value = 1 days = 180 }
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = FOE_autark_secure_supply_tt
+			hidden_effect = {
+				FOE_autark_build_random_generator = yes
+				FOE_update_autark = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				num_of_available_civilian_factories < 6
+			}
+
+			modifier = {
+				factor = 0
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+			modifier = {
+				factor = 0
+				FOE_is_self_sufficient_in_water = yes FOE_is_self_sufficient_in_energy = yes FOE_is_self_sufficient_in_metal = yes FOE_is_self_sufficient_in_composites = yes FOE_is_self_sufficient_in_circuitry = yes
+			}
+		}
+	}
+
+	#Autark: The Closed Economy
+	FOE_autark_import_substitution = {
+		icon = GFX_decision_unknown
+		cost = 50
+		fire_only_once = no
+		days_re_enable = 360
+		visible = { FOE_is_legendary_or_mythic_autark = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_autark_not_self_sufficient_tt
+				OR = {
+					NOT = { FOE_is_self_sufficient_in_water = yes }
+					NOT = { FOE_is_self_sufficient_in_energy = yes }
+					NOT = { FOE_is_self_sufficient_in_metal = yes }
+					NOT = { FOE_is_self_sufficient_in_composites = yes }
+					NOT = { FOE_is_self_sufficient_in_circuitry = yes }
+				}
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_autark_import_substitution_tt
+			hidden_effect = { FOE_apply_import_substitution = yes }
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Merchant Prince: Speculate on water
+	FOE_merchant_speculate_water = {
+		icon = GFX_decision_unknown
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_merchant_prince = yes }
+		available = {
+			NOT = { has_dynamic_modifier = { modifier = FOE_speculation_water_modifier } }
+		}
+		complete_effect = {
+			add_dynamic_modifier = { modifier = FOE_speculation_water_modifier days = 100 }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { resource@water < 0 }
+			}
+		}
+	}
+
+	#Merchant Prince: Speculate on energy
+	FOE_merchant_speculate_energy = {
+		icon = GFX_decision_unknown
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_merchant_prince = yes }
+		available = {
+			NOT = { has_dynamic_modifier = { modifier = FOE_speculation_energy_modifier } }
+		}
+		complete_effect = {
+			add_dynamic_modifier = { modifier = FOE_speculation_energy_modifier days = 100 }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { resource@energy < 0 }
+			}
+		}
+	}
+
+	#Merchant Prince: Speculate on metal
+	FOE_merchant_speculate_metal = {
+		icon = GFX_decision_unknown
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_merchant_prince = yes }
+		available = {
+			NOT = { has_dynamic_modifier = { modifier = FOE_speculation_metal_modifier } }
+		}
+		complete_effect = {
+			add_dynamic_modifier = { modifier = FOE_speculation_metal_modifier days = 100 }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { resource@metal < 0 }
+			}
+		}
+	}
+
+	#Merchant Prince: Speculate on composites
+	FOE_merchant_speculate_composites = {
+		icon = GFX_decision_unknown
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_merchant_prince = yes }
+		available = {
+			NOT = { has_dynamic_modifier = { modifier = FOE_speculation_composites_modifier } }
+		}
+		complete_effect = {
+			add_dynamic_modifier = { modifier = FOE_speculation_composites_modifier days = 100 }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { resource@composites < 0 }
+			}
+		}
+	}
+
+	#Merchant Prince: Speculate on circuitry
+	FOE_merchant_speculate_circuitry = {
+		icon = GFX_decision_unknown
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_merchant_prince = yes }
+		available = {
+			NOT = { has_dynamic_modifier = { modifier = FOE_speculation_circuitry_modifier } }
+		}
+		complete_effect = {
+			add_dynamic_modifier = { modifier = FOE_speculation_circuitry_modifier days = 100 }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { resource@circuitry < 0 }
+			}
+		}
+	}
+
+	#Merchant Prince: Purchase a State
+	FOE_merchant_purchase_state = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = global.states
+		on_map_mode = map_and_decisions_view
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_mythic_merchant_prince = yes }
+		target_root_trigger = { FOE_is_mythic_merchant_prince = yes }
+		target_trigger = {
+			FROM = { FOE_is_purchasable_state = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_purchase_payments_tt
+				NOT = { has_dynamic_modifier = { modifier = FOE_purchase_payments_modifier } }
+			}
+			FROM = { FOE_is_purchasable_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_merchant_purchase_state_tt
+			hidden_effect = { FOE_purchase_state = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 3
+				FROM = { state_population > 5000 }
+			}
+		}
+	}
+
+	#Biological Engineer: Render the Stock
+	FOE_engineer_render_stock = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_biological_engineer = yes }
+		target_root_trigger = { FOE_is_biological_engineer = yes }
+		target_trigger = {
+			FROM = { FOE_is_renderable_state = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_biomass_full_tt
+				check_variable = { FOE_biomass < 5 }
+			}
+			FROM = { FOE_is_renderable_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_engineer_render_stock_tt
+			add_stability = -0.05
+			hidden_effect = { FOE_render_stock = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_stability < 0.40
+			}
+			modifier = {
+				factor = 2
+				has_war = yes
+			}
+		}
+	}
+
+	#Biological Engineer: Render the Enemy
+	FOE_engineer_render_enemy = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = controlled_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_mythic_biological_engineer = yes }
+		target_root_trigger = { FOE_is_mythic_biological_engineer = yes }
+		target_trigger = {
+			FROM = { FOE_is_enemy_renderable_state = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_biomass_full_tt
+				check_variable = { FOE_biomass < 5 }
+			}
+			FROM = { FOE_is_enemy_renderable_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_engineer_render_enemy_tt
+			hidden_effect = { FOE_render_enemy = yes }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+	#Blackout Opportunist: Burn the Reserves
+	FOE_blackout_burn_reserves = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		fire_only_once = no
+		days_re_enable = 120
+		visible = { FOE_is_blackout_opportunist = yes }
+		available = {
+			has_fuel > 499
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_blackout_burn_reserves_tt
+			hidden_effect = { FOE_burn_the_reserves = yes }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+	#Blackout Opportunist: Siphon
+	FOE_blackout_siphon_fuel = {
+		icon = GFX_decision_hol_drain_water_lines
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_blackout_opportunist = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_blackout_opportunist = yes }
+		target_trigger = {
+			FROM = { FOE_is_siphon_target = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_siphon_cooldown_tt
+				NOT = { has_country_flag = FOE_siphon_cooldown }
+			}
+			FROM = { FOE_is_siphon_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_blackout_siphon_fuel_tt
+			hidden_effect = { FOE_siphon_fuel = yes }
+		}
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 2
+				FROM = { has_war_with = ROOT }
+			}
+		}
+	}
+
+	#Oathkeeper: Swear the Oath
+	FOE_oathkeeper_swear_oath = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = { FOE_is_puppet_release_target = yes }
+		}
+		available = {
+			FROM = { FOE_is_puppet_release_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_swear_oath_tt
+			hidden_effect = {
+				FROM = { FOE_swear_oath_from_state = yes }
+				FOE_update_oathkeeper = yes
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	#Oathkeeper: Reward Loyalty. Preferred by the AI, so Oathsworn grow before new ones are founded.
+	FOE_oathkeeper_reward_loyalty = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = { FOE_is_loyalty_reward_state = yes }
+		}
+		available = {
+			FROM = { FOE_is_loyalty_reward_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_reward_loyalty_tt
+			hidden_effect = { FOE_reward_loyalty = yes }
+		}
+		ai_will_do = {
+			base = 100
+			modifier = {
+				factor = 0
+				NOT = {
+					FROM = { any_neighbor_state = { FOE_state_has_owner = yes owner = { FOE_is_loyal_oathsworn = yes } } }
+				}
+			}
+		}
+	}
+
+	#Oathkeeper: Bind by Oath
+	FOE_oathkeeper_bind_by_oath = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				NOT = { has_autonomy_state = autonomy_oathsworn }
+			}
+		}
+		available = {
+			FROM = {
+				is_subject_of = ROOT
+				NOT = { has_autonomy_state = autonomy_oathsworn }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_bind_by_oath_tt
+			hidden_effect = {
+				set_autonomy = { target = FROM autonomy_state = autonomy_oathsworn }
+				FOE_update_oathkeeper = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+	#Oathkeeper: the Oaths
+	FOE_oathkeeper_oath_of_prosperity = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = {
+				FOE_is_oathsworn = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_oath_of_prosperity_modifier } }
+			}
+		}
+		available = {
+			FROM = {
+				FOE_is_oathsworn = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_oath_of_prosperity_modifier } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_oath_of_prosperity_tt
+			hidden_effect = {
+				FROM = { add_dynamic_modifier = { modifier = FOE_oath_of_prosperity_modifier } }
+				FOE_update_oathkeeper = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				num_of_available_civilian_factories < 3
+			}
+		}
+	}
+
+	FOE_oathkeeper_oath_of_plenty = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = {
+				FOE_is_oathsworn = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_oath_of_plenty_modifier } }
+			}
+		}
+		available = {
+			FROM = {
+				FOE_is_oathsworn = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_oath_of_plenty_modifier } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_oath_of_plenty_tt
+			hidden_effect = {
+				FROM = { add_dynamic_modifier = { modifier = FOE_oath_of_plenty_modifier } }
+				FOE_update_oathkeeper = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				num_of_available_civilian_factories < 3
+			}
+		}
+	}
+
+	FOE_oathkeeper_oath_of_order = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = subjects
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = {
+				FOE_is_oathsworn = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_oath_of_order_modifier } }
+			}
+		}
+		available = {
+			FROM = {
+				FOE_is_oathsworn = yes
+				NOT = { has_dynamic_modifier = { modifier = FOE_oath_of_order_modifier } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_oath_of_order_tt
+			hidden_effect = {
+				FROM = { add_dynamic_modifier = { modifier = FOE_oath_of_order_modifier } }
+				FOE_update_oathkeeper = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				num_of_available_civilian_factories < 3
+			}
+		}
+	}
+
+	#Oathkeeper: Raise the Wall
+	FOE_oathkeeper_raise_the_wall = {
+		icon = GFX_decision_generic_fortification
+		allowed = { always = yes }
+		state_target = yes
+		# Only states our Oathsworn own, rebuilt by FOE_update_oathkeeper, not every state on the map.
+		target_array = ROOT.FOE_oath_wall_targets
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_oathkeeper = yes }
+		target_root_trigger = { FOE_is_oathkeeper = yes }
+		target_trigger = {
+			FROM = { FOE_is_oath_wall_state = yes }
+		}
+		available = {
+			FROM = { FOE_is_oath_wall_state = yes }
+		}
+		days_remove = 50
+		days_re_enable = 30
+		modifier = {
+			civilian_factory_use = 3
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_oathkeeper_raise_the_wall_tt
+			hidden_effect = {
+				FROM = { set_state_flag = { flag = FOE_oath_wall_raising value = 1 days = 60 } }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				if = {
+					limit = { owner = { FOE_is_oathsworn = yes } }
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = {
+							all_provinces = yes
+							limit_to_border = yes
+						}
+					}
+					set_state_flag = FOE_oath_wall_raised
+				}
+				clr_state_flag = FOE_oath_wall_raising
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	#Robber Baron: Tighten the Screws
+	FOE_robber_tighten_the_screws = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = controlled_states
+		on_map_mode = map_and_decisions_view
+		cost = 10
+		fire_only_once = no
+		visible = { FOE_is_robber_baron = yes }
+		target_root_trigger = { FOE_is_robber_baron = yes }
+		target_trigger = {
+			FROM = { FOE_is_screwable_state = yes }
+		}
+		available = {
+			FROM = { FOE_is_screwable_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_robber_tighten_the_screws_tt
+			hidden_effect = { FOE_tighten_the_screws = yes }
+		}
+		# Occupied land first, then our own conquests; the heartland last.
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 3
+				FROM = { NOT = { is_owned_by = ROOT } }
+			}
+			modifier = {
+				factor = 2
+				FROM = {
+					is_owned_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+			}
+			modifier = {
+				factor = 0.2
+				FROM = { is_core_of = ROOT }
+			}
+		}
+	}
+
+	#Railroad Tycoon: Lay the Line
+	FOE_tycoon_lay_the_line = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_railroad_tycoon = yes }
+		target_root_trigger = { FOE_is_railroad_tycoon = yes }
+		target_trigger = {
+			FROM = { FOE_is_line_target = yes }
+		}
+		available = {
+			has_equipment = { caravan_equipment > 4 }
+			FROM = { FOE_is_line_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_tycoon_lay_the_line_tt
+			hidden_effect = { FOE_lay_the_line = yes }
+		}
+		# Finish states that are nearly there first.
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 2
+				FROM = { infrastructure > 7 }
+			}
+		}
+	}
+
+	#Railroad Tycoon: War by the Stopwatch
+	FOE_tycoon_draft_the_timetable = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_railroad_tycoon = yes }
+		available = {
+			has_war = no
+			custom_trigger_tooltip = {
+				tooltip = FOE_corps_storage_room_tt
+				check_variable = { FOE_corps_stored < FOE_corps_max }
+			}
+			has_manpower > 249
+			OR = {
+				has_equipment = { infantry_equipment > 99 }
+				has_equipment = { mew_equipment > 99 }
+			}
+			has_equipment = { caravan_equipment > 4 }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_tycoon_draft_the_timetable_tt
+			hidden_effect = { FOE_draft_the_timetable = yes }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	FOE_tycoon_run_the_timetable = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = {
+			FOE_is_railroad_tycoon = yes
+			has_war = yes
+		}
+		target_root_trigger = { FOE_is_railroad_tycoon = yes }
+		target_trigger = {
+			FROM = { FOE_is_rail_state = yes }
+		}
+		available = {
+			has_war = yes
+			custom_trigger_tooltip = {
+				tooltip = FOE_corps_in_storage_tt
+				check_variable = { FOE_corps_stored > 0 }
+			}
+			FROM = { FOE_is_rail_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_tycoon_run_the_timetable_tt
+			hidden_effect = { FOE_run_the_timetable = yes }
+		}
+		# Deploy everything, closest to the front first.
+		ai_will_do = {
+			base = 100
+			modifier = {
+				factor = 2
+				FROM = { any_neighbor_state = { FOE_state_has_owner = yes controller = { has_war_with = ROOT } } }
+			}
+		}
+	}
+
+	#Deep Mine Sovereign: Sink the Shaft. Closes at Depth 10, when the Bottomless Mine takes over.
+	FOE_sovereign_sink_the_shaft = {
+		icon = GFX_decision_generic_construction
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = {
+			FOE_is_deep_mine_sovereign = yes
+			check_variable = { FOE_mine_depth_shown < 10 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_mine_held_tt
+				FOE_holds_deep_mine = yes
+			}
+		}
+		days_remove = 60
+		modifier = {
+			civilian_factory_use = 2
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_sovereign_sink_the_shaft_tt
+		}
+		remove_effect = {
+			FOE_sink_the_shaft = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Just Monarch: raise the General one rank a year. Starts on cooldown, so Year 1 Great, Year 2 Legendary, Year 3 Mythic.
+	FOE_monarch_bestow_honours = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_just_monarch = yes
+			has_variable = FOE_loyal_general
+		}
+		available = {
+			FOE_has_valid_loyal_general = yes
+			custom_trigger_tooltip = {
+				tooltip = FOE_honours_ready_tt
+				NOT = { has_country_flag = FOE_honours_cooldown }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_general_not_mythic_tt
+				var:FOE_loyal_general = { NOT = { has_country_leader_with_trait = mythic_leader_military_trait } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_monarch_bestow_honours_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_honours_cooldown value = 1 days = 365 }
+				var:FOE_loyal_general = { FOE_honour_loyal_general = yes }
+				FOE_update_just_monarch = yes
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	#Just Monarch: lend the General two civilian factories for 180 days (26 weekly ticks, see FOE_update_loyal_general).
+	FOE_monarch_royal_endowment = {
+		icon = GFX_decision_generic_industry
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_just_monarch = yes
+			has_variable = FOE_loyal_general
+		}
+		available = {
+			FOE_has_valid_loyal_general = yes
+			custom_trigger_tooltip = {
+				tooltip = FOE_endowment_ready_tt
+				NOT = { has_country_flag = FOE_endowment_cooldown }
+				var:FOE_loyal_general = { NOT = { has_variable = FOE_endowment_weeks } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_monarch_royal_endowment_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_endowment_cooldown value = 1 days = 180 }
+				var:FOE_loyal_general = {
+					add_offsite_building = { type = industrial_complex level = 2 }
+					set_variable = { FOE_endowment_weeks = 26 }
+				}
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+	#Just Monarch: call the General into our wars. A human General is asked (special_rulers.27).
+	FOE_monarch_summon_banners = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = {
+			FOE_is_just_monarch = yes
+			has_variable = FOE_loyal_general
+			has_war = yes
+		}
+		available = {
+			FOE_has_valid_loyal_general = yes
+			custom_trigger_tooltip = {
+				tooltip = FOE_summon_ready_tt
+				NOT = { has_country_flag = FOE_summon_cooldown }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_monarch_war_to_join_tt
+				FOE_monarch_has_war_to_join = yes
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_monarch_summon_banners_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_summon_cooldown value = 1 days = 90 }
+				if = {
+					limit = { var:FOE_loyal_general = { is_ai = yes } }
+					FOE_summon_loyal_general = yes
+				}
+				else = {
+					var:FOE_loyal_general = { country_event = { id = special_rulers.27 } }
+				}
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	#Loyal General: join the Monarch's wars without being summoned.
+	FOE_general_answer_the_call = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = {
+			FOE_is_loyal_general = yes
+			has_variable = FOE_general_monarch
+		}
+		available = {
+			FOE_has_valid_monarch = yes
+			custom_trigger_tooltip = {
+				tooltip = FOE_general_war_to_join_tt
+				var:FOE_general_monarch = { any_enemy_country = { NOT = { has_war_with = ROOT } } }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_general_answer_the_call_tt
+			hidden_effect = {
+				var:FOE_general_monarch = { FOE_summon_loyal_general = yes }
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	#Loyal General: hand a non-core state bordering the Monarch to it. No cost; the General gains 100 PP and 5% stability.
+	FOE_general_hand_over_state = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = {
+			FOE_is_loyal_general = yes
+			has_variable = FOE_general_monarch
+		}
+		target_root_trigger = {
+			FOE_is_loyal_general = yes
+			FOE_has_valid_monarch = yes
+		}
+		target_trigger = {
+			FROM = { FOE_is_general_tribute_state = yes }
+		}
+		available = {
+			FROM = { FOE_is_general_tribute_state = yes }
+		}
+		complete_effect = {
+			add_political_power = 100
+			add_stability = 0.05
+			custom_effect_tooltip = FOE_general_hand_over_state_tt
+			hidden_effect = {
+				FROM = { transfer_state_to = var:ROOT.FOE_general_monarch }
+			}
+		}
+		# The AI only gives land away when it needs the political power or the stability.
+		ai_will_do = {
+			base = 5
+			modifier = {
+				factor = 0
+				has_political_power > 99
+				has_stability > 0.5
+			}
+		}
+	}
+
+	#Nemesis: the countdown. Started by activate_mission for both sides; it only ends by timing out (or is removed
+	# when the war starts early or the Reckoning ends).
+	FOE_nemesis_the_reckoning = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		selectable_mission = no
+		activation = { always = no }
+		available = { always = no }
+		days_mission_timeout = 800
+		fire_only_once = no
+		is_good = no
+		timeout_effect = {
+			custom_effect_tooltip = FOE_nemesis_the_reckoning_tt
+			hidden_effect = { FOE_nemesis_reckoning_due = yes }
+		}
+	}
+
+	#Nemesis: Muster. Preparation for manpower and rifles.
+	FOE_nemesis_muster = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = {
+			FOE_is_nemesis = yes
+			FOE_is_preparing_for_reckoning = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_nemesis_preparation_room_tt
+				check_variable = { FOE_nemesis_preparation < 20 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_nemesis_muster_ready_tt
+				NOT = { has_country_flag = FOE_nemesis_muster_cooldown }
+			}
+			has_manpower > 249
+			OR = {
+				has_equipment = { infantry_equipment > 199 }
+				has_equipment = { mew_equipment > 199 }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_nemesis_muster_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_nemesis_muster_cooldown value = 1 days = 60 }
+				add_manpower = -250
+				if = {
+					limit = { has_equipment = { infantry_equipment > 199 } }
+					add_equipment_to_stockpile = { type = infantry_equipment amount = -200 }
+				}
+				else = {
+					add_equipment_to_stockpile = { type = mew_equipment amount = -200 }
+				}
+				FOE_add_nemesis_preparation = yes
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Nemesis: Wargames. Preparation for a devastated core state.
+	FOE_nemesis_wargames = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = {
+			FOE_is_nemesis = yes
+			FOE_is_preparing_for_reckoning = yes
+		}
+		target_root_trigger = {
+			FOE_is_nemesis = yes
+			FOE_is_preparing_for_reckoning = yes
+		}
+		target_trigger = {
+			FROM = { FOE_is_wargames_state = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_nemesis_preparation_room_tt
+				check_variable = { FOE_nemesis_preparation < 20 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_nemesis_wargames_ready_tt
+				NOT = { has_country_flag = FOE_nemesis_wargames_cooldown }
+			}
+			FROM = { FOE_is_wargames_state = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_nemesis_wargames_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_nemesis_wargames_cooldown value = 1 days = 120 }
+				FROM = {
+					add_manpower = -1000
+					add_dynamic_modifier = { modifier = FOE_carrion_devastation days = 365 }
+				}
+				FOE_add_nemesis_preparation = yes
+			}
+		}
+		# The most populous states first.
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 2
+				FROM = { state_population > 5000 }
+			}
+		}
+	}
+
+	#Founder of Foundries: Strike the Seam. A new metal generator; paid when started, built when the 90 days end.
+	FOE_founder_strike_the_seam = {
+		icon = GFX_decision_generic_construction
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		days_remove = 90
+		visible = { FOE_is_founder_of_foundries = yes }
+		target_root_trigger = { FOE_is_founder_of_foundries = yes }
+		target_trigger = {
+			FROM = { FOE_is_seam_site = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_foundry_stock_60_tt
+				check_variable = { FOE_foundry_stock > 59 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_seam_ready_tt
+				NOT = { has_country_flag = FOE_seam_cooldown }
+			}
+			FROM = { FOE_is_seam_site = yes }
+		}
+		modifier = {
+			civilian_factory_use = 5
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_founder_strike_the_seam_cost_tt
+			hidden_effect = {
+				subtract_from_variable = { FOE_foundry_stock = 60 }
+				set_country_flag = { flag = FOE_seam_cooldown value = 1 days = 180 }
+				FOE_after_foundry_spend = yes
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = FOE_founder_strike_the_seam_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = { FOE_is_seam_site = yes }
+						add_building_construction = { type = metal_generator level = 1 instant_build = yes }
+					}
+				}
+			}
+		}
+		# Metal first: the more room for generators, the better.
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Founder of Foundries: Iron Wall. Bunkers along a border state's border.
+	FOE_founder_iron_wall = {
+		icon = GFX_decision_generic_fortification
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = { FOE_is_founder_of_foundries = yes }
+		target_root_trigger = { FOE_is_founder_of_foundries = yes }
+		target_trigger = {
+			FROM = { FOE_is_iron_wall_site = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_foundry_stock_40_tt
+				check_variable = { FOE_foundry_stock > 39 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_iron_wall_ready_tt
+				NOT = { has_country_flag = FOE_iron_wall_cooldown }
+			}
+			FROM = { FOE_is_iron_wall_site = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_founder_iron_wall_tt
+			hidden_effect = {
+				subtract_from_variable = { FOE_foundry_stock = 40 }
+				set_country_flag = { flag = FOE_iron_wall_cooldown value = 1 days = 30 }
+				FROM = { FOE_raise_iron_wall = yes }
+				FOE_after_foundry_spend = yes
+			}
+		}
+		# Only where a threat is.
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				FROM = { NOT = { FOE_is_threatened_iron_wall_site = yes } }
+			}
+			modifier = {
+				factor = 20
+				FROM = { FOE_is_threatened_iron_wall_site = yes }
+			}
+		}
+	}
+
+	#Founder of Foundries: Cast Miscellaneous Equipment. Deliberately poor value; a way out of Slag and Smoke when there is
+	# nothing better to spend the Stock on.
+	FOE_founder_cast_miscellaneous = {
+		icon = GFX_decision_generic_industry
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = {
+			FOE_is_founder_of_foundries = yes
+			check_variable = { FOE_foundry_stock > 299 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_foundry_stock_full_tt
+				check_variable = { FOE_foundry_stock > 299 }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_founder_cast_miscellaneous_tt
+			hidden_effect = {
+				subtract_from_variable = { FOE_foundry_stock = 150 }
+				add_equipment_to_stockpile = { type = support_equipment amount = 30 }
+				FOE_after_foundry_spend = yes
+			}
+		}
+		# Better value first: only once the Stock is about to turn to slag.
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 10
+				check_variable = { FOE_slag_months > 1 }
+			}
+		}
+	}
+
+	#Founder of Foundries, Legendary: Cast a Foundry. A military factory.
+	FOE_founder_cast_a_foundry = {
+		icon = GFX_decision_generic_factory
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_founder_of_foundries = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_founder_of_foundries = yes }
+		target_trigger = {
+			FROM = { FOE_is_foundry_site = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_foundry_stock_100_tt
+				check_variable = { FOE_foundry_stock > 99 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_foundry_ready_tt
+				NOT = { has_country_flag = FOE_foundry_cooldown }
+			}
+			FROM = { FOE_is_foundry_site = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_founder_cast_a_foundry_tt
+			hidden_effect = {
+				subtract_from_variable = { FOE_foundry_stock = 100 }
+				set_country_flag = { flag = FOE_foundry_cooldown value = 1 days = 90 }
+				FROM = { FOE_cast_foundry = yes }
+				FOE_after_foundry_spend = yes
+			}
+		}
+		# After the seams: while a new generator could still be struck, the AI saves for it. States with room first.
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 0.2
+				NOT = { has_country_flag = FOE_seam_cooldown }
+				any_owned_state = { FOE_is_seam_site = yes }
+			}
+			modifier = {
+				factor = 2
+				FROM = { free_building_slots = { building = arms_factory size > 0 } }
+			}
+		}
+	}
+
+	#Industrial Consortium: Joint Venture. Either side; both gain a civilian factory when it ends.
+	FOE_consortium_joint_venture = {
+		icon = GFX_decision_generic_industry
+		allowed = { always = yes }
+		fire_only_once = no
+		days_remove = 120
+		visible = {
+			OR = {
+				FOE_is_consortium_chairman = yes
+				FOE_is_consortium_partner = yes
+			}
+			has_variable = FOE_consortium_other
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_consortium_active_tt
+				FOE_consortium_is_active = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_venture_ready_tt
+				NOT = { has_country_flag = FOE_venture_cooldown }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_consortium_joint_venture_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_venture_cooldown value = 1 days = 180 }
+			}
+		}
+		remove_effect = {
+			FOE_complete_joint_venture = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Industrial Consortium: Propose Merger. From 10 ventures, once per side per charter. The other side decides
+	# (special_rulers.30); if it accepts, it is integrated into us and our leader rises a rank.
+	FOE_consortium_propose_merger = {
+		icon = GFX_decision_generic_industry
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = {
+			OR = {
+				FOE_is_consortium_chairman = yes
+				FOE_is_consortium_partner = yes
+			}
+			has_variable = FOE_consortium_other
+			check_variable = { FOE_consortium_ventures > 9 }
+			NOT = { has_country_flag = FOE_consortium_merger_proposed }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_consortium_active_tt
+				FOE_consortium_is_active = yes
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_consortium_propose_merger_tt
+			hidden_effect = {
+				set_country_flag = FOE_consortium_merger_proposed
+				var:FOE_consortium_other = { country_event = { id = special_rulers.30 } }
+			}
+		}
+		# The AI only proposes to a smaller partner.
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				var:FOE_consortium_other = { check_variable = { num_owned_states > PREV.num_owned_states } }
+			}
+		}
+	}
+
+	#Mentor and Heir: Give a Lesson. +10% Legacy at once.
+	FOE_mentor_give_lesson = {
+		icon = GFX_decision_generic_industry
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = {
+			FOE_is_mentor = yes
+			has_variable = FOE_mentor_heir
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_mentorship_valid_tt
+				FOE_has_valid_mentorship = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_lesson_ready_tt
+				NOT = { has_country_flag = FOE_lesson_cooldown }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_mentor_give_lesson_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_lesson_cooldown value = 1 days = 90 }
+				add_to_variable = { FOE_mentor_legacy = 0.10 }
+				FOE_after_legacy_change = yes
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+
+	#Decadent Hedonist: Lavish Triumph. A war bonus now, more Decadence later.
+	FOE_hedonist_lavish_triumph = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = { FOE_is_decadent_hedonist = yes }
+		available = {
+			has_war = yes
+			custom_trigger_tooltip = {
+				tooltip = FOE_triumph_ready_tt
+				NOT = { has_country_flag = FOE_triumph_cooldown }
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_hedonist_lavish_triumph_tt
+			hidden_effect = {
+				set_country_flag = { flag = FOE_triumph_cooldown value = 1 days = 120 }
+				add_dynamic_modifier = { modifier = FOE_lavish_triumph_modifier days = 90 }
+				add_to_variable = { FOE_decadence = 5 }
+				FOE_after_decadence_change = yes
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Decadent Hedonist: Dry Out. Stability for Decadence; the squandered factories stay gone.
+	FOE_hedonist_dry_out = {
+		icon = GFX_decision_generic_industry
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = { FOE_is_decadent_hedonist = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_dry_out_ready_tt
+				NOT = { has_country_flag = FOE_dry_out_cooldown }
+			}
+			check_variable = { FOE_decadence > 0 }
+			# The price has to be payable.
+			has_stability > 0.149
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_hedonist_dry_out_tt
+			add_stability = -0.15
+			hidden_effect = {
+				set_country_flag = { flag = FOE_dry_out_cooldown value = 1 days = 365 }
+				subtract_from_variable = { FOE_decadence = 15 }
+				FOE_after_decadence_change = yes
+			}
+		}
+		# Only once the bonuses have turned into penalties.
+		ai_will_do = {
+			base = 50
+			modifier = {
+				factor = 0
+				check_variable = { FOE_decadence < 50 }
+			}
+		}
+	}
+
+	#Lawgiver: the laws
+	FOE_lawgiver_enact_labour = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = { FOE_is_lawgiver = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_law_not_in_force_tt
+				NOT = { has_variable = FOE_law_labour_step }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_room_for_law_tt
+				FOE_has_room_for_law = yes
+			}
+			has_stability > 0.249
+		}
+		complete_effect = {
+			add_stability = -0.10
+			custom_effect_tooltip = FOE_lawgiver_enact_labour_tt
+			hidden_effect = { FOE_enact_law_labour = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_stability < 0.35
+			}
+			modifier = {
+				factor = 2
+				has_war = no
+			}
+		}
+	}
+
+	FOE_lawgiver_enact_arms = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = { FOE_is_lawgiver = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_law_not_in_force_tt
+				NOT = { has_variable = FOE_law_arms_step }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_room_for_law_tt
+				FOE_has_room_for_law = yes
+			}
+			has_stability > 0.249
+		}
+		complete_effect = {
+			add_stability = -0.10
+			custom_effect_tooltip = FOE_lawgiver_enact_arms_tt
+			hidden_effect = { FOE_enact_law_arms = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_stability < 0.35
+			}
+			modifier = {
+				factor = 3
+				OR = {
+					has_war = yes
+					has_war_support > 0.5
+				}
+			}
+		}
+	}
+
+	FOE_lawgiver_enact_learning = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = { FOE_is_lawgiver = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_law_not_in_force_tt
+				NOT = { has_variable = FOE_law_learning_step }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_room_for_law_tt
+				FOE_has_room_for_law = yes
+			}
+			has_stability > 0.249
+		}
+		complete_effect = {
+			add_stability = -0.10
+			custom_effect_tooltip = FOE_lawgiver_enact_learning_tt
+			hidden_effect = { FOE_enact_law_learning = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_stability < 0.35
+			}
+		}
+	}
+
+	FOE_lawgiver_enact_levy = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = { FOE_is_lawgiver = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_law_not_in_force_tt
+				NOT = { has_variable = FOE_law_levy_step }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_room_for_law_tt
+				FOE_has_room_for_law = yes
+			}
+			has_stability > 0.249
+		}
+		complete_effect = {
+			add_stability = -0.10
+			custom_effect_tooltip = FOE_lawgiver_enact_levy_tt
+			hidden_effect = { FOE_enact_law_levy = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_stability < 0.35
+			}
+			modifier = {
+				factor = 2
+				has_war = yes
+			}
+		}
+	}
+
+	FOE_lawgiver_enact_tithes = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		fire_only_once = no
+		visible = { FOE_is_lawgiver = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_law_not_in_force_tt
+				NOT = { has_variable = FOE_law_tithes_step }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_room_for_law_tt
+				FOE_has_room_for_law = yes
+			}
+			has_stability > 0.249
+		}
+		complete_effect = {
+			add_stability = -0.10
+			custom_effect_tooltip = FOE_lawgiver_enact_tithes_tt
+			hidden_effect = { FOE_enact_law_tithes = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				has_stability < 0.35
+			}
+		}
+	}
+
+	#Steadfast Librarian: Commission a Study
+	FOE_librarian_study_industry = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_steadfast_librarian = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_study_cooldown_tt
+				NOT = { has_country_flag = FOE_study_cooldown }
+			}
+		}
+		complete_effect = {
+			add_tech_bonus = {
+				name = FOE_librarian_study_industry
+				bonus = 0.5
+				uses = 1
+				category = industry
+			}
+			hidden_effect = { set_country_flag = { flag = FOE_study_cooldown value = 1 days = 60 } }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	FOE_librarian_study_engineering = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_steadfast_librarian = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_study_cooldown_tt
+				NOT = { has_country_flag = FOE_study_cooldown }
+			}
+		}
+		complete_effect = {
+			add_tech_bonus = {
+				name = FOE_librarian_study_engineering
+				bonus = 0.5
+				uses = 1
+				category = electronics
+			}
+			hidden_effect = { set_country_flag = { flag = FOE_study_cooldown value = 1 days = 60 } }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	FOE_librarian_study_infantry = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_steadfast_librarian = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_study_cooldown_tt
+				NOT = { has_country_flag = FOE_study_cooldown }
+			}
+		}
+		complete_effect = {
+			add_tech_bonus = {
+				name = FOE_librarian_study_infantry
+				bonus = 0.5
+				uses = 1
+				category = infantry_tech
+			}
+			hidden_effect = { set_country_flag = { flag = FOE_study_cooldown value = 1 days = 60 } }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	FOE_librarian_study_support = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_steadfast_librarian = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_study_cooldown_tt
+				NOT = { has_country_flag = FOE_study_cooldown }
+			}
+		}
+		complete_effect = {
+			add_tech_bonus = {
+				name = FOE_librarian_study_support
+				bonus = 0.5
+				uses = 1
+				category = support_tech
+			}
+			hidden_effect = { set_country_flag = { flag = FOE_study_cooldown value = 1 days = 60 } }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	#Voice of the Machine: Technology Priority directive
+	FOE_voice_compute_solution = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_voice_of_the_machine = yes
+			check_variable = { FOE_voice_priority = 1 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_voice_directive_unused_tt
+				NOT = { has_country_flag = FOE_voice_directive_used }
+			}
+		}
+		complete_effect = {
+			add_tech_bonus = {
+				name = FOE_voice_compute_solution
+				bonus = 0.5
+				uses = 1
+				category = industry
+			}
+			add_tech_bonus = {
+				name = FOE_voice_compute_solution
+				bonus = 0.5
+				uses = 1
+				category = electronics
+			}
+			hidden_effect = { set_country_flag = FOE_voice_directive_used }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	#Voice of the Machine: Production Priority directive
+	FOE_voice_overclock_lines = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_voice_of_the_machine = yes
+			check_variable = { FOE_voice_priority = 2 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_voice_directive_unused_tt
+				NOT = { has_country_flag = FOE_voice_directive_used }
+			}
+		}
+		complete_effect = {
+			add_dynamic_modifier = { modifier = FOE_overclocked_lines_modifier days = 90 }
+			hidden_effect = { set_country_flag = FOE_voice_directive_used }
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	#Voice of the Machine: Mobilisation Priority directive
+	FOE_voice_issue_draft = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_voice_of_the_machine = yes
+			check_variable = { FOE_voice_priority = 3 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_voice_directive_unused_tt
+				NOT = { has_country_flag = FOE_voice_directive_used }
+			}
+		}
+		complete_effect = {
+			add_manpower = 500
+			hidden_effect = { set_country_flag = FOE_voice_directive_used }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 2
+				has_war = yes
+			}
+		}
+	}
+
+	#Voice of the Machine: Administration Priority directive
+	FOE_voice_enforce_compliance = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 50
+		fire_only_once = no
+		visible = {
+			FOE_is_voice_of_the_machine = yes
+			check_variable = { FOE_voice_priority = 4 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_voice_directive_unused_tt
+				NOT = { has_country_flag = FOE_voice_directive_used }
+			}
+		}
+		complete_effect = {
+			add_stability = 0.05
+			custom_effect_tooltip = FOE_voice_enforce_compliance_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = { NOT = { is_core_of = ROOT } }
+					add_compliance = 10
+				}
+			}
+			hidden_effect = { set_country_flag = FOE_voice_directive_used }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.5
+				NOT = { any_owned_state = { NOT = { is_core_of = ROOT } } }
+			}
+		}
+	}
+
+	#Voice of the Machine: Mythic petition
+	FOE_voice_petition_mainframe = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		cost = 100
+		fire_only_once = no
+		visible = { FOE_is_mythic_voice_of_the_machine = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_voice_not_petitioned_tt
+				NOT = { has_country_flag = FOE_voice_petitioned }
+			}
+		}
+		complete_effect = {
+			FOE_petition_the_mainframe = yes
+		}
+		ai_will_do = {
+			base = 5
+			# At war, the AI asks to be released from peacetime Priorities.
+			modifier = {
+				factor = 3
+				has_war = yes
+				OR = {
+					check_variable = { FOE_voice_priority = 1 }
+					check_variable = { FOE_voice_priority = 4 }
+				}
+			}
+		}
+	}
+
+	#Whisper Broker: choose the priority target
+	FOE_broker_open_black_file = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_whisper_broker = yes }
+		target_root_trigger = { FOE_is_whisper_broker = yes }
+		target_trigger = {
+			FROM = { FOE_is_black_file_candidate = yes }
+			NOT = {
+				has_variable = FOE_black_file
+				var:FOE_black_file = { tag = FROM }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_black_file_cooldown_tt
+				NOT = { has_country_flag = FOE_black_file_cooldown }
+			}
+			# A file can't be closed while one of its operations is being prepared or run.
+			custom_trigger_tooltip = {
+				tooltip = FOE_broker_no_mission_tt
+				OR = {
+					NOT = { has_variable = FOE_black_file }
+					var:FOE_black_file = {
+						ROOT = {
+							NOT = { is_preparing_operation = { target = PREV operation = FOE_operation_open_ledger } }
+							NOT = { is_running_operation = { target = PREV operation = FOE_operation_open_ledger } }
+							NOT = { is_preparing_operation = { target = PREV operation = FOE_operation_crossed_wires } }
+							NOT = { is_running_operation = { target = PREV operation = FOE_operation_crossed_wires } }
+						}
+					}
+				}
+			}
+			FROM = { FOE_is_black_file_candidate = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_broker_open_black_file_tt
+			hidden_effect = {
+				set_variable = { FOE_black_file = FROM }
+				set_variable = { FOE_dossier = 2 }
+				FOE_refresh_insider_knowledge = yes
+				set_country_flag = { flag = FOE_black_file_cooldown value = 1 days = 90 }
+			}
+		}
+		ai_will_do = {
+			base = 10
+			# Keep a working file; only switch to a new war enemy while the current target is at peace with us.
+			modifier = {
+				factor = 0
+				has_variable = FOE_black_file
+				OR = {
+					NOT = { has_war_with = FROM }
+					var:FOE_black_file = { has_war_with = ROOT }
+				}
+			}
+			modifier = {
+				factor = 10
+				has_war_with = FROM
+			}
+			modifier = {
+				factor = 3
+				network_strength = { target = FROM value > 19 }
+			}
+			modifier = {
+				factor = 2
+				FROM = { is_neighbor_of = ROOT }
+			}
+			modifier = {
+				factor = 2
+				FROM = { num_of_civilian_factories > 9 }
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+				FROM = { num_of_civilian_factories < 5 }
+			}
+		}
+	}
+
+	#Whisper Broker: Break Their Cipher
+	FOE_broker_break_cipher = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		target_array = global.countries
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_whisper_broker = yes }
+		target_root_trigger = {
+			FOE_is_whisper_broker = yes
+			has_variable = FOE_black_file
+		}
+		target_trigger = {
+			var:FOE_black_file = { tag = FROM }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_broker_cipher_cooldown_tt
+				NOT = { has_country_flag = FOE_broker_cipher_cooldown }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_broker_dossier_2_tt
+				check_variable = { FOE_dossier > 1 }
+			}
+			var:FOE_black_file = { tag = FROM }
+			custom_trigger_tooltip = {
+				tooltip = FOE_broker_valid_file_tt
+				FOE_has_valid_black_file = yes
+			}
+		}
+		complete_effect = {
+			add_decryption = { target = FROM ratio = 0.2 }
+			custom_effect_tooltip = FOE_broker_spend_2_dossier_tt
+			hidden_effect = {
+				subtract_from_variable = { FOE_dossier = 2 }
+				clamp_variable = { var = FOE_dossier min = 0 max = 6 }
+				FOE_refresh_insider_knowledge = yes
+				set_country_flag = { flag = FOE_broker_cipher_cooldown value = 1 days = 90 }
+			}
+		}
+		ai_will_do = {
+			base = 10
+			# At war the cipher is the road to Crossed Wires; in peace the Dossier is saved for Open Ledger.
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				decryption_progress = { target = FROM value > 0.5 }
+			}
+		}
+	}
+
+	#Dreamer in Steel: Automated Workshops
+	FOE_dreamer_robot_workshops = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = { FOE_is_dreamer_in_steel = yes }
+		target_root_trigger = { FOE_is_dreamer_in_steel = yes }
+		target_trigger = {
+			FROM = { FOE_is_robot_factory_site = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_dreamer_robot_workshops_cost_tt
+				FOE_can_afford_robot_workshops = yes
+			}
+			FROM = { FOE_is_robot_factory_site = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_dreamer_robot_workshops_tt
+			hidden_effect = { FOE_dreamer_build_civilian_factory = yes }
+		}
+		ai_will_do = {
+			base = 30
+		}
+	}
+
+	#Dreamer in Steel: The Automated Arsenal
+	FOE_dreamer_robot_armouries = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_dreamer_in_steel = yes }
+		target_root_trigger = { FOE_is_legendary_or_mythic_dreamer_in_steel = yes }
+		target_trigger = {
+			FROM = { FOE_is_robot_factory_site = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_dreamer_robot_armouries_cost_tt
+				FOE_can_afford_robot_armouries = yes
+			}
+			FROM = { FOE_is_robot_factory_site = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_dreamer_robot_armouries_tt
+			hidden_effect = { FOE_dreamer_build_military_factory = yes }
+		}
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 2
+				has_war = yes
+			}
+		}
+	}
+
+	#Machine Uprising: strip a state for swarms
+	FOE_uprising_harvest = {
+		icon = GFX_decision_unknown
+		allowed = { always = yes }
+		state_target = yes
+		target_array = controlled_states
+		on_map_mode = map_and_decisions_view
+		cost = 5
+		fire_only_once = no
+		visible = { FOE_is_machine_uprising = yes }
+		target_root_trigger = { FOE_is_machine_uprising = yes }
+		target_trigger = {
+			FROM = { FOE_is_uprising_harvest_site = yes }
+		}
+		available = {
+			FROM = { FOE_is_uprising_harvest_site = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_uprising_harvest_tt
+			hidden_effect = {
+				FROM = { FOE_uprising_harvest_state = yes }
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+		}
+	}
+
+
+	#Lord of the Long March: pick the fixed three-waypoint route and rear custodian. Zero PP; bounded random search.
+	FOE_march_plan_route = {
+		icon = GFX_decision_unknown
+		cost = 0
+		fire_only_once = no
+		visible = { FOE_is_lord_of_the_long_march = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_march_plan_cooldown_tt
+				NOT = { has_country_flag = FOE_march_plan_cooldown }
+			}
+			FOE_march_can_administer = yes
+			is_in_faction = no
+			num_divisions > 0
+			NOT = { has_country_flag = FOE_march_committed }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_march_plan_route_tt
+			FOE_plan_long_march = yes
+		}
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
+	#Lord of the Long March: cede an original home state to the rear custodian for a smaller reward.
+	FOE_march_pack_rear_state = {
+		icon = GFX_decision_generic_break_treaty
+		allowed = { always = yes }
+		state_target = yes
+		target_array = owned_states
+		on_map_mode = map_and_decisions_view
+		cost = 10
+		fire_only_once = no
+		visible = { FOE_is_lord_of_the_long_march = yes }
+		target_root_trigger = {
+			FOE_march_can_administer = yes
+			check_variable = { FOE_march_phase = 1 }
+		}
+		target_trigger = {
+			FROM = { FOE_march_packable_rear = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_march_advance_cooldown_tt
+				NOT = { has_country_flag = FOE_march_advance_cooldown }
+			}
+			FOE_march_custodian_valid = yes
+			capital_scope = { is_owned_by = ROOT is_fully_controlled_by = ROOT }
+			FROM = { FOE_march_packable_rear = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_march_pack_rear_state_tt
+			hidden_effect = {
+				FOE_pack_long_march_rear = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				check_variable = { FOE_march_reserves > 11 }
+			}
+		}
+	}
+
+	#Lord of the Long March: a normal war goal against the next waypoint's owner. The war and any peace are unscripted.
+	FOE_march_open_the_road = {
+		icon = GFX_decision_border_war
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 30
+		visible = { FOE_is_lord_of_the_long_march = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_march_next_foreign_tt
+				has_variable = FOE_march_target_owner
+			}
+			custom_trigger_tooltip = {
+				tooltip = FOE_march_road_closed_tt
+				FOE_march_can_open_the_road = yes
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_march_open_the_road_tt
+			hidden_effect = {
+				FOE_open_the_road = yes
+			}
+		}
+		ai_will_do = {
+			base = 500
+		}
+	}
+
+	#Lord of the Long March: during the breakout, claim a neighbor of the settled kingdom for a normal war.
+	FOE_march_claim_the_horizons = {
+		icon = GFX_decision_border_war
+		allowed = { always = yes }
+		target_array = neighbors
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 30
+		visible = { FOE_is_lord_of_the_long_march = yes }
+		target_root_trigger = {
+			FOE_march_can_claim_horizons = yes
+		}
+		target_trigger = {
+			FROM = { FOE_march_horizon_target = yes }
+		}
+		available = {
+			FROM = { FOE_march_horizon_target = yes }
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_march_claim_the_horizons_tt
+			hidden_effect = {
+				FOE_claim_march_horizon = yes
+			}
+		}
+		ai_will_do = {
+			base = 80
+			# On arrival, claim straight away so the burst has a war to spend itself on.
+			modifier = {
+				factor = 5
+				check_variable = { FOE_march_phase = 2 }
+			}
+		}
+	}
+
+	#Lord of the Long March: spend every reserve on the arrival burst. The player (or AI) chooses the moment.
+	FOE_march_unfurl_banners = {
+		icon = GFX_decision_generic_military
+		cost = 0
+		fire_only_once = no
+		visible = { FOE_is_lord_of_the_long_march = yes }
+		available = {
+			FOE_march_can_unfurl = yes
+		}
+		complete_effect = {
+			custom_effect_tooltip = FOE_march_unfurl_banners_tt
+			hidden_effect = {
+				FOE_unfurl_long_march_banners = yes
+			}
+		}
+		ai_will_do = {
+			base = 40
+		}
+	}
+}
+
+foe_slaving_cat = {
+
+	#Slaving Despot: Chain Gangs
+	FOE_despot_enslave_non_core = {
+		icon = GFX_dec_enslave_counquered_population
+		cost = 5
+		fire_only_once = no
+		visible = { FOE_is_slaving_despot = yes }
+		available = {
+			any_owned_state = { FOE_is_enslaveable_state = yes }
+		}
+		days_remove = 30
+		days_re_enable = 30
+		remove_effect = {
+			if = {
+				limit = { any_owned_state = { FOE_is_enslaveable_state = yes } }
+				save_current_manpower = yes
+				random_owned_controlled_state = {
+					limit = { FOE_is_enslaveable_state = yes }
+					add_manpower = -2000
+				}
+				restore_previous_manpower = yes
+				custom_effect_tooltip = foe_2_gain_slave_tt
+				add_to_variable = { var = foe_slaves_var value = 2 }
+				hidden_effect = { FOE_update_empire_of_chains = yes }
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	#Slaving Despot: Slave Levies
+	FOE_despot_slave_levy = {
+		icon = GFX_decision_slavery
+		cost = 25
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_slaving_despot = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = foe_3_cost_slave_tt
+				check_variable = { foe_slaves_var > 2 }
+			}
+		}
+		days_re_enable = 60
+		complete_effect = {
+			custom_effect_tooltip = foe_3_lose_slave_tt
+			subtract_from_variable = { var = foe_slaves_var value = 3 }
+			add_manpower = 3000
+			add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 300 producer = OWE }
+			hidden_effect = { FOE_update_empire_of_chains = yes }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 5
+				has_war = yes
+			}
+		}
+	}
+
+	FOE_despot_enslave_refugees = {
+		icon = GFX_decision_slavery
+		cost = 10
+		fire_only_once = no
+		visible = { FOE_is_legendary_or_mythic_slaving_despot = yes }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FOE_despot_refugees_present_tt
+				check_variable = { unassimilated_refugees > 1000 }
+			}
+		}
+		days_re_enable = 30
+		complete_effect = {
+			custom_effect_tooltip = FOE_despot_enslave_refugees_tt
+			hidden_effect = {
+				# Only complete thousands are enslaved; the remainder stays as refugees.
+				set_temp_variable = { FOE_refugee_remainder = unassimilated_refugees }
+				modulo_temp_variable = { var = FOE_refugee_remainder value = 1000 }
+				set_temp_variable = { FOE_enslaved_refugees = unassimilated_refugees }
+				subtract_from_temp_variable = { FOE_enslaved_refugees = FOE_refugee_remainder }
+				subtract_from_variable = { unassimilated_refugees = FOE_enslaved_refugees }
+				divide_temp_variable = { FOE_enslaved_refugees = 1000 }
+				add_to_variable = { foe_slaves_var = FOE_enslaved_refugees }
+				on_refugee_change = yes
+				FOE_update_empire_of_chains = yes
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+}

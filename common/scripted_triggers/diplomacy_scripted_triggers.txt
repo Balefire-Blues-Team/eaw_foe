@@ -387,15 +387,15 @@ DIPLOMACY_LEND_LEASE_ENABLE_TRIGGER = {
 		}
 		if = {
 			limit = {
-				has_government = democratic
+				has_government = survivalism
 				FROM = {
 					NOT = {
-						has_government = democratic
+						has_government = survivalism
 					}
 				}
 			}
 			set_temp_variable = {
-				required_acceptance = FROM.modifier@democratic_acceptance
+				required_acceptance = FROM.modifier@survivalism_acceptance
 			}
 			multiply_temp_variable = {
 				required_acceptance = -2.857
@@ -420,15 +420,15 @@ DIPLOMACY_LEND_LEASE_ENABLE_TRIGGER = {
 		}
 		else_if = {
 			limit = {
-				has_government = neutrality
+				has_government = continuation
 				FROM = {
 					NOT = {
-						has_government = neutrality
+						has_government = continuation
 					}
 				}
 			}
 			set_temp_variable = {
-				required_acceptance = FROM.modifier@neutrality_acceptance
+				required_acceptance = FROM.modifier@continuation_acceptance
 			}
 			multiply_temp_variable = {
 				required_acceptance = -2.857
@@ -495,7 +495,6 @@ DIPLOMACY_LEND_LEASE_ENABLE_TRIGGER = {
 DIPLOMACY_INCOMING_LEND_LEASE_ENABLE_TRIGGER = {
 	if = {
 		limit = {
-			NOT = { has_completed_focus = HLR_Call_Help }
 			OR = {
 				has_idea = closed_stable_society
 				FROM = { has_idea = closed_stable_society }
@@ -620,7 +619,18 @@ DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER = {
 		}
 	}
 }
+DIPLOMACY_WAR_ENABLE_TRIGGER = {
+	if = {
+		limit = { FOE_antagonist_cannot_start_war = yes }
+		always = no
+	}
+}
+
 DIPLOMACY_GENERATE_WARGOAL_ENABLE_TRIGGER = {
+	if = {
+		limit = { FOE_antagonist_cannot_start_war = yes }
+		always = no
+	}
 	if = {
 		limit = {
 			OR = {
@@ -711,6 +721,15 @@ DIPLOMACY_LEAVE_FACTION_ENABLE_TRIGGER = {
 				rule = allow_leave_faction
 				option = BLOCKED
 			}
+		}
+		custom_trigger_tooltip = {
+			tooltip = RULE_ALLOW_LEAVE_FACTION_BLOCKED_TOOLTIP
+			always = no
+		}
+	}
+	IF = {
+		limit = {
+			is_ai = yes
 		}
 		custom_trigger_tooltip = {
 			tooltip = RULE_ALLOW_LEAVE_FACTION_BLOCKED_TOOLTIP
@@ -947,7 +966,6 @@ DIPLOMACY_REQUEST_EXP_FORCE_ENABLE_TRIGGER = {
 					has_autonomy_state = autonomy_dominion
 					has_autonomy_state = autonomy_satellite
 					has_autonomy_state = autonomy_autonomous_vassal
-					has_autonomy_state = autonomy_nominal_vassal
 				}
 			}
 		}
@@ -959,4 +977,16 @@ DIPLOMACY_REQUEST_EXP_FORCE_ENABLE_TRIGGER = {
 	else = {
 		hidden_trigger = { always = yes }
 	}
+}
+
+is_diplomatic_action_valid_stage_coup = {
+	always = no
+}
+
+is_diplomatic_action_valid_boost_party_popularity = {
+	always = no
+}
+
+is_diplomatic_action_valid_naval_blockade = {
+	always = no
 }
